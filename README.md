@@ -14,7 +14,9 @@ A robust, production-ready GUI application for generating sample sheets for sequ
   - Pasted/imported samples inherit application_type from Global settings
   - New samples auto-populate application_type when column is active
 - **Import/Export**: 
-  - Import samples from CSV files
+  - Import samples from CSV files (supports both flat CSV and structured [Global]/[Samples] format)
+  - Auto-detects and populates Global section fields from imported CSV
+  - Auto-creates optional columns found in imported CSV
   - Paste multiple samples from clipboard (Excel/spreadsheet compatible)
   - Export complete sample sheets in proper UG100 format
 - **Configurable**: Manage applications, destinations, and barcodes via CSV files
@@ -93,7 +95,7 @@ sample-sheet-generator-app/
 
 2. **Add Samples**: 
    - Enter sample information manually, or
-   - Import from CSV file, or
+   - Import from CSV file (supports UG100 format with [Global] and [Samples] sections), or
    - Paste from Excel/spreadsheet (Ctrl+V)
 
 3. **Manage Optional Columns**:
@@ -175,6 +177,12 @@ Nika Iremadze
 Date: February 15, 2026
 
 ## Version History
+
+### 1.0.1 (February 16, 2026)
+- Enhanced CSV import to support UG100 sample sheet format with [Global] and [Samples] sections
+- Auto-populate Global section fields (application, destinationTag, CR0ID) from imported CSV
+- Auto-detect and create optional columns from imported CSV files
+- Improved error reporting for CSV import failures
 
 ### 1.0.0 (February 15, 2026)
 - Initial release with proper package structure

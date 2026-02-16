@@ -849,65 +849,161 @@ class SampleSheetGenerator:
         
         try:
             with open(filename, 'r', newline='', encoding='utf-8') as f:
-                reader = csv.DictReader(f)
-                imported_count = 0
+                lines = f.readlines()
+            
+            # Parse the file to find [Global] and [Samples] sections
+            global_data = {}
+            samples_start_idx = None
+            
+            for idx, line in enumerate(lines):
+                stripped = line.strip()
                 
-                for row in reader:
-                    # Try to get sample fields (flexible mapping)
-                    sample_id = row.get('Sample_ID', '').strip()
-                    library_name = row.get('Library_name', '').strip()
-                    barcode_num = row.get('Index_Barcode_Num', '').strip()
-                    barcode_seq = row.get('Index_Barcode_Sequence', '').strip()
+                # Check for [Global] section
+                if stripped.startswith('[Global]'):
+                    # Read next non-empty lines for global data
+                    # Format: headers on one line, values on the next
+                    for j in range(idx + 1, min(idx + 10, len(lines))):
+                        if lines[j].strip() and not lines[j].strip().startswith('['):
+                            # Parse as CSV
+                            header_row = list(csv.reader([lines[j]]))[0]
+                            # Get values from next line
+                            if j + 1 < len(lines):
+                                value_row = list(csv.reader([lines[j + 1]]))[0]
+                                for k, header in enumerate(header_row):
+                                    if header and k < len(value_row):
+                                        global_data[header] = value_row[k]
+                            break
+                
+                # Check for [Samples] section
+                if stripped.startswith('[Samples]'):
+                    samples_start_idx = idx + 1
+                    break
+            
+            # Populate Global section fields if found
+            if 'application' in global_data:
+                app_value = global_data['application']
+                if app_value in self.data_manager.applications:
+                    self.application_var.set(app_value)
+                else:
+                    self.application_var.set("Custom (Enter manually)")
+                    self.application_custom.delete(0, tk.END)
+                    self.application_custom.insert(0, app_value)
+                self.on_application_change(None)
+            
+            if 'destinationTag' in global_data:
+                dest_value = global_data['destinationTag']
+                if dest_value in self.data_manager.destinations:
+                    self.destination_var.set(dest_value)
+                else:
+                    self.destination_var.set("Custom (Enter manually)")
+                    self.destination_custom.delete(0, tk.END)
+                    self.destination_custom.insert(0, dest_value)
+                self.on_destination_change(None)
+            
+            if 'CR0ID' in global_data:
+                self.cr0id.delete(0, tk.END)
+                self.cr0id.insert(0, global_data['CR0ID'])
+            
+            # Parse samples section
+            imported_count = 0
+            
+            if samples_start_idx is not None:
+                # Find the header row (first non-empty row after [Samples])
+                header_idx = None
+                for i in range(samples_start_idx, len(lines)):
+                    if lines[i].strip():
+                        header_idx = i
+                        break
+                
+                if header_idx is not None:
+                    # Parse CSV from samples section
+                    sample_lines = lines[header_idx:]
+                    reader = csv.DictReader(sample_lines)
                     
-                    # Skip empty rows or rows without Sample_ID
-                    if not sample_id:
-                        continue
+                    # Auto-detect and add optional columns from CSV
+                    csv_headers = reader.fieldnames if reader.fieldnames else []
+                    base_columns = ['Sample_ID', 'Library_name', 'Index_Barcode_Num', 'Index_Barcode_Sequence']
+                    existing_optional_names = [col['name'] for col in self.optional_columns]
                     
-                    # Validate Sample_ID
-                    if not self.validate_sample_id(sample_id):
-                        print(f"Skipping invalid Sample_ID: {sample_id}")
-                        continue
+                    for header in csv_headers:
+                        if header not in base_columns and header not in existing_optional_names:
+                            # Auto-add this optional column
+                            if header == 'application_type':
+                                self.add_application_type_column()
+                            elif header == 'sample_by_barcode':
+                                self.add_sample_by_barcode_column()
+                            else:
+                                # Add as custom text column
+                                new_column = {
+                                    'name': header,
+                                    'type': 'text',
+                                    'options': None
+                                }
+                                self.optional_columns.append(new_column)
+                                self.update_columns_display()
+                                self.rebuild_samples_tree()
                     
-                    # Build sample data
-                    sample_data = {
-                        'Sample_ID': sample_id,
-                        'Library_name': library_name,
-                        'Index_Barcode_Num': barcode_num,
-                        'Index_Barcode_Sequence': barcode_seq
-                    }
-                    
-                    tree_values = [sample_id, library_name, barcode_num, barcode_seq]
-                    
-                    # Get optional column values from CSV
-                    for col in self.optional_columns:
-                        col_value = row.get(col['name'], '').strip()
+                    for row in reader:
+                        # Try to get sample fields (flexible mapping)
+                        sample_id = row.get('Sample_ID', '').strip()
+                        library_name = row.get('Library_name', '').strip()
+                        barcode_num = row.get('Index_Barcode_Num', '').strip()
+                        barcode_seq = row.get('Index_Barcode_Sequence', '').strip()
                         
-                        # Auto-populate application_type from Global section if missing
-                        if col['name'] == 'application_type' and not col_value:
-                            current_app = self.application_var.get()
-                            if current_app == "Custom (Enter manually)":
-                                current_app = self.application_custom.get().strip()
+                        # Skip empty rows or rows without Sample_ID
+                        if not sample_id:
+                            continue
+                        
+                        # Validate Sample_ID
+                        if not self.validate_sample_id(sample_id):
+                            print(f"Skipping invalid Sample_ID: {sample_id}")
+                            continue
+                        
+                        # Build sample data
+                        sample_data = {
+                            'Sample_ID': sample_id,
+                            'Library_name': library_name,
+                            'Index_Barcode_Num': barcode_num,
+                            'Index_Barcode_Sequence': barcode_seq
+                        }
+                        
+                        tree_values = [sample_id, library_name, barcode_num, barcode_seq]
+                        
+                        # Get optional column values from CSV
+                        for col in self.optional_columns:
+                            col_value = row.get(col['name'], '').strip()
                             
-                            if current_app and current_app in self.data_manager.application_types:
-                                col_value = self.data_manager.application_types[current_app]
+                            # Auto-populate application_type from Global section if missing
+                            if col['name'] == 'application_type' and not col_value:
+                                current_app = self.application_var.get()
+                                if current_app == "Custom (Enter manually)":
+                                    current_app = self.application_custom.get().strip()
+                                
+                                if current_app and current_app in self.data_manager.application_types:
+                                    col_value = self.data_manager.application_types[current_app]
+                            
+                            sample_data[col['name']] = col_value
+                            tree_values.append(col_value)
                         
-                        sample_data[col['name']] = col_value
-                        tree_values.append(col_value)
-                    
-                    # Add to tree (with available data)
-                    self.samples_tree.insert('', tk.END, values=tuple(tree_values))
-                    
-                    # Store in samples list
-                    self.samples.append(sample_data)
-                    
-                    imported_count += 1
+                        # Add to tree (with available data)
+                        self.samples_tree.insert('', tk.END, values=tuple(tree_values))
+                        
+                        # Store in samples list
+                        self.samples.append(sample_data)
+                        
+                        imported_count += 1
                 
                 # Check for duplicates and highlight
                 self.check_duplicates()
                 
-                messagebox.showinfo("Import Complete", f"Successfully imported {imported_count} samples.")
+                messagebox.showinfo("Import Complete", f"Successfully imported {imported_count} samples from [Samples] section.")
+            else:
+                messagebox.showwarning("Import Warning", "Could not find [Samples] section in CSV file.")
         
         except Exception as e:
+            import traceback
+            error_details = traceback.format_exc()
+            print(error_details)  # Print to console for debugging
             messagebox.showerror("Import Error", f"Error importing CSV: {str(e)}")
     
     # ========================================================================
