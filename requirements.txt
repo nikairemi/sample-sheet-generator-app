@@ -1,0 +1,8 @@
+# Sample Sheet Generator - Requirements
+# 
+# This package has minimal dependencies as it uses Python's built-in tkinter library.
+# tkinter is included with Python on Windows and macOS by default.
+# On Linux, you may need to install: sudo apt-get install python3-tk
+
+# No external dependencies required
+# tkinter (included with Python)

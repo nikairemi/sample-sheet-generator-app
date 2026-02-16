@@ -1,0 +1,56 @@
+application_name,description,application_type
+WGS Native ,Ultima-native PCR-free WGS (Solaris Free workflow),native
+WGS Native Non-Human,Ultima-native PCR-free (non-human) WGS (Solaris Free workflow)Amplified Ultima-native WGS (Solaris Free workflow),native_nonhuman
+ppmSeq,ppmSeq™ (Solaris Free workflow),ppmSeq
+WGS Native Amplified,Amplified Ultima-native WGS,native
+WGS Native Amplified Non-Human,Amplified Ultima-native WGS (non-human),native_nonhuman
+RNASeq ,Bulk RNASeq ,RNASeq
+10x 3' scRNA v4,10x Genomics GEM-X Universal 3’ Gene Expression v4 ,
+10x 3' scRNA v3,10x Genomics GEM-X Universal 3’ Gene Expression v3,
+10x 5' scRNA v3,10x Genomics GEM-X Universal 5’ Gene Expression v3 ,scRNA_GEX_10x_5prime_v3
+10x 5' scRNA v2,10x Genomics GEM-X Universal 5’ Gene Expression v2,scRNA_GEX_10x_5prime_v2
+10x 5' scRNA v3 CRISPR,10x Genomics 5’ CRISPR ,scRNA_CRISPR_10x_5prime_v3
+10x 3' Feature Barcoding v4,10x Genomics GEM-X Single Cell 3’ Feature Barcode Kit v4,
+10x 5' Feature Barcoding v3,10x Genomics GEM-X Single Cell 5 Feature Barcode Kit v3,scRNA_FeatureBarcode_10x_5prime_v3
+10x Flex,10x Genomics GEM-X Flex Gene Expression,
+10x Flex v2,10x Genomics GEM-X Flex v2 Gene Expression,
+10x Flex CRISPR,10x Genomics Flex CRISPR,scRNA_ATAC_10x_v2
+10x Flex v2 CRISPR,10x Genomics Flex v2 CRISPR,scRNA_ATAC_10x_multiome
+10x ATAC v2,10x Genomics Next GEM Single Cell ATAC Kit v2,
+10x Multiome ATAC,,
+10x Multiome Gene Expression,10x Genomics Next GEM Single Cell Multiome ATAC + Gene Expression,
+AtlasXomics,Atlasxomics Spatial ATAC-seq ,atlasxomics
+Bioskryb scWGS,BioSkryb Genomics ResolveDNA®™ and ResolveOME®™  ,converted-truseq
+Watchmaker TAPS+,Watchmaker DNA Library Prep Kit with TAPS+ ,TAPS_methylation
+NEB EM-Seq,NEBNext® Enzymatic Methyl-seq Kit,converted_methylation
+IDT xGen Methyl-Seq,IDT xGen™ Methylation-Sequencing DNA Library Preparation Kit,converted_IDT_methylation
+IDT xGen FFPE cfDNA,IDT xGen™ cfDNA and FFPE DNA Library Preparation Kit,UG_xgen
+Converted TruSeq,Generic TruSeq® library conversion – adapter trimming ,converted-truseq
+Converted Nextera,Generic Nextera® library conversion – adapter trimming ,converted-nextera
+Unprocessed CRAM,NO processing of read data on the UG 100™® sequencing platform – for use with applications not supported for full on-instrument analysis (“test”),test
+10x Flex,,scRNA_GEX_10x_flex
+10x Flex CRISPR,,scRNA_CRISPR_10x_flex
+Ancient DNA – single stranded,Ancient single-stranded DNA,aDNA-ss
+Ancient DNA – double stranded,Ancient double-stranded DNA,aDNA-ds
+Olink Explore HT,Olink® Explore HT,olink_explore_HT
+Olink Reveal,Olink® Reveal,olink_reveal
+Olink Explore 3072,Olink® Explore 3072,olink_explore_3072
+10x 3' scRNA v4,,scRNA_GEX_10x_3prime_v4
+10x Multiome Gene Expression,,scRNA_GEX_10x_3prime_multiome
+10x 3' Feature Barcoding v4,,scRNA_FeatureBarcode_10x_3prime_v4
+10x Visium HD Generic,10x Genomics Visium HD (for use with custom probesets),scRNA_visiumHD_10x_generic
+10x Visium HD Human,10x Genomics Visium HD Human Transcriptome,scRNA_visiumHD_10x_human_probeset_v2
+10x Visium HD Mouse,10x Genomics Visium HD Mouse Transcriptome,scRNA_visiumHD_10x_mouse_probeset_v2
+10x Visium HD 3',10x Genomics Visium HD 3’,
+BD Rhapsody WTA,BD Rhapsody™ Whole Transcriptome Analysis (WTA),scRNA_WTA_BD
+BD Rhapsody SMK,BD Rhapsody™ Sample Multiplexing Kit (SMK),scRNA_SMK_BD
+BD Rhapsody AbSeq,BD Rhapsody™ AbSeq,scRNA_AbSeq_BD
+Alithea Drug-Seq v5A,Alithea Genomics Mecurius™ DRUG-Seq (Barcode Set v5A),drugseq_alithea_bc_v5A
+Alithea Drug-Seq v5B,Alithea Genomics Mecurius™ DRUG-Seq (Barcode Set v5B),drugseq_alithea_bc_v5B
+Alithea Drug-Seq v5C,Alithea Genomics Mecurius™ DRUG-Seq (Barcode Set v5C),drugseq_alithea_bc_v5C
+Alithea Drug-Seq v5D,Alithea Genomics Mecurius™ DRUG-Seq (Barcode Set v5D),drugseq_alithea_bc_v5D
+Parse scRNA v3,Parse Biosciences Evercode™ Whole Transcriptome v3,scRNA_visiumHD_10x_genericParse_v3
+Parse scRNA v2 ,Parse Biosciences Evercode™ Whole Transcriptome v2 (legacy),scRNA_Parse_v2
+Scale QuantumScale,(Legacy) Scale Bioscience QuantumScale Single Cell RNA,scRNA_PLEX_scale_quantum
+Scale ScalePlex,(Legacy) Scale Bioscience ScalePlex sample multiplexing,scRNA_GEX_scale_quantum
+Twist FlexPrep UHT,Twist FlexPrep™ UHT Library Preparation Kit,lowpass_twist_v2
