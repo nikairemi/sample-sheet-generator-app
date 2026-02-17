@@ -90,7 +90,7 @@ sample-sheet-generator-app/
 │   └── test_app.py                  # Stress tests & validation
 │
 └── sample_sheet_generator/          # Main package
-    ├── __init__.py                  # Package initialization (v1.2.0)
+    ├── __init__.py                  # Package initialization (v1.1.1)
     ├── __main__.py                  # Entry point for -m execution
     ├── app.py                       # GUI application class
     ├── data_manager.py              # Data management module
@@ -204,11 +204,14 @@ Date: February 15, 2026
 
 ## Version History
 
-### 1.2.0 (February 17, 2026)
+### 1.1.1 (February 17, 2026)
 - **Generate MD5 checksum**: New checkbox in [Global] section — when enabled, adds `output_signature: enable` column to exported sample sheet
 - **Improved description layout**: All field descriptions are now right-aligned at a consistent vertical line for a cleaner look
 - **Persistent descriptions**: Descriptive help text remains visible even when fields are toggled off
 - **Import support for output_signature**: Importing a sample sheet with `output_signature: enable` auto-checks the MD5 checkbox
+- **Multi-select double-click fix**: Selecting multiple rows and double-clicking an optional column no longer deselects everything
+- **Cross-platform build**: `build_exe.py` now supports macOS (.app bundle) in addition to Windows (.exe)
+- **Project reorganization**: Tests moved to `tests/`, build scripts moved to `scripts/` for a cleaner root folder
 
 ### 1.1.0 (February 17, 2026)
 - **Inline cell editing**: Double-click any cell in the samples table to edit directly — no more popup dialogs

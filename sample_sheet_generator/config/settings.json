@@ -3,7 +3,7 @@
   "baseline_enabled": true,
   "cr0id_enabled": true,
   "md5_enabled": true,
-  "destination": "localNas",
+  "destination": "customer",
   "destination_custom": "",
   "application": "RNASeq",
   "application_custom": "",
@@ -58,6 +58,11 @@
         "scRNA_visiumHD_10x_mouse_probeset_v2",
         "test"
       ]
+    },
+    {
+      "name": "sample_by_barcode",
+      "type": "checkbox",
+      "options": null
     }
   ]
 }

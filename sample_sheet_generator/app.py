@@ -378,6 +378,8 @@ class SampleSheetGenerator:
         
         # Bind paste event to treeview
         self.samples_tree.bind('<Control-v>', self.paste_samples)
+        # Capture selection before click changes it (for multi-select double-click)
+        self.samples_tree.bind('<ButtonPress-1>', self._on_tree_button_press)
         # Bind double-click event to inline edit cell
         self.samples_tree.bind('<Double-Button-1>', self._on_tree_double_click)
         # Bind Escape to cancel inline edit
@@ -385,6 +387,8 @@ class SampleSheetGenerator:
         
         # Track active inline editor
         self._inline_editor = None
+        # Saved selection before click (for multi-select support)
+        self._pre_click_selection = []
         
         # Buttons for managing samples
         manage_frame = ttk.Frame(self.samples_frame)
@@ -596,6 +600,10 @@ class SampleSheetGenerator:
         # Focus back to Sample_ID for quick entry
         self.sample_id_entry.focus()
     
+    def _on_tree_button_press(self, event):
+        """Capture the current selection before a click changes it."""
+        self._pre_click_selection = list(self.samples_tree.selection())
+    
     def _on_tree_double_click(self, event):
         """Handle double-click on treeview cell to start inline editing."""
         # Identify the clicked region
@@ -624,8 +632,16 @@ class SampleSheetGenerator:
         base_columns = ['Sample_ID', 'Library_name', 'Index_Barcode_Num', 'Index_Barcode_Sequence']
         is_base_column = col_name in base_columns
         
-        # Get all selected items
-        selected_items = list(self.samples_tree.selection())
+        # Use the pre-click selection (captured before the click deselected everything)
+        # If the clicked item was part of the previous multi-selection, restore it
+        pre_selection = getattr(self, '_pre_click_selection', [])
+        if item in pre_selection and len(pre_selection) > 1:
+            # Restore the multi-selection that the click cleared
+            self.samples_tree.selection_set(pre_selection)
+            selected_items = list(pre_selection)
+        else:
+            selected_items = list(self.samples_tree.selection())
+        
         is_multi_select = len(selected_items) > 1
         
         # Block multi-edit on base columns
