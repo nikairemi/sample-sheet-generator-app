@@ -9,8 +9,6 @@
 
 No installation needed! (Python must be installed on your computer)
 
-No installation needed! (Python must be installed on your computer)
-
 ---
 
 ## For Developers

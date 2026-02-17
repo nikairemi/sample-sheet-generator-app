@@ -10,6 +10,7 @@ Date: February 15, 2026
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 import csv
+import json
 import os
 import re
 import platform
@@ -46,6 +47,12 @@ class SampleSheetGenerator:
         
         # Build the GUI
         self.create_widgets()
+        
+        # Load saved settings (toggle states, etc.)
+        self.load_settings()
+        
+        # Save settings on window close
+        self.root.protocol("WM_DELETE_WINDOW", self.on_close)
     
     # ========================================================================
     # GUI CREATION METHODS
@@ -80,42 +87,19 @@ class SampleSheetGenerator:
         # Section frame
         global_frame = ttk.LabelFrame(parent, text="[Global] Section - Metadata", padding="10")
         global_frame.grid(row=0, column=0, sticky=(tk.W, tk.E), pady=(0, 10))
-        global_frame.columnconfigure(1, weight=1)
+        global_frame.columnconfigure(1, minsize=250)
+        global_frame.columnconfigure(2, weight=1)
         
-        # destinationTag field
-        ttk.Label(global_frame, text="destinationTag:").grid(row=0, column=0, sticky=tk.W, pady=5)
-        
-        # Frame to hold dropdown and custom entry
-        dest_frame = ttk.Frame(global_frame)
-        dest_frame.grid(row=0, column=1, sticky=(tk.W, tk.E), pady=5, padx=(5, 0))
-        dest_frame.columnconfigure(1, weight=1)
-        
-        self.destination_var = tk.StringVar(value="ultima")
-        self.destination_dropdown = ttk.Combobox(dest_frame, textvariable=self.destination_var, 
-                                                 values=self.data_manager.destinations, width=20, state='readonly')
-        self.destination_dropdown.grid(row=0, column=0, sticky=tk.W)
-        self.destination_dropdown.bind('<<ComboboxSelected>>', self.on_destination_change)
-        
-        # Custom entry for destinationTag (hidden by default)
-        self.destination_custom = ttk.Entry(dest_frame, width=30)
-        self.destination_custom.grid(row=0, column=1, sticky=(tk.W, tk.E), padx=(5, 0))
-        self.destination_custom.grid_remove()  # Hide initially
-        
-        # Description label for destinationTag
-        self.destination_desc_label = ttk.Label(global_frame, text="", foreground="gray", font=('TkDefaultFont', 9, 'italic'))
-        self.destination_desc_label.grid(row=0, column=2, sticky=tk.W, padx=(10, 0))
-        
-        # Set initial description
-        self.update_destination_description()
-        
-        # application field
-        ttk.Label(global_frame, text="application:").grid(row=1, column=0, sticky=tk.W, pady=5)
+        # application field (row 0 - top of global section)
+        ttk.Label(global_frame, text="application:").grid(row=0, column=0, sticky=tk.W, pady=5)
         
         app_frame = ttk.Frame(global_frame)
-        app_frame.grid(row=1, column=1, sticky=(tk.W, tk.E), pady=5, padx=(5, 0))
+        app_frame.grid(row=0, column=1, sticky=(tk.W, tk.E), pady=5, padx=(5, 0))
         app_frame.columnconfigure(1, weight=1)
         
-        self.application_var = tk.StringVar()
+        # Default to "WGS Native" if available
+        default_app = "WGS Native" if "WGS Native" in self.data_manager.applications else ""
+        self.application_var = tk.StringVar(value=default_app)
         self.application_dropdown = ttk.Combobox(app_frame, textvariable=self.application_var,
                                                  values=self.data_manager.applications, width=30, state='readonly')
         self.application_dropdown.grid(row=0, column=0, sticky=tk.W)
@@ -126,20 +110,98 @@ class SampleSheetGenerator:
         self.application_custom.grid(row=0, column=1, sticky=(tk.W, tk.E), padx=(5, 0))
         self.application_custom.grid_remove()  # Hide initially
         
-        # Description label for application
+        # Description label for application (column 2, always visible)
         self.application_desc_label = ttk.Label(global_frame, text="", foreground="gray", font=('TkDefaultFont', 9, 'italic'))
-        self.application_desc_label.grid(row=1, column=2, sticky=tk.W, padx=(10, 0))
+        self.application_desc_label.grid(row=0, column=2, sticky=tk.W, padx=(10, 0), pady=5)
+        self.update_application_description()
         
-        # baseline_version field
-        ttk.Label(global_frame, text="baseline_version (optional):").grid(row=2, column=0, sticky=tk.W, pady=5)
+        # destinationTag field (row 1 - with toggle checkbox)
+        dest_label_frame = ttk.Frame(global_frame)
+        dest_label_frame.grid(row=1, column=0, sticky=tk.W, pady=5)
+        
+        self.destination_enabled_var = tk.BooleanVar(value=True)
+        self.destination_checkbox = ttk.Checkbutton(
+            dest_label_frame, text="destinationTag:",
+            variable=self.destination_enabled_var,
+            command=self.on_destination_toggle
+        )
+        self.destination_checkbox.grid(row=0, column=0, sticky=tk.W)
+        
+        # Frame to hold dropdown and custom entry
+        self.dest_frame = ttk.Frame(global_frame)
+        self.dest_frame.grid(row=1, column=1, sticky=tk.W, pady=5, padx=(5, 0))
+        self.dest_frame.columnconfigure(1, weight=1)
+        
+        self.destination_var = tk.StringVar(value="ultima")
+        self.destination_dropdown = ttk.Combobox(self.dest_frame, textvariable=self.destination_var, 
+                                                 values=self.data_manager.destinations, width=20, state='readonly')
+        self.destination_dropdown.grid(row=0, column=0, sticky=tk.W)
+        self.destination_dropdown.bind('<<ComboboxSelected>>', self.on_destination_change)
+        
+        # Custom entry for destinationTag (hidden by default)
+        self.destination_custom = ttk.Entry(self.dest_frame, width=30)
+        self.destination_custom.grid(row=0, column=1, sticky=(tk.W, tk.E), padx=(5, 0))
+        self.destination_custom.grid_remove()  # Hide initially
+        
+        # Description label for destinationTag (column 2, always visible)
+        self.destination_desc_label = ttk.Label(global_frame, text="", foreground="gray", font=('TkDefaultFont', 9, 'italic'))
+        self.destination_desc_label.grid(row=1, column=2, sticky=tk.W, padx=(10, 0), pady=5)
+        
+        # Set initial description
+        self.update_destination_description()
+        
+        # baseline_version field (row 2 - with toggle checkbox)
+        baseline_label_frame = ttk.Frame(global_frame)
+        baseline_label_frame.grid(row=2, column=0, sticky=tk.W, pady=5)
+        
+        self.baseline_enabled_var = tk.BooleanVar(value=False)
+        self.baseline_checkbox = ttk.Checkbutton(
+            baseline_label_frame, text="baseline_version:",
+            variable=self.baseline_enabled_var,
+            command=self.on_baseline_toggle
+        )
+        self.baseline_checkbox.grid(row=0, column=0, sticky=tk.W)
+        
         self.baseline_version = ttk.Entry(global_frame, width=30)
         self.baseline_version.insert(0, "")  # Default value
         self.baseline_version.grid(row=2, column=1, sticky=tk.W, pady=5, padx=(5, 0))
+        self.baseline_version.grid_remove()  # Hidden by default (unchecked)
         
-        # CR0ID field
-        ttk.Label(global_frame, text="CR0ID (optional):").grid(row=3, column=0, sticky=tk.W, pady=5)
+        # Description label for baseline_version (column 2, always visible)
+        self.baseline_desc_label = ttk.Label(global_frame, text="Specific Baseline Version (i.e. 1.9.0.0, 0.0.0.0.1). Leaving blank will default to newest version.", foreground="gray", font=('TkDefaultFont', 9, 'italic'))
+        self.baseline_desc_label.grid(row=2, column=2, sticky=tk.W, padx=(10, 0), pady=5)
+        
+        # CR0ID field (row 3 - with toggle checkbox)
+        cr0id_label_frame = ttk.Frame(global_frame)
+        cr0id_label_frame.grid(row=3, column=0, sticky=tk.W, pady=5)
+        
+        self.cr0id_enabled_var = tk.BooleanVar(value=False)
+        self.cr0id_checkbox = ttk.Checkbutton(
+            cr0id_label_frame, text="CR0ID:",
+            variable=self.cr0id_enabled_var,
+            command=self.on_cr0id_toggle
+        )
+        self.cr0id_checkbox.grid(row=0, column=0, sticky=tk.W)
+        
         self.cr0id = ttk.Entry(global_frame, width=30)
         self.cr0id.grid(row=3, column=1, sticky=tk.W, pady=5, padx=(5, 0))
+        self.cr0id.grid_remove()  # Hidden by default (unchecked)
+        
+        # Description label for CR0ID (column 2, always visible)
+        self.cr0id_desc_label = ttk.Label(global_frame, text="Customer Project Code (i.e. CR0-679, CR0-433-001)", foreground="gray", font=('TkDefaultFont', 9, 'italic'))
+        self.cr0id_desc_label.grid(row=3, column=2, sticky=tk.W, padx=(10, 0), pady=5)
+        
+        # Generate MD5 checksum field (row 4 - simple checkbox, no entry field needed)
+        self.md5_enabled_var = tk.BooleanVar(value=False)
+        self.md5_checkbox = ttk.Checkbutton(
+            global_frame, text="Enable Output Signature",
+            variable=self.md5_enabled_var
+        )
+        self.md5_checkbox.grid(row=4, column=0, sticky=tk.W, pady=5)
+        
+        # Description label for MD5 checksum (column 2, always visible)
+        self.md5_desc_label = ttk.Label(global_frame, text="Generate MD5 checksum", foreground="gray", font=('TkDefaultFont', 9, 'italic'))
+        self.md5_desc_label.grid(row=4, column=2, sticky=tk.W, padx=(10, 0), pady=5)
     
     def create_column_management_section(self, parent):
         """
@@ -316,18 +378,22 @@ class SampleSheetGenerator:
         
         # Bind paste event to treeview
         self.samples_tree.bind('<Control-v>', self.paste_samples)
-        # Bind double-click event to edit sample
-        self.samples_tree.bind('<Double-Button-1>', self.edit_sample)
+        # Bind double-click event to inline edit cell
+        self.samples_tree.bind('<Double-Button-1>', self._on_tree_double_click)
+        # Bind Escape to cancel inline edit
+        self.root.bind('<Escape>', self._cancel_inline_edit)
+        
+        # Track active inline editor
+        self._inline_editor = None
         
         # Buttons for managing samples
         manage_frame = ttk.Frame(self.samples_frame)
         manage_frame.grid(row=2, column=0, sticky=tk.W, pady=(10, 0))
         
-        ttk.Button(manage_frame, text="Edit Selected", command=lambda: self.edit_sample(None)).grid(row=0, column=0, padx=(0, 5))
-        ttk.Button(manage_frame, text="Remove Selected", command=self.remove_sample).grid(row=0, column=1, padx=5)
-        ttk.Button(manage_frame, text="Clear All", command=self.clear_all_samples).grid(row=0, column=2, padx=5)
-        ttk.Button(manage_frame, text="Import from CSV", command=self.import_samples_csv).grid(row=0, column=3, padx=5)
-        ttk.Button(manage_frame, text="Paste Samples (Ctrl+V)", command=lambda: self.paste_samples(None)).grid(row=0, column=4, padx=5)
+        ttk.Button(manage_frame, text="Remove Selected", command=self.remove_sample).grid(row=0, column=0, padx=(0, 5))
+        ttk.Button(manage_frame, text="Clear All", command=self.clear_all_samples).grid(row=0, column=1, padx=5)
+        ttk.Button(manage_frame, text="Import from UG Sample Sheet", command=self.import_samples_csv).grid(row=0, column=2, padx=5)
+        ttk.Button(manage_frame, text="Paste Samples (Ctrl+V)", command=lambda: self.paste_samples(None)).grid(row=0, column=3, padx=5)
     
     def create_buttons_section(self, parent):
         """
@@ -350,6 +416,27 @@ class SampleSheetGenerator:
     # ========================================================================
     # EVENT HANDLERS
     # ========================================================================
+    
+    def on_baseline_toggle(self):
+        """Handle baseline_version checkbox toggle."""
+        if self.baseline_enabled_var.get():
+            self.baseline_version.grid()
+        else:
+            self.baseline_version.grid_remove()
+    
+    def on_cr0id_toggle(self):
+        """Handle CR0ID checkbox toggle."""
+        if self.cr0id_enabled_var.get():
+            self.cr0id.grid()
+        else:
+            self.cr0id.grid_remove()
+    
+    def on_destination_toggle(self):
+        """Handle destinationTag checkbox toggle."""
+        if self.destination_enabled_var.get():
+            self.dest_frame.grid()
+        else:
+            self.dest_frame.grid_remove()
     
     def on_destination_change(self, event=None):
         """Handle destinationTag dropdown selection change."""
@@ -491,14 +578,14 @@ class SampleSheetGenerator:
         # Check for duplicates and highlight
         self.check_duplicates()
         
-        # Clear input fields
+        # Clear input fields (keep barcode selection for quick sequential entry)
         self.sample_id_entry.delete(0, tk.END)
         self.library_name_entry.delete(0, tk.END)
-        self.barcode_var.set('')
-        self.barcode_sequence_entry.delete(0, tk.END)
         
-        # Clear optional column inputs
+        # Clear optional column inputs (except application_type — keep its value)
         for col_name, widget_info in self.optional_widgets.items():
+            if col_name == 'application_type':
+                continue  # Preserve application_type between adds
             if widget_info['type'] == 'dropdown':
                 widget_info['var'].set('')
             elif widget_info['type'] == 'checkbox':
@@ -509,199 +596,210 @@ class SampleSheetGenerator:
         # Focus back to Sample_ID for quick entry
         self.sample_id_entry.focus()
     
-    def edit_sample(self, event=None):
-        """Edit the selected sample in a popup dialog."""
-        selected_items = self.samples_tree.selection()
-        if not selected_items:
-            messagebox.showwarning("No Selection", "Please select a sample to edit.")
+    def _on_tree_double_click(self, event):
+        """Handle double-click on treeview cell to start inline editing."""
+        # Identify the clicked region
+        region = self.samples_tree.identify_region(event.x, event.y)
+        if region != 'cell':
             return
         
-        # Get the first selected item
-        item = selected_items[0]
-        item_index = self.samples_tree.index(item)
-        current_values = self.samples_tree.item(item)['values']
+        # Cancel any existing inline editor
+        self._cancel_inline_edit()
         
-        # Create edit dialog
-        edit_dialog = tk.Toplevel(self.root)
-        edit_dialog.title("Edit Sample")
-        edit_dialog.geometry("550x600")
-        edit_dialog.transient(self.root)
-        edit_dialog.grab_set()
+        # Identify column and row
+        column_id = self.samples_tree.identify_column(event.x)  # e.g. '#1'
+        item = self.samples_tree.identify_row(event.y)
+        if not item or not column_id:
+            return
         
-        # Center the dialog
-        edit_dialog.update_idletasks()
-        x = (edit_dialog.winfo_screenwidth() // 2) - (edit_dialog.winfo_width() // 2)
-        y = (edit_dialog.winfo_screenheight() // 2) - (edit_dialog.winfo_height() // 2)
-        edit_dialog.geometry(f"+{x}+{y}")
+        col_index = int(column_id.replace('#', '')) - 1
+        columns = list(self.samples_tree['columns'])
         
-        # Create scrollable form
-        canvas = tk.Canvas(edit_dialog)
-        scrollbar = ttk.Scrollbar(edit_dialog, orient="vertical", command=canvas.yview)
-        scrollable_frame = ttk.Frame(canvas)
+        if col_index < 0 or col_index >= len(columns):
+            return
         
-        scrollable_frame.bind(
-            "<Configure>",
-            lambda e: canvas.configure(scrollregion=canvas.bbox("all"))
-        )
+        col_name = columns[col_index]
         
-        canvas.create_window((0, 0), window=scrollable_frame, anchor="nw")
-        canvas.configure(yscrollcommand=scrollbar.set)
+        # Check if this is a base column (not editable in multi-select mode)
+        base_columns = ['Sample_ID', 'Library_name', 'Index_Barcode_Num', 'Index_Barcode_Sequence']
+        is_base_column = col_name in base_columns
         
-        form_frame = ttk.Frame(scrollable_frame, padding="20")
-        form_frame.grid(row=0, column=0, sticky=(tk.W, tk.E))
+        # Get all selected items
+        selected_items = list(self.samples_tree.selection())
+        is_multi_select = len(selected_items) > 1
         
-        # Store widget references
-        widgets = {}
-        row = 0
+        # Block multi-edit on base columns
+        if is_multi_select and is_base_column:
+            messagebox.showinfo("Multi-Edit",
+                f"'{col_name}' cannot be bulk-edited because each row must have unique values.\n\n"
+                "Multi-edit is only available for optional columns.")
+            return
         
-        # Sample_ID
-        ttk.Label(form_frame, text="Sample_ID:").grid(row=row, column=0, sticky=tk.W, pady=5)
-        sample_id_edit = ttk.Entry(form_frame, width=40)
-        sample_id_edit.insert(0, current_values[0])
-        sample_id_edit.grid(row=row, column=1, sticky=(tk.W, tk.E), pady=5, padx=(10, 0))
-        widgets['Sample_ID'] = sample_id_edit
-        row += 1
+        # Get cell bounding box
+        bbox = self.samples_tree.bbox(item, column_id)
+        if not bbox:
+            return
         
-        # Library_name
-        ttk.Label(form_frame, text="Library_name:").grid(row=row, column=0, sticky=tk.W, pady=5)
-        library_name_edit = ttk.Entry(form_frame, width=40)
-        library_name_edit.insert(0, current_values[1])
-        library_name_edit.grid(row=row, column=1, sticky=(tk.W, tk.E), pady=5, padx=(10, 0))
-        widgets['Library_name'] = library_name_edit
-        row += 1
+        x, y, width, height = bbox
+        current_values = list(self.samples_tree.item(item)['values'])
+        current_value = str(current_values[col_index]) if col_index < len(current_values) else ''
         
-        # Index_Barcode_Num
-        ttk.Label(form_frame, text="Index_Barcode_Num:").grid(row=row, column=0, sticky=tk.W, pady=5)
-        barcode_edit_var = tk.StringVar(value=current_values[2])
-        barcode_options = list(self.data_manager.barcodes.keys())
-        barcode_edit_dropdown = ttk.Combobox(form_frame, textvariable=barcode_edit_var,
-                                            values=barcode_options, width=37, state='readonly')
-        barcode_edit_dropdown.grid(row=row, column=1, sticky=(tk.W, tk.E), pady=5, padx=(10, 0))
-        widgets['Index_Barcode_Num_var'] = barcode_edit_var
-        widgets['Index_Barcode_Num'] = barcode_edit_dropdown
-        row += 1
+        # Determine editor type based on column
+        editor_type = 'entry'  # default
+        options = None
         
-        # Index_Barcode_Sequence
-        ttk.Label(form_frame, text="Index_Barcode_Sequence:").grid(row=row, column=0, sticky=tk.W, pady=5)
-        barcode_seq_edit = ttk.Entry(form_frame, width=40)
-        barcode_seq_edit.insert(0, current_values[3])
-        barcode_seq_edit.grid(row=row, column=1, sticky=(tk.W, tk.E), pady=5, padx=(10, 0))
-        widgets['Index_Barcode_Sequence'] = barcode_seq_edit
-        row += 1
-        
-        # Auto-update sequence when barcode changes
-        def on_barcode_edit_change(event=None):
-            barcode_num = barcode_edit_var.get()
-            if barcode_num in self.data_manager.barcodes:
-                sequence = self.data_manager.barcodes[barcode_num]
-                barcode_seq_edit.delete(0, tk.END)
-                barcode_seq_edit.insert(0, sequence)
-        
-        barcode_edit_dropdown.bind('<<ComboboxSelected>>', on_barcode_edit_change)
-        
-        # Add optional columns
-        for idx, col in enumerate(self.optional_columns):
-            col_value = current_values[4 + idx] if (4 + idx) < len(current_values) else ''
-            
-            ttk.Label(form_frame, text=f"{col['name']}:").grid(row=row, column=0, sticky=tk.W, pady=5)
-            
-            if col['type'] == 'dropdown':
-                var = tk.StringVar(value=col_value)
-                widget = ttk.Combobox(form_frame, textvariable=var,
-                                     values=col['options'], width=37, state='readonly')
-                widgets[f"{col['name']}_var"] = var
-            
-            elif col['type'] == 'checkbox':
-                var = tk.BooleanVar(value=(col_value == 'TRUE'))
-                widget = ttk.Checkbutton(form_frame, variable=var)
-                widgets[f"{col['name']}_var"] = var
-            
-            else:  # text
-                widget = ttk.Entry(form_frame, width=40)
-                widget.insert(0, col_value)
-            
-            widget.grid(row=row, column=1, sticky=(tk.W, tk.E), pady=5, padx=(10, 0))
-            widgets[col['name']] = widget
-            row += 1
-        
-        # Configure grid weights
-        form_frame.columnconfigure(1, weight=1)
-        
-        canvas.pack(side="left", fill="both", expand=True)
-        scrollbar.pack(side="right", fill="y")
-        
-        # Buttons
-        button_frame = ttk.Frame(edit_dialog, padding="10")
-        button_frame.pack(side="bottom", fill="x")
-        
-        def save_changes():
-            # Get new values
-            new_sample_id = sample_id_edit.get().strip()
-            new_library_name = library_name_edit.get().strip()
-            new_barcode_num = barcode_edit_var.get()
-            new_barcode_seq = barcode_seq_edit.get().strip()
-            
-            # Validate
-            if not new_sample_id:
-                messagebox.showwarning("Validation Error", "Sample_ID is required.")
-                return
-            
-            if not self.validate_sample_id(new_sample_id):
-                messagebox.showwarning("Validation Error",
-                                     "Sample_ID can only contain letters, numbers, hyphens (-), and underscores (_).")
-                return
-            
-            if not new_library_name:
-                messagebox.showwarning("Validation Error", "Library_name is required.")
-                return
-            
-            if not new_barcode_num:
-                messagebox.showwarning("Validation Error", "Index_Barcode_Num is required.")
-                return
-            
-            if not new_barcode_seq:
-                messagebox.showwarning("Validation Error", "Index_Barcode_Sequence is required.")
-                return
-            
-            # Build new values
-            new_values = [new_sample_id, new_library_name, new_barcode_num, new_barcode_seq]
-            new_sample_data = {
-                'Sample_ID': new_sample_id,
-                'Library_name': new_library_name,
-                'Index_Barcode_Num': new_barcode_num,
-                'Index_Barcode_Sequence': new_barcode_seq
-            }
-            
-            # Get optional column values
+        if col_name == 'Index_Barcode_Num':
+            editor_type = 'combobox'
+            options = list(self.data_manager.barcodes.keys())
+        else:
+            # Check optional columns for type
             for col in self.optional_columns:
-                if col['type'] == 'dropdown':
-                    val = widgets[f"{col['name']}_var"].get()
-                elif col['type'] == 'checkbox':
-                    val = 'TRUE' if widgets[f"{col['name']}_var"].get() else ''
-                else:
-                    val = widgets[col['name']].get().strip()
+                if col['name'] == col_name:
+                    if col['type'] == 'dropdown':
+                        editor_type = 'combobox'
+                        options = col['options'] or []
+                    elif col['type'] == 'checkbox':
+                        editor_type = 'checkbox'
+                    break
+        
+        if editor_type == 'checkbox':
+            # Toggle immediately — no widget needed
+            new_value = '' if current_value == 'TRUE' else 'TRUE'
+            # Apply to all selected items if multi-select on optional column
+            target_items = selected_items if (is_multi_select and not is_base_column) else [item]
+            for target in target_items:
+                vals = list(self.samples_tree.item(target)['values'])
+                if col_index < len(vals):
+                    vals[col_index] = new_value
+                    self.samples_tree.item(target, values=tuple(vals))
+                    self._sync_sample_data(target, col_index, new_value)
+            return
+        
+        # Create the inline editor widget
+        if editor_type == 'combobox':
+            var = tk.StringVar(value=current_value)
+            editor = ttk.Combobox(self.samples_tree, textvariable=var, values=options, state='readonly')
+            
+            def on_combo_select(e):
+                new_val = var.get()
+                # Determine target items
+                target_items = selected_items if (is_multi_select and not is_base_column) else [item]
                 
-                new_sample_data[col['name']] = val
-                new_values.append(val)
+                for target in target_items:
+                    t_values = list(self.samples_tree.item(target)['values'])
+                    
+                    # Auto-fill barcode sequence if barcode num changed (single edit only)
+                    if col_name == 'Index_Barcode_Num' and new_val in self.data_manager.barcodes:
+                        seq_col_idx = columns.index('Index_Barcode_Sequence') if 'Index_Barcode_Sequence' in columns else -1
+                        if seq_col_idx >= 0:
+                            t_values[seq_col_idx] = self.data_manager.barcodes[new_val]
+                            self._sync_sample_data(target, seq_col_idx, t_values[seq_col_idx])
+                    
+                    t_values[col_index] = new_val
+                    self.samples_tree.item(target, values=tuple(t_values))
+                    self._sync_sample_data(target, col_index, new_val)
+                
+                self._destroy_inline_editor()
+                self.check_duplicates()
             
-            # Update treeview
-            self.samples_tree.item(item, values=tuple(new_values))
+            def on_combo_focus_out(e):
+                # Dismiss the combobox when clicking away
+                self._destroy_inline_editor()
             
-            # Update samples list
-            if item_index < len(self.samples):
-                self.samples[item_index] = new_sample_data
+            editor.bind('<<ComboboxSelected>>', on_combo_select)
+            editor.bind('<FocusOut>', on_combo_focus_out)
+        else:
+            editor = ttk.Entry(self.samples_tree)
+            editor.insert(0, current_value)
+            editor.select_range(0, tk.END)
             
-            # Check for duplicates and highlight
-            self.check_duplicates()
+            def on_entry_confirm(e=None):
+                new_val = editor.get().strip()
+                # Validate Sample_ID
+                if col_name == 'Sample_ID' and new_val and not self.validate_sample_id(new_val):
+                    messagebox.showwarning("Validation Error",
+                        "Sample_ID can only contain letters, numbers, hyphens (-), and underscores (_).")
+                    return
+                
+                # Determine target items
+                target_items = selected_items if (is_multi_select and not is_base_column) else [item]
+                
+                for target in target_items:
+                    t_values = list(self.samples_tree.item(target)['values'])
+                    t_values[col_index] = new_val
+                    self.samples_tree.item(target, values=tuple(t_values))
+                    self._sync_sample_data(target, col_index, new_val)
+                
+                self._destroy_inline_editor()
+                self.check_duplicates()
             
-            # Close dialog
-            edit_dialog.destroy()
+            editor.bind('<Return>', on_entry_confirm)
+            editor.bind('<FocusOut>', on_entry_confirm)
+            editor.bind('<Tab>', lambda e: (on_entry_confirm(), self._edit_next_cell(item, col_index)))
         
-        def cancel_edit():
-            edit_dialog.destroy()
+        editor.place(x=x, y=y, width=width, height=height)
+        editor.focus_set()
         
-        ttk.Button(button_frame, text="Save", command=save_changes).pack(side=tk.RIGHT, padx=5)
-        ttk.Button(button_frame, text="Cancel", command=cancel_edit).pack(side=tk.RIGHT, padx=5)
+        self._inline_editor = editor
+    
+    def _sync_sample_data(self, item, col_index, new_value):
+        """Sync a cell edit back to the self.samples list."""
+        item_index = self.samples_tree.index(item)
+        if item_index >= len(self.samples):
+            return
+        
+        columns = list(self.samples_tree['columns'])
+        col_name = columns[col_index]
+        self.samples[item_index][col_name] = new_value
+    
+    def _edit_next_cell(self, item, col_index):
+        """Move inline editor to the next cell (Tab key)."""
+        columns = list(self.samples_tree['columns'])
+        next_col = col_index + 1
+        
+        if next_col >= len(columns):
+            # Move to first column of next row
+            next_items = self.samples_tree.get_children()
+            current_idx = list(next_items).index(item)
+            if current_idx + 1 < len(next_items):
+                next_item = next_items[current_idx + 1]
+                next_col = 0
+                bbox = self.samples_tree.bbox(next_item, f'#{next_col + 1}')
+                if bbox:
+                    # Simulate double-click on the next cell
+                    self.root.after(50, lambda: self._start_inline_edit(next_item, next_col))
+            return
+        
+        self.root.after(50, lambda: self._start_inline_edit(item, next_col))
+    
+    def _start_inline_edit(self, item, col_index):
+        """Programmatically start inline edit on a specific cell."""
+        column_id = f'#{col_index + 1}'
+        bbox = self.samples_tree.bbox(item, column_id)
+        if not bbox:
+            return
+        x, y, w, h = bbox
+        
+        # Create a synthetic event
+        class FakeEvent:
+            pass
+        evt = FakeEvent()
+        evt.x = x + 5
+        evt.y = y + 5
+        self._on_tree_double_click(evt)
+    
+    def _cancel_inline_edit(self, event=None):
+        """Cancel and destroy any active inline editor."""
+        self._destroy_inline_editor()
+    
+    def _destroy_inline_editor(self):
+        """Destroy the current inline editor widget."""
+        if self._inline_editor is not None:
+            try:
+                self._inline_editor.destroy()
+            except Exception:
+                pass
+            self._inline_editor = None
     
     def remove_sample(self):
         """Remove selected sample from the table."""
@@ -851,32 +949,31 @@ class SampleSheetGenerator:
             with open(filename, 'r', newline='', encoding='utf-8') as f:
                 lines = f.readlines()
             
-            # Parse the file to find [Global] and [Samples] sections
-            global_data = {}
+            # First pass: find all section positions (order-independent)
+            global_start_idx = None
             samples_start_idx = None
             
             for idx, line in enumerate(lines):
                 stripped = line.strip()
-                
-                # Check for [Global] section
                 if stripped.startswith('[Global]'):
-                    # Read next non-empty lines for global data
-                    # Format: headers on one line, values on the next
-                    for j in range(idx + 1, min(idx + 10, len(lines))):
-                        if lines[j].strip() and not lines[j].strip().startswith('['):
-                            # Parse as CSV
-                            header_row = list(csv.reader([lines[j]]))[0]
-                            # Get values from next line
-                            if j + 1 < len(lines):
-                                value_row = list(csv.reader([lines[j + 1]]))[0]
-                                for k, header in enumerate(header_row):
-                                    if header and k < len(value_row):
-                                        global_data[header] = value_row[k]
-                            break
-                
-                # Check for [Samples] section
-                if stripped.startswith('[Samples]'):
+                    global_start_idx = idx + 1
+                elif stripped.startswith('[Samples]'):
                     samples_start_idx = idx + 1
+            
+            # Parse [Global] section if found
+            global_data = {}
+            if global_start_idx is not None:
+                for j in range(global_start_idx, len(lines)):
+                    stripped = lines[j].strip()
+                    if not stripped or stripped.startswith('['):
+                        break
+                    # First non-empty line is headers, next is values
+                    header_row = list(csv.reader([lines[j]]))[0]
+                    if j + 1 < len(lines) and not lines[j + 1].strip().startswith('['):
+                        value_row = list(csv.reader([lines[j + 1]]))[0]
+                        for k, header in enumerate(header_row):
+                            if header and k < len(value_row):
+                                global_data[header] = value_row[k]
                     break
             
             # Populate Global section fields if found
@@ -891,6 +988,8 @@ class SampleSheetGenerator:
                 self.on_application_change(None)
             
             if 'destinationTag' in global_data:
+                self.destination_enabled_var.set(True)
+                self.on_destination_toggle()
                 dest_value = global_data['destinationTag']
                 if dest_value in self.data_manager.destinations:
                     self.destination_var.set(dest_value)
@@ -900,24 +999,36 @@ class SampleSheetGenerator:
                     self.destination_custom.insert(0, dest_value)
                 self.on_destination_change(None)
             
+            if 'baseline_version' in global_data:
+                self.baseline_enabled_var.set(True)
+                self.on_baseline_toggle()
+                self.baseline_version.delete(0, tk.END)
+                self.baseline_version.insert(0, global_data['baseline_version'])
+            
             if 'CR0ID' in global_data:
+                self.cr0id_enabled_var.set(True)
+                self.on_cr0id_toggle()
                 self.cr0id.delete(0, tk.END)
                 self.cr0id.insert(0, global_data['CR0ID'])
+            
+            if 'output_signature' in global_data:
+                if global_data['output_signature'].strip().lower() == 'enable':
+                    self.md5_enabled_var.set(True)
             
             # Parse samples section
             imported_count = 0
             
             if samples_start_idx is not None:
-                # Find the header row (first non-empty row after [Samples])
-                header_idx = None
+                # Collect sample lines, stopping at the next section header
+                sample_lines = []
                 for i in range(samples_start_idx, len(lines)):
-                    if lines[i].strip():
-                        header_idx = i
-                        break
+                    stripped = lines[i].strip()
+                    if stripped.startswith('['):
+                        break  # Stop at next section (e.g., [Global])
+                    if stripped:
+                        sample_lines.append(lines[i])
                 
-                if header_idx is not None:
-                    # Parse CSV from samples section
-                    sample_lines = lines[header_idx:]
+                if sample_lines:
                     reader = csv.DictReader(sample_lines)
                     
                     # Auto-detect and add optional columns from CSV
@@ -1127,18 +1238,31 @@ class SampleSheetGenerator:
                 baseline_value = self.baseline_version.get().strip()
                 
                 # Build header and value rows dynamically
-                global_headers = ["destinationTag", "application"]
-                global_values = [dest_value, app_value]
+                global_headers = []
+                global_values = []
                 
-                # Add baseline_version if provided
-                if baseline_value:
+                # Only include destinationTag if enabled
+                if self.destination_enabled_var.get():
+                    global_headers.append("destinationTag")
+                    global_values.append(dest_value)
+                
+                global_headers.append("application")
+                global_values.append(app_value)
+                
+                # Add baseline_version if enabled and provided
+                if self.baseline_enabled_var.get() and baseline_value:
                     global_headers.append("baseline_version")
                     global_values.append(baseline_value)
                 
-                # Add CR0ID if provided
-                if cr0id_value:
+                # Add CR0ID if enabled and provided
+                if self.cr0id_enabled_var.get() and cr0id_value:
                     global_headers.append("CR0ID")
                     global_values.append(cr0id_value)
+                
+                # Add output_signature if MD5 checksum is enabled
+                if self.md5_enabled_var.get():
+                    global_headers.append("output_signature")
+                    global_values.append("enable")
                 
                 # Write [Global] section header with field names
                 writer.writerow(["[Global]"] + [""] * (len(global_headers) - 1))
@@ -1383,6 +1507,128 @@ class SampleSheetGenerator:
         except Exception as e:
             messagebox.showinfo("Config Location", 
                               f"Config folder location:\n{config_path}\n\nCould not open automatically: {e}")
+    
+    # ========================================================================
+    # SETTINGS PERSISTENCE
+    # ========================================================================
+    
+    def _settings_path(self):
+        """Return the path to the settings JSON file."""
+        return os.path.join(self.data_manager.config_dir, "settings.json")
+    
+    def load_settings(self):
+        """Load saved toggle states from settings file."""
+        path = self._settings_path()
+        if not os.path.exists(path):
+            return
+        
+        try:
+            with open(path, 'r', encoding='utf-8') as f:
+                settings = json.load(f)
+            
+            # Restore toggle states
+            if 'destination_enabled' in settings:
+                self.destination_enabled_var.set(settings['destination_enabled'])
+                self.on_destination_toggle()
+            
+            if 'baseline_enabled' in settings:
+                self.baseline_enabled_var.set(settings['baseline_enabled'])
+                self.on_baseline_toggle()
+            
+            if 'cr0id_enabled' in settings:
+                self.cr0id_enabled_var.set(settings['cr0id_enabled'])
+                self.on_cr0id_toggle()
+            
+            if 'md5_enabled' in settings:
+                self.md5_enabled_var.set(settings['md5_enabled'])
+            
+            # Restore field values
+            if 'destination' in settings:
+                self.destination_var.set(settings['destination'])
+                self.on_destination_change()
+            
+            if 'destination_custom' in settings and settings.get('destination') == 'Custom':
+                self.destination_custom.delete(0, tk.END)
+                self.destination_custom.insert(0, settings['destination_custom'])
+            
+            if 'application' in settings:
+                self.application_var.set(settings['application'])
+                self.on_application_change()
+            
+            if 'application_custom' in settings and settings.get('application') == 'Custom (Enter manually)':
+                self.application_custom.delete(0, tk.END)
+                self.application_custom.insert(0, settings['application_custom'])
+            
+            if 'baseline_version' in settings:
+                self.baseline_version.delete(0, tk.END)
+                self.baseline_version.insert(0, settings['baseline_version'])
+            
+            if 'cr0id' in settings:
+                self.cr0id.delete(0, tk.END)
+                self.cr0id.insert(0, settings['cr0id'])
+            
+            # Restore optional sample columns
+            if 'optional_columns' in settings:
+                for col_def in settings['optional_columns']:
+                    name = col_def.get('name', '')
+                    col_type = col_def.get('type', 'text')
+                    options = col_def.get('options', None)
+                    
+                    # Skip if already exists
+                    if any(c['name'] == name for c in self.optional_columns):
+                        continue
+                    
+                    if name == 'application_type':
+                        self.add_application_type_column()
+                    elif name == 'sample_by_barcode':
+                        self.add_sample_by_barcode_column()
+                    else:
+                        self.optional_columns.append({
+                            'name': name,
+                            'type': col_type,
+                            'options': options
+                        })
+                        self.update_columns_display()
+                        self.rebuild_samples_tree()
+            
+        except Exception:
+            pass  # Silently ignore corrupted settings
+    
+    def save_settings(self):
+        """Save current toggle states to settings file."""
+        # Serialize optional columns (excluding non-serializable options for built-in types)
+        saved_columns = []
+        for col in self.optional_columns:
+            saved_columns.append({
+                'name': col['name'],
+                'type': col['type'],
+                'options': col['options'] if isinstance(col.get('options'), list) else None
+            })
+        
+        settings = {
+            'destination_enabled': self.destination_enabled_var.get(),
+            'baseline_enabled': self.baseline_enabled_var.get(),
+            'cr0id_enabled': self.cr0id_enabled_var.get(),
+            'md5_enabled': self.md5_enabled_var.get(),
+            'destination': self.destination_var.get(),
+            'destination_custom': self.destination_custom.get().strip(),
+            'application': self.application_var.get(),
+            'application_custom': self.application_custom.get().strip(),
+            'baseline_version': self.baseline_version.get().strip(),
+            'cr0id': self.cr0id.get().strip(),
+            'optional_columns': saved_columns,
+        }
+        
+        try:
+            with open(self._settings_path(), 'w', encoding='utf-8') as f:
+                json.dump(settings, f, indent=2)
+        except Exception:
+            pass  # Silently ignore save errors
+    
+    def on_close(self):
+        """Handle window close — save settings and exit."""
+        self.save_settings()
+        self.root.destroy()
 
 
 def main():

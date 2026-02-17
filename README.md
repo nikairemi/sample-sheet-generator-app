@@ -4,17 +4,25 @@ A robust, production-ready GUI application for generating sample sheets for sequ
 
 ## Features
 
-- **Global Metadata Configuration**: Set destinationTag, application, baseline_version, and CR0ID
-- **Sample Management**: Add, edit, and remove samples in a tabular format
+- **Global Metadata Configuration**: 
+  - Application selector with "WGS Native" as default
+  - Toggleable destinationTag, baseline_version, and CR0ID fields
+  - Generate MD5 checksum option (adds output_signature to sample sheet)
+  - Inline descriptive help text aligned consistently to the right of each field
+  - Descriptions remain visible even when fields are toggled off
+  - Settings persistence — toggle states and values are remembered between sessions
+- **Sample Management**: Add and remove samples in a tabular format
+- **Inline Editing**: Double-click any cell in the samples table to edit directly (no popup dialogs)
+- **Multi-Select Editing**: Select multiple rows and bulk-edit optional column values at once
 - **Barcode Management**: Auto-fill barcode sequences from a configurable database
 - **Duplicate Detection**: Automatically highlights duplicate Sample IDs and barcodes in real-time
 - **Optional Columns**: Add custom columns like application_type and sample_by_barcode
 - **Smart Auto-Population**: 
   - Application types automatically populate based on selected application
   - Pasted/imported samples inherit application_type from Global settings
-  - New samples auto-populate application_type when column is active
+  - New samples retain application_type and barcode between entries for quick sequential adding
 - **Import/Export**: 
-  - Import samples from CSV files (supports both flat CSV and structured [Global]/[Samples] format)
+  - Import from UG100 sample sheets (supports [Global]/[Samples] sections in any order)
   - Auto-detects and populates Global section fields from imported CSV
   - Auto-creates optional columns found in imported CSV
   - Paste multiple samples from clipboard (Excel/spreadsheet compatible)
@@ -67,13 +75,17 @@ python -m sample_sheet_generator
 ```
 sample-sheet-generator-app/
 ├── README.md                         # This file
-├── LICENSE                           # License file
+├── QUICKSTART.md                     # Quick start guide
+├── LICENSE                           # MIT license
 ├── setup.py                          # Installation script
 ├── requirements.txt                  # Dependencies (minimal)
+├── run.py                            # Standalone launcher
+├── build_exe.py                      # PyInstaller build script
+├── Start Sample Sheet Generator.bat  # Windows double-click launcher
 ├── .gitignore                        # Git ignore patterns
 │
 └── sample_sheet_generator/          # Main package
-    ├── __init__.py                  # Package initialization
+    ├── __init__.py                  # Package initialization (v1.2.0)
     ├── __main__.py                  # Entry point for -m execution
     ├── app.py                       # GUI application class
     ├── data_manager.py              # Data management module
@@ -81,7 +93,8 @@ sample-sheet-generator-app/
     └── config/                      # Configuration files
         ├── applications.csv         # Application definitions
         ├── barcodes.csv             # Barcode sequences
-        └── destinations.csv         # Destination options
+        ├── destinations.csv         # Destination options
+        └── settings.json            # Auto-saved user preferences
 ```
 
 ## Usage
@@ -89,14 +102,22 @@ sample-sheet-generator-app/
 ### Basic Workflow
 
 1. **Configure Global Settings**: 
-   - Select or enter destinationTag (where data will be sent)
-   - Choose application from dropdown or enter custom
-   - Optionally set baseline_version and CR0ID
+   - Application defaults to "WGS Native" — change as needed
+   - Toggle destinationTag on/off with its checkbox (excluded from export when off)
+   - Toggle baseline_version and CR0ID on/off as needed
+   - Check "Generate MD5 checksum" to include output_signature in the exported sheet
+   - Descriptive help text appears to the right of each field
 
 2. **Add Samples**: 
    - Enter sample information manually, or
-   - Import from CSV file (supports UG100 format with [Global] and [Samples] sections), or
+   - Click "Import from UG Sample Sheet" to import an existing sample sheet, or
    - Paste from Excel/spreadsheet (Ctrl+V)
+
+3. **Edit Samples Inline**:
+   - Double-click any cell in the samples table to edit it directly
+   - Dropdowns appear for barcode and optional column selections
+   - Press Enter to confirm, Tab to move to next cell, Escape to cancel
+   - Select multiple rows (Shift/Ctrl+Click) and double-click an optional column to bulk-edit
 
 3. **Manage Optional Columns**:
    - Add `application_type` for workflow-specific processing
@@ -177,6 +198,24 @@ Nika Iremadze
 Date: February 15, 2026
 
 ## Version History
+
+### 1.2.0 (February 17, 2026)
+- **Generate MD5 checksum**: New checkbox in [Global] section — when enabled, adds `output_signature: enable` column to exported sample sheet
+- **Improved description layout**: All field descriptions are now right-aligned at a consistent vertical line for a cleaner look
+- **Persistent descriptions**: Descriptive help text remains visible even when fields are toggled off
+- **Import support for output_signature**: Importing a sample sheet with `output_signature: enable` auto-checks the MD5 checkbox
+
+### 1.1.0 (February 17, 2026)
+- **Inline cell editing**: Double-click any cell in the samples table to edit directly — no more popup dialogs
+- **Multi-select bulk editing**: Select multiple rows and change optional column values for all at once
+- **Toggleable fields**: destinationTag, baseline_version, and CR0ID can be toggled on/off with checkboxes
+- **Descriptive help text**: Inline descriptions appear next to baseline_version and CR0ID fields
+- **Settings persistence**: Toggle states, field values, and optional columns are saved and restored between sessions
+- **Default application**: App starts with "WGS Native" pre-selected
+- **Application moved to top**: Application field is now the first row in the [Global] section
+- **Smart field retention**: application_type and barcode values persist between sample entries
+- **Import button renamed**: "Import from CSV" → "Import from UG Sample Sheet"
+- **Order-independent CSV import**: [Global] and [Samples] sections can appear in any order
 
 ### 1.0.1 (February 16, 2026)
 - Enhanced CSV import to support UG100 sample sheet format with [Global] and [Samples] sections
