@@ -27,7 +27,7 @@ def test_1_normal_order_csv():
     print("\n[TEST 1] Normal order CSV ([Global] then [Samples])")
     content = """[Global],,,
 destinationTag,application,baseline_version,
-ultima,R-AMP Unprocessed CRAM,0.0.0.0.3,
+ultima,Converted Truseq,0.0.0.0.3,
 [Samples],,,
 Library_name,Sample_ID,Index_Barcode_Num,Index_Barcode_Sequence
 L001,S001,Z0001,ACGTACGTACGT
@@ -48,7 +48,7 @@ L11742,L11742,Z0146,CATCTGCACATGGCGAT
 L11743,L11743,Z0147,CGCTGCATGAAGATGAT
 [Global],,,
 destinationTag,application,baseline_version,
-ultima,R-AMP Unprocessed CRAM,0.0.0.0.3,
+ultima,Converted Truseq,0.0.0.0.3,
 """
     filepath = create_test_csv(content, "test_swapped_order.csv")
     print(f"  Created: {filepath}")
@@ -60,7 +60,7 @@ def test_3_large_dataset():
     print("\n[TEST 3] Large dataset (100 samples)")
     lines = ["[Global],,,\n"]
     lines.append("destinationTag,application,baseline_version,\n")
-    lines.append("ultima,R-AMP Unprocessed CRAM,0.0.0.0.3,\n")
+    lines.append("ultima,Converted Truseq,0.0.0.0.3,\n")
     lines.append("[Samples],,,\n")
     lines.append("Library_name,Sample_ID,Index_Barcode_Num,Index_Barcode_Sequence\n")
     
@@ -82,7 +82,7 @@ def test_4_duplicate_samples():
     print("\n[TEST 4] Dataset with duplicates")
     content = """[Global],,,
 destinationTag,application,baseline_version,
-ultima,R-AMP Unprocessed CRAM,0.0.0.0.3,
+ultima,Converted Truseq,0.0.0.0.3,
 [Samples],,,
 Library_name,Sample_ID,Index_Barcode_Num,Index_Barcode_Sequence
 L001,DUP001,Z0001,AAAAAAAAAA
@@ -117,7 +117,7 @@ def test_6_optional_columns():
     print("\n[TEST 6] CSV with optional columns")
     content = """[Global],,,
 destinationTag,application,baseline_version,
-ultima,R-AMP Unprocessed CRAM,0.0.0.0.3,
+ultima,Converted Truseq,0.0.0.0.3,
 [Samples],,,
 Library_name,Sample_ID,Index_Barcode_Num,Index_Barcode_Sequence,application_type,sample_by_barcode
 L001,S001,Z0001,ACGTACGTACGT,WGS,True

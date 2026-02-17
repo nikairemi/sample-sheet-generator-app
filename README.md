@@ -80,9 +80,14 @@ sample-sheet-generator-app/
 ├── setup.py                          # Installation script
 ├── requirements.txt                  # Dependencies (minimal)
 ├── run.py                            # Standalone launcher
-├── build_exe.py                      # PyInstaller build script
-├── Start Sample Sheet Generator.bat  # Windows double-click launcher
 ├── .gitignore                        # Git ignore patterns
+│
+├── scripts/                         # Build & launch utilities
+│   ├── build_exe.py                 # PyInstaller build script
+│   └── Start Sample Sheet Generator.bat  # Windows double-click launcher
+│
+├── tests/                           # Test suite
+│   └── test_app.py                  # Stress tests & validation
 │
 └── sample_sheet_generator/          # Main package
     ├── __init__.py                  # Package initialization (v1.2.0)
@@ -149,7 +154,7 @@ To create a standalone .exe file (Windows) for users without Python:
 ### Easy Method (Recommended)
 
 ```bash
-python build_exe.py
+python scripts/build_exe.py
 ```
 
 This automated script will:

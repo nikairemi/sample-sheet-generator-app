@@ -31,17 +31,19 @@ def build_exe():
     
     # Get the current directory
     current_dir = os.path.dirname(os.path.abspath(__file__))
+    project_dir = os.path.dirname(current_dir)  # Go up one level from scripts/
     
     # Create the output folder
-    output_folder = os.path.join(current_dir, "Sample Sheet Generator")
+    output_folder = os.path.join(project_dir, "Sample Sheet Generator")
     
     # Use the output folder directly as the dist path
     dist_path = output_folder
-    build_path = os.path.join(current_dir, "_build_temp")
-    spec_path = os.path.join(current_dir, "Sample Sheet Generator.spec")
+    build_path = os.path.join(project_dir, "_build_temp")
+    spec_path = os.path.join(project_dir, "Sample Sheet Generator.spec")
     
     # Full path to sample_sheet_generator
-    source_path = os.path.join(current_dir, "sample_sheet_generator")
+    source_path = os.path.join(project_dir, "sample_sheet_generator")
+    run_py_path = os.path.join(project_dir, "run.py")
     
     # PyInstaller command
     cmd = [
@@ -56,12 +58,12 @@ def build_exe():
         "--hidden-import", "sample_sheet_generator.data_manager",
         "--distpath", dist_path,        # Output folder for executables
         "--workpath", build_path,       # Build folder
-        "--specpath", current_dir,      # Spec file location
-        "run.py"
+        "--specpath", project_dir,      # Spec file location
+        run_py_path
     ]
     
     try:
-        subprocess.run(cmd, check=True, cwd=current_dir)
+        subprocess.run(cmd, check=True, cwd=project_dir)
         print()
         print("=" * 60)
         print("[SUCCESS] BUILD COMPLETED!")

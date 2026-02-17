@@ -4,7 +4,7 @@
 
 **Just want to run the app? Double-click one of these files:**
 
-- **Windows**: `Start Sample Sheet Generator.bat`
+- **Windows**: `scripts\Start Sample Sheet Generator.bat`
 - **Any OS with Python**: `run.py`
 
 No installation needed! (Python must be installed on your computer)
@@ -45,7 +45,7 @@ python -m sample_sheet_generator
 **Easy way** - Just run this script:
 
 ```bash
-python build_exe.py
+python scripts/build_exe.py
 ```
 
 This will:
