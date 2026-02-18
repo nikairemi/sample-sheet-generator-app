@@ -15,13 +15,15 @@ A robust, production-ready GUI application for generating sample sheets for sequ
   - Download enriched application data directly from the UMA/SMDB platform
   - Toggle between baseline (local CSV) and SMDB-sourced application lists
   - Baseline version becomes a dropdown of available versions per application when using SMDB data
+  - Application descriptions show sequencing recipe, analysis recipe, and barcode schema from SMDB fields
+  - Descriptions update dynamically when a different baseline version is selected
   - Configurable SMDB API base URL (persisted between sessions)
 - **Sample Management**: Add and remove samples in a tabular format
 - **Inline Editing**: Double-click any cell in the samples table to edit directly (no popup dialogs)
 - **Multi-Select Editing**: Select multiple rows and bulk-edit optional column values at once
 - **Barcode Management**: Auto-fill barcode sequences from a configurable database
 - **Duplicate Detection**: Automatically highlights duplicate Sample IDs and barcodes in real-time, with a red error notice at the bottom of the GUI
-- **Undo Support**: Undo the most recent inline cell edit with the ↶ Undo button
+- **Undo / Redo**: Ctrl+Z undoes inline edits, sample additions, pastes, imports, and removals; Ctrl+Y redoes them
 - **Sample Counter**: Dynamic status bar shows the current number of samples in the table
 - **Optional Columns**: Add custom columns like application_type and sample_by_barcode
 - **Smart Auto-Population**: 
@@ -279,7 +281,9 @@ Date: February 15, 2026
 ### 1.3.1 (February 17, 2026)
 - **Duplicate error notice**: Red status text at the bottom of the GUI displays which Sample IDs and Barcodes are duplicated — no more guessing from row highlights alone
 - **Sample counter**: Dynamic "Samples: N" counter in the status bar shows the current number of samples in the table
-- **Undo inline edits**: New "↶ Undo" button reverts the most recent inline cell edit (supports full undo stack for consecutive edits)
+- **Undo / Redo (Ctrl+Z / Ctrl+Y)**: Full undo and redo support for inline cell edits, sample additions, pastes, imports, and row removals — replaces the old undo button with standard keyboard shortcuts
+- **SMDB application descriptions**: When using SMDB applications, the description label shows Sequencing Recipe, Analysis Recipe, and Barcode Schema sourced from SMDB fields
+- **Version-aware descriptions**: Selecting a different baseline version updates the application description to reflect that version's specific recipe and barcode schema attributes
 
 ### 1.3.0 (February 17, 2026)
 - **Modular architecture**: Refactored monolithic `app.py` (~2,100 lines) into a clean multi-module structure with `widgets/`, `panels/`, and `services/` subpackages — `app.py` is now a slim ~200-line compositor

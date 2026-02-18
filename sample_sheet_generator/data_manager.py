@@ -38,6 +38,7 @@ class DataManager:
         self.application_types = {}  # Format: {application_name: application_type}
         self.application_type_options = []  # List of all unique application_type values
         self.application_versions = {}  # Format: {application_name: [version, ...]}  (SMDB only)
+        self.application_version_descriptions = {}  # Format: {(app_name, version): description}  (SMDB only)
         self.destinations = []  # List of destination options
         self.destination_descriptions = {}  # Format: {destination: description}
         self.barcodes = {}  # Format: {barcode_num: sequence}
@@ -233,6 +234,7 @@ class DataManager:
             self.application_descriptions = {}
             self.application_types = {}
             self.application_versions = {}
+            self.application_version_descriptions = {}
             application_type_set = set()
 
             if use_smdb:
@@ -249,11 +251,31 @@ class DataManager:
                     if version:
                         self.application_versions.setdefault(app_name, []).append(version)
 
+                    # Build description from recipe and barcode fields
+                    seq_recipe = self._sanitize_text(
+                        row.get('Param - Seq - V - Customrecipe', '').strip())
+                    analysis_recipe = self._sanitize_text(
+                        row.get('Param - Analysis - Customrecipe', '').strip())
+                    barcode_schema = self._sanitize_text(
+                        row.get('Param - Analysis - Barcodeschema', '').strip())
+                    desc_parts = []
+                    if seq_recipe:
+                        desc_parts.append(f"Sequencing Recipe: {seq_recipe}")
+                    if analysis_recipe:
+                        desc_parts.append(f"Analysis Recipe: {analysis_recipe}")
+                    if barcode_schema:
+                        desc_parts.append(f"Barcode Schema: {barcode_schema}")
+                    if desc_parts and version:
+                        self.application_version_descriptions[(app_name, version)] = '. '.join(desc_parts)
+
                     if app_name in seen_names:
                         continue
                     seen_names.add(app_name)
                     self.applications.append(app_name)
-                    # No description column in SMDB format
+
+                    # Set default description (first/newest version)
+                    if desc_parts:
+                        self.application_descriptions[app_name] = '. '.join(desc_parts)
 
                     app_type = self._sanitize_text(row.get('Param - Analysis - Applicationtype', '').strip())
                     if app_type:

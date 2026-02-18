@@ -71,6 +71,9 @@ class SamplesSection(ttk.LabelFrame):
         self._root = root
         self._inline_mgr.bind_tree(self.samples_tree, root)
         self.samples_tree.bind('<Control-v>', self.paste_samples)
+        # Undo / Redo key bindings
+        root.bind('<Control-z>', self._on_undo)
+        root.bind('<Control-y>', self._on_redo)
 
     # ==================================================================
     # Widget construction
@@ -217,9 +220,6 @@ class SamplesSection(ttk.LabelFrame):
         ttk.Button(mf, text="Paste Samples (Ctrl+V)",
                    command=lambda: self.paste_samples(None)).grid(
                        row=0, column=5, padx=5)
-        ttk.Button(mf, text="↶ Undo",
-                   command=self._undo_last_edit).grid(
-                       row=0, column=6, padx=5)
 
     def _build_status_bar(self):
         """Status bar below the buttons: sample counter + duplicate notice."""
@@ -344,8 +344,9 @@ class SamplesSection(ttk.LabelFrame):
         )
 
         # Insert into Treeview and backing list
-        self.samples_tree.insert('', tk.END, values=tuple(tree_vals))
+        item_id = self.samples_tree.insert('', tk.END, values=tuple(tree_vals))
         self.samples.append(sample)
+        self._inline_mgr.push_add_undo([item_id])
         self.check_duplicates()  # highlight any new duplicates
 
         # Clear inputs for quick sequential entry (keep barcode + app_type)
@@ -370,11 +371,20 @@ class SamplesSection(ttk.LabelFrame):
             messagebox.showwarning("No Selection",
                                    "Please check the samples you want to remove.")
             return
+        # Snapshot rows for undo (ascending index order)
+        removed_rows = []
         for item in checked:
+            idx = self.samples_tree.index(item)
+            tree_vals = tuple(self.samples_tree.item(item)['values'])
+            sample_copy = dict(self.samples[idx]) if idx < len(self.samples) else {}
+            removed_rows.append((idx, tree_vals, sample_copy))
+        # Delete in reverse order to preserve indices
+        for item in reversed(checked):
             idx = self.samples_tree.index(item)
             self.samples_tree.delete(item)
             if idx < len(self.samples):
                 self.samples.pop(idx)
+        self._inline_mgr.push_remove_undo(removed_rows)
         self.check_duplicates()
 
     def clear_all_samples(self):
@@ -410,6 +420,7 @@ class SamplesSection(ttk.LabelFrame):
                 application_types=self.data_manager.application_types,
                 current_app=app,
             )
+            added_items = []
             for s in added:
                 tree_vals = ['\u2610',
                              s['Sample_ID'], s['Library_name'],
@@ -417,8 +428,12 @@ class SamplesSection(ttk.LabelFrame):
                              s['Index_Barcode_Sequence']]
                 for col in self._get_optional_columns():
                     tree_vals.append(s.get(col['name'], ''))
-                self.samples_tree.insert('', tk.END, values=tuple(tree_vals))
+                item_id = self.samples_tree.insert('', tk.END, values=tuple(tree_vals))
                 self.samples.append(s)
+                added_items.append(item_id)
+
+            if added_items:
+                self._inline_mgr.push_add_undo(added_items)
 
             self.check_duplicates()
 
@@ -459,6 +474,7 @@ class SamplesSection(ttk.LabelFrame):
 
             # Insert each sample row into the tree
             app = self._get_current_application()
+            imported_items = []
             for s in csv_samples:
                 # Auto-fill application_type if missing
                 if ('application_type' in [c['name'] for c in self._get_optional_columns()]
@@ -473,8 +489,12 @@ class SamplesSection(ttk.LabelFrame):
                              s['Index_Barcode_Sequence']]
                 for col in self._get_optional_columns():
                     tree_vals.append(s.get(col['name'], ''))
-                self.samples_tree.insert('', tk.END, values=tuple(tree_vals))
+                item_id = self.samples_tree.insert('', tk.END, values=tuple(tree_vals))
                 self.samples.append(s)
+                imported_items.append(item_id)
+
+            if imported_items:
+                self._inline_mgr.push_add_undo(imported_items)
 
             self.check_duplicates()
             messagebox.showinfo(
@@ -537,11 +557,13 @@ class SamplesSection(ttk.LabelFrame):
     # Internal event handlers
     # ==================================================================
 
-    def _undo_last_edit(self):
-        """Undo the most recent inline edit."""
-        if self._inline_mgr.undo():
-            return
-        messagebox.showinfo("Undo", "Nothing to undo.")
+    def _on_undo(self, event=None):
+        """Handle Ctrl+Z: undo the most recent action."""
+        self._inline_mgr.undo()
+
+    def _on_redo(self, event=None):
+        """Handle Ctrl+Y: redo the most recently undone action."""
+        self._inline_mgr.redo()
 
     def _on_barcode_change(self, event=None):
         """Auto-fill barcode sequence when a barcode number is selected."""

@@ -41,7 +41,8 @@ class InlineEditManager:
         self._tree = None
         self._root = None
         self._inline_editor = None
-        self._undo_stack = []  # list of (targets, old_snapshots) for undo
+        self._undo_stack = []  # list of undo entries (dicts with 'type' key)
+        self._redo_stack = []  # mirror stack for redo
 
     def bind_tree(self, tree, root):
         """Wire up click, double-click, Escape, and dismiss bindings."""
@@ -365,24 +366,147 @@ class InlineEditManager:
             tree_vals = tuple(self._tree.item(t)['values'])
             sample_copy = dict(samples[idx]) if idx < len(samples) else {}
             snapshots.append((t, idx, tree_vals, sample_copy))
-        self._undo_stack.append(snapshots)
+        self._undo_stack.append({'type': 'edit', 'snapshots': snapshots})
+        self._redo_stack.clear()  # new action invalidates redo history
+
+    def push_add_undo(self, items):
+        """Record that *items* (tree item IDs) were just inserted,
+        so ``undo()`` can remove them."""
+        self._undo_stack.append({'type': 'add', 'items': list(items)})
+        self._redo_stack.clear()  # new action invalidates redo history
+
+    def push_remove_undo(self, removed_rows):
+        """Record that rows were just removed so ``undo()`` can re-insert them.
+
+        Args:
+            removed_rows: list of (index, tree_values_tuple, sample_dict_copy)
+                          in ascending index order.
+        """
+        self._undo_stack.append({'type': 'remove', 'rows': list(removed_rows)})
+        self._redo_stack.clear()
 
     def undo(self):
-        """Revert the most recent inline edit. Returns True if undone."""
+        """Revert the most recent action. Returns True if undone."""
         if not self._undo_stack:
             return False
-        snapshots = self._undo_stack.pop()
-        samples = self._get_samples()
-        for (item, idx, old_vals, old_sample) in snapshots:
-            # Restore tree row
-            try:
-                self._tree.item(item, values=old_vals)
-            except Exception:
-                continue
-            # Restore backing sample dict
-            if idx < len(samples):
-                samples[idx].clear()
-                samples[idx].update(old_sample)
+        entry = self._undo_stack.pop()
+
+        if entry['type'] == 'add':
+            # Snapshot the rows being removed so redo can re-insert them
+            redo_rows = []
+            samples = self._get_samples()
+            for item in entry['items']:
+                try:
+                    idx = self._tree.index(item)
+                    tree_vals = tuple(self._tree.item(item)['values'])
+                    sample_copy = dict(samples[idx]) if idx < len(samples) else {}
+                    redo_rows.append((idx, tree_vals, sample_copy))
+                except Exception:
+                    continue
+            # Remove the items that were added (reverse order for index safety)
+            for item in reversed(entry['items']):
+                try:
+                    idx = self._tree.index(item)
+                    self._tree.delete(item)
+                    if idx < len(samples):
+                        samples.pop(idx)
+                except Exception:
+                    continue
+            self._redo_stack.append({'type': 'add', 'rows': redo_rows})
+        elif entry['type'] == 'remove':
+            # Re-insert the rows that were removed
+            samples = self._get_samples()
+            new_items = []
+            for (idx, tree_vals, sample_copy) in entry['rows']:
+                item_id = self._tree.insert('', idx, values=tree_vals)
+                samples.insert(idx, dict(sample_copy))
+                new_items.append(item_id)
+            self._redo_stack.append({'type': 'remove', 'items': new_items})
+        else:
+            # Snapshot current state for redo before restoring
+            redo_snapshots = []
+            samples = self._get_samples()
+            for (item, idx, _old_vals, _old_sample) in entry['snapshots']:
+                try:
+                    cur_vals = tuple(self._tree.item(item)['values'])
+                    cur_sample = dict(samples[idx]) if idx < len(samples) else {}
+                    redo_snapshots.append((item, idx, cur_vals, cur_sample))
+                except Exception:
+                    continue
+            # Restore old values
+            for (item, idx, old_vals, old_sample) in entry['snapshots']:
+                try:
+                    self._tree.item(item, values=old_vals)
+                except Exception:
+                    continue
+                if idx < len(samples):
+                    samples[idx].clear()
+                    samples[idx].update(old_sample)
+            self._redo_stack.append({'type': 'edit', 'snapshots': redo_snapshots})
+
+        if self._on_edit_complete:
+            self._on_edit_complete()
+        return True
+
+    def redo(self):
+        """Re-apply the most recently undone action. Returns True if redone."""
+        if not self._redo_stack:
+            return False
+        entry = self._redo_stack.pop()
+
+        if entry['type'] == 'add':
+            # Re-insert the rows that were removed by undo
+            samples = self._get_samples()
+            new_items = []
+            for (idx, tree_vals, sample_copy) in entry['rows']:
+                item_id = self._tree.insert('', idx, values=tree_vals)
+                samples.insert(idx, dict(sample_copy))
+                new_items.append(item_id)
+            # Push back onto undo stack so it can be undone again
+            self._undo_stack.append({'type': 'add', 'items': new_items})
+        elif entry['type'] == 'remove':
+            # Redo a removal: snapshot rows then delete them
+            samples = self._get_samples()
+            undo_rows = []
+            for item in entry['items']:
+                try:
+                    idx = self._tree.index(item)
+                    tree_vals = tuple(self._tree.item(item)['values'])
+                    sample_copy = dict(samples[idx]) if idx < len(samples) else {}
+                    undo_rows.append((idx, tree_vals, sample_copy))
+                except Exception:
+                    continue
+            for item in reversed(entry['items']):
+                try:
+                    idx = self._tree.index(item)
+                    self._tree.delete(item)
+                    if idx < len(samples):
+                        samples.pop(idx)
+                except Exception:
+                    continue
+            self._undo_stack.append({'type': 'remove', 'rows': undo_rows})
+        else:
+            # Snapshot current state for undo before applying redo
+            undo_snapshots = []
+            samples = self._get_samples()
+            for (item, idx, _new_vals, _new_sample) in entry['snapshots']:
+                try:
+                    cur_vals = tuple(self._tree.item(item)['values'])
+                    cur_sample = dict(samples[idx]) if idx < len(samples) else {}
+                    undo_snapshots.append((item, idx, cur_vals, cur_sample))
+                except Exception:
+                    continue
+            # Apply the redo values
+            for (item, idx, new_vals, new_sample) in entry['snapshots']:
+                try:
+                    self._tree.item(item, values=new_vals)
+                except Exception:
+                    continue
+                if idx < len(samples):
+                    samples[idx].clear()
+                    samples[idx].update(new_sample)
+            self._undo_stack.append({'type': 'edit', 'snapshots': undo_snapshots})
+
         if self._on_edit_complete:
             self._on_edit_complete()
         return True

@@ -138,6 +138,7 @@ class GlobalSection(ttk.LabelFrame):
             self, textvariable=self.baseline_version_var, width=28)
         self.baseline_version.grid(row=2, column=1, sticky=tk.W, pady=5, padx=(5, 0))
         self.baseline_version.grid_remove()
+        self.baseline_version.bind('<<ComboboxSelected>>', self._on_baseline_version_change)
 
         ttk.Label(
             self,
@@ -417,9 +418,23 @@ class GlobalSection(ttk.LabelFrame):
         if self._on_application_change_cb:
             self._on_application_change_cb(self.get_current_application())
 
+    def _on_baseline_version_change(self, event=None):
+        """Update application description when a different version is selected."""
+        self._update_application_description()
+
     def _update_application_description(self):
-        desc = self.data_manager.application_descriptions.get(
-            self.application_var.get(), "")
+        app_name = self.application_var.get()
+        version = getattr(self, 'baseline_version_var', None)
+        version = version.get().strip() if version else ""
+
+        # Try version-specific description first (SMDB mode)
+        desc = ""
+        if version:
+            desc = self.data_manager.application_version_descriptions.get(
+                (app_name, version), "")
+        if not desc:
+            desc = self.data_manager.application_descriptions.get(app_name, "")
+
         self._app_desc.config(text=desc)
 
     # ------------------------------------------------------------------
