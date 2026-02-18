@@ -267,6 +267,7 @@ class SampleSheetGenerator:
                 global_data=self.global_section.get_global_data(),
                 samples=samples,
                 optional_columns=self.column_section.optional_columns,
+                application_types=self.data_manager.application_types,
             )
             logger.info("Exported %d samples to %s", len(samples), filename)
             messagebox.showinfo("Export Complete",

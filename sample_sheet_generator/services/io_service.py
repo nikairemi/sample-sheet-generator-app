@@ -13,8 +13,9 @@ from typing import Dict, List, Optional, Tuple
 from .sample_service import validate_sample_id
 from ..constants import (
     COL_SAMPLE_ID, COL_LIBRARY_NAME, COL_BARCODE_NUM, COL_BARCODE_SEQ,
-    CORE_COLUMNS, COL_APP_TYPE,
+    CORE_COLUMNS, COL_APP_TYPE, GLOBAL_APPLICATION,
 )
+from .expand_twist_lowpass import expand_samples_for_lowpass_twist
 
 logger = logging.getLogger(__name__)
 
@@ -28,6 +29,7 @@ def export_sample_sheet(
     global_data: Dict[str, str],
     samples: List[Dict[str, str]],
     optional_columns: List[Dict],
+    application_types: Optional[Dict[str, str]] = None,
 ) -> None:
     """
     Write a complete sample sheet CSV to *filepath*.
@@ -40,7 +42,37 @@ def export_sample_sheet(
                      ``output_signature``).
         samples: List of sample dicts.
         optional_columns: List of optional column defs ``[{'name':…}, …]``.
+        application_types: Optional dict mapping application name to its
+                           default application_type (from DataManager).
     """
+
+    # Determine application_type:
+    # 1. Check if samples have an application_type optional column
+    # 2. Fall back to the global application's default type via application_types lookup
+    has_app_type_col = any(col.get('name') == COL_APP_TYPE for col in optional_columns)
+
+    app_type = None
+    if has_app_type_col and samples:
+        # Use the value from the first sample's application_type column
+        app_type = samples[0].get(COL_APP_TYPE) or None
+    if not app_type and application_types:
+        # Fall back to the global application's default application_type
+        global_app_name = global_data.get(GLOBAL_APPLICATION, '')
+        app_type = application_types.get(global_app_name) or None
+
+    if app_type == "lowpass_twist_v2":
+        # Use the special expansion logic
+        global_lines, expanded_sample_lines = expand_samples_for_lowpass_twist(global_data, samples)
+        with open(filepath, 'w', newline='', encoding='utf-8') as f:
+            writer = csv.writer(f)
+            for row in global_lines:
+                writer.writerow(row)
+            for row in expanded_sample_lines:
+                writer.writerow(row)
+        logger.info("Exported expanded lowpass_twist_v2 sample sheet to %s", filepath)
+        return
+
+    # Default export logic
     with open(filepath, 'w', newline='', encoding='utf-8') as f:
         writer = csv.writer(f)
 

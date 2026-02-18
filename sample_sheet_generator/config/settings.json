@@ -6,9 +6,9 @@
   "smdb_enabled": true,
   "destination": "customer",
   "destination_custom": "",
-  "application": "WGS Native",
+  "application": "Kraken LowPass Test",
   "application_custom": "",
-  "baseline_version": "1.9.0.0.3",
+  "baseline_version": "0.0.0.0.2",
   "smdb_base_url": "",
   "cr0id": "",
   "optional_columns": []

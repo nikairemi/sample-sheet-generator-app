@@ -113,3 +113,10 @@ pip3 uninstall sample-sheet-generator   # macOS / Linux
 pip install -e .       # Windows
 pip3 install -e .      # macOS / Linux
 ```
+
+---
+
+## What's New in v1.3.4
+
+- Sample sheet expansion for lowpass_twist_v2 now triggers automatically if the selected application in the Global section has lowpass_twist_v2 as its default application_type, even if the optional column is not present.
+- Paste feature is compatible with Python 3.13 and newer.

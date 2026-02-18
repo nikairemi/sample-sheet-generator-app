@@ -401,7 +401,8 @@ class SamplesSection(ttk.LabelFrame):
     def paste_samples(self, event=None):
         """Paste tab/comma-separated sample rows from the clipboard."""
         try:
-            text = self.winfo_toplevel().clipboard_get()
+            # Access clipboard directly via tk instance
+            text = self.tk.call('clipboard', 'get')
         except tk.TclError:
             messagebox.showwarning("Paste Error",
                                    "No valid text data found in clipboard.")

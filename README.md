@@ -285,10 +285,15 @@ Date: February 15, 2026
 
 ## Version History
 
+### 1.3.4 (February 17, 2026)
+
+- **Lowpass Twist Expansion Improved**: Sample sheet expansion for lowpass_twist_v2 now triggers automatically if the selected application in the Global section has lowpass_twist_v2 as its default application_type, even if the optional column is not present.
+- **Clipboard Compatibility**: Paste feature now works reliably with Python 3.13 and newer, using a robust clipboard access method.
+- **Bug Fixes & UI Improvements**: Undo/Redo and Paste menu actions are fully functional regardless of button visibility.
+
 ### 1.3.3 (February 17, 2026)
 - **UI cleanup:** Removed Import UG Sample Sheet, Paste Samples, and Manage Config Files buttons from the GUI for a cleaner interface.
 - **Mac multi-monitor fix:** Dialogs (e.g., Download Applications from SMDB) now open centered relative to the main window, not the primary screen, preventing off-screen issues and window-following bugs on macOS.
-- **Code comments:** Added/clarified comments throughout `app.py` for better maintainability and onboarding.
 
 ### 1.3.2 (February 17, 2026)
 - **Centralised constants** (`constants.py`): All column names, checkbox glyphs, default values, and limits extracted into a single module — eliminates magic-string typos across the codebase
