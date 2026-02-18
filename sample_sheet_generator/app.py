@@ -15,8 +15,10 @@ import os
 import re
 import platform
 import subprocess
+import threading
 
 from .data_manager import DataManager
+from .smdb_downloader import download_applications
 
 
 class SampleSheetGenerator:
@@ -44,6 +46,9 @@ class SampleSheetGenerator:
         # Optional columns management
         self.optional_columns = []  # List of optional column definitions
         # Format: [{'name': 'column_name', 'type': 'dropdown'/'checkbox'/'text', 'options': [...] or None}]
+        
+        # SMDB base URL (persisted in settings)
+        self.smdb_base_url = ''
         
         # Build the GUI
         self.create_widgets()
@@ -104,6 +109,7 @@ class SampleSheetGenerator:
                                                  values=self.data_manager.applications, width=30, state='readonly')
         self.application_dropdown.grid(row=0, column=0, sticky=tk.W)
         self.application_dropdown.bind('<<ComboboxSelected>>', self.on_application_change)
+        self._setup_autocomplete(self.application_dropdown, self.data_manager.applications)
         
         # Custom entry for application (hidden by default)
         self.application_custom = ttk.Entry(app_frame, width=40)
@@ -137,6 +143,7 @@ class SampleSheetGenerator:
                                                  values=self.data_manager.destinations, width=20, state='readonly')
         self.destination_dropdown.grid(row=0, column=0, sticky=tk.W)
         self.destination_dropdown.bind('<<ComboboxSelected>>', self.on_destination_change)
+        self._setup_autocomplete(self.destination_dropdown, self.data_manager.destinations)
         
         # Custom entry for destinationTag (hidden by default)
         self.destination_custom = ttk.Entry(self.dest_frame, width=30)
@@ -162,8 +169,8 @@ class SampleSheetGenerator:
         )
         self.baseline_checkbox.grid(row=0, column=0, sticky=tk.W)
         
-        self.baseline_version = ttk.Entry(global_frame, width=30)
-        self.baseline_version.insert(0, "")  # Default value
+        self.baseline_version_var = tk.StringVar(value="")
+        self.baseline_version = ttk.Combobox(global_frame, textvariable=self.baseline_version_var, width=28)
         self.baseline_version.grid(row=2, column=1, sticky=tk.W, pady=5, padx=(5, 0))
         self.baseline_version.grid_remove()  # Hidden by default (unchecked)
         
@@ -202,6 +209,36 @@ class SampleSheetGenerator:
         # Description label for MD5 checksum (column 2, always visible)
         self.md5_desc_label = ttk.Label(global_frame, text="Generate MD5 checksum", foreground="gray", font=('TkDefaultFont', 9, 'italic'))
         self.md5_desc_label.grid(row=4, column=2, sticky=tk.W, padx=(10, 0), pady=5)
+
+        # -----------------------------------------------------------------
+        # SMDB Applications toggle (row 5) + Download button (row 6)
+        # -----------------------------------------------------------------
+        self.smdb_enabled_var = tk.BooleanVar(value=False)
+        self.smdb_checkbox = ttk.Checkbutton(
+            global_frame, text="Use SMDB Applications",
+            variable=self.smdb_enabled_var,
+            command=self.on_smdb_toggle,
+        )
+        self.smdb_checkbox.grid(row=5, column=0, sticky=tk.W, pady=5)
+
+        self.smdb_desc_label = ttk.Label(
+            global_frame,
+            text="Switch to applications downloaded from SMDB (requires download first)",
+            foreground="gray", font=('TkDefaultFont', 9, 'italic'),
+        )
+        self.smdb_desc_label.grid(row=5, column=2, sticky=tk.W, padx=(10, 0), pady=5)
+
+        self.smdb_download_btn = ttk.Button(
+            global_frame, text="Download Applications from SMDB",
+            command=self.on_smdb_download,
+        )
+        self.smdb_download_btn.grid(row=6, column=0, columnspan=2, sticky=tk.W, pady=5)
+
+        self.smdb_status_label = ttk.Label(
+            global_frame, text="", foreground="gray",
+            font=('TkDefaultFont', 9, 'italic'),
+        )
+        self.smdb_status_label.grid(row=6, column=2, sticky=tk.W, padx=(10, 0), pady=5)
     
     def create_column_management_section(self, parent):
         """
@@ -287,6 +324,7 @@ class SampleSheetGenerator:
                                              values=barcode_options, width=18, state='readonly')
         self.barcode_dropdown.grid(row=current_row, column=current_col, padx=5)
         self.barcode_dropdown.bind('<<ComboboxSelected>>', self.on_barcode_change)
+        self._setup_autocomplete(self.barcode_dropdown, barcode_options)
         current_col += 1
         
         # Index_Barcode_Sequence (auto-filled or custom)
@@ -315,6 +353,7 @@ class SampleSheetGenerator:
                     var = tk.StringVar()
                     widget = ttk.Combobox(self.input_frame, textvariable=var,
                                          values=col['options'], width=18, state='readonly')
+                    self._setup_autocomplete(widget, col['options'] or [])
                     self.optional_widgets[col['name']] = {'widget': widget, 'var': var, 'type': 'dropdown'}
                     
                     # Auto-populate application_type from selected application
@@ -357,11 +396,13 @@ class SampleSheetGenerator:
         tree_frame.rowconfigure(0, weight=1)
         
         # Create Treeview with scrollbar
-        columns = ("Sample_ID", "Library_name", "Index_Barcode_Num", "Index_Barcode_Sequence")
-        self.samples_tree = ttk.Treeview(tree_frame, columns=columns, show='headings', height=15)
+        columns = ("Select", "Sample_ID", "Library_name", "Index_Barcode_Num", "Index_Barcode_Sequence")
+        self.samples_tree = ttk.Treeview(tree_frame, columns=columns, show='headings', height=15, selectmode='none')
         
         # Define column headings
-        for col in columns:
+        self.samples_tree.heading("Select", text="\u2713")
+        self.samples_tree.column("Select", width=40, anchor=tk.CENTER, stretch=False)
+        for col in columns[1:]:  # Skip "Select"
             self.samples_tree.heading(col, text=col)
             self.samples_tree.column(col, width=200)
         
@@ -378,26 +419,28 @@ class SampleSheetGenerator:
         
         # Bind paste event to treeview
         self.samples_tree.bind('<Control-v>', self.paste_samples)
-        # Capture selection before click changes it (for multi-select double-click)
+        # Handle single click for checkbox toggle
         self.samples_tree.bind('<ButtonPress-1>', self._on_tree_button_press)
         # Bind double-click event to inline edit cell
         self.samples_tree.bind('<Double-Button-1>', self._on_tree_double_click)
         # Bind Escape to cancel inline edit
         self.root.bind('<Escape>', self._cancel_inline_edit)
+        # Dismiss inline editor when clicking outside of it
+        self.root.bind('<Button-1>', self._on_root_click, add='+')
         
         # Track active inline editor
         self._inline_editor = None
-        # Saved selection before click (for multi-select support)
-        self._pre_click_selection = []
         
         # Buttons for managing samples
         manage_frame = ttk.Frame(self.samples_frame)
         manage_frame.grid(row=2, column=0, sticky=tk.W, pady=(10, 0))
         
-        ttk.Button(manage_frame, text="Remove Selected", command=self.remove_sample).grid(row=0, column=0, padx=(0, 5))
-        ttk.Button(manage_frame, text="Clear All", command=self.clear_all_samples).grid(row=0, column=1, padx=5)
-        ttk.Button(manage_frame, text="Import from UG Sample Sheet", command=self.import_samples_csv).grid(row=0, column=2, padx=5)
-        ttk.Button(manage_frame, text="Paste Samples (Ctrl+V)", command=lambda: self.paste_samples(None)).grid(row=0, column=3, padx=5)
+        ttk.Button(manage_frame, text="Select All", command=self._select_all_samples).grid(row=0, column=0, padx=(0, 5))
+        ttk.Button(manage_frame, text="Deselect All", command=self._deselect_all_samples).grid(row=0, column=1, padx=5)
+        ttk.Button(manage_frame, text="Remove Selected", command=self.remove_sample).grid(row=0, column=2, padx=5)
+        ttk.Button(manage_frame, text="Clear All", command=self.clear_all_samples).grid(row=0, column=3, padx=5)
+        ttk.Button(manage_frame, text="Import from UG Sample Sheet", command=self.import_samples_csv).grid(row=0, column=4, padx=5)
+        ttk.Button(manage_frame, text="Paste Samples (Ctrl+V)", command=lambda: self.paste_samples(None)).grid(row=0, column=5, padx=5)
     
     def create_buttons_section(self, parent):
         """
@@ -465,7 +508,11 @@ class SampleSheetGenerator:
         else:
             self.application_custom.grid_remove()  # Hide custom entry
         self.update_application_description()
-        
+
+        # Update baseline version dropdown when app changes in SMDB mode
+        if hasattr(self, 'smdb_enabled_var') and self.smdb_enabled_var.get():
+            self._update_baseline_version_mode()
+
         # Auto-update application_type input field if it exists
         if hasattr(self, 'optional_widgets') and 'application_type' in self.optional_widgets:
             app_name = self.application_var.get()
@@ -485,6 +532,156 @@ class SampleSheetGenerator:
         app = self.application_var.get()
         desc = self.data_manager.application_descriptions.get(app, "")
         self.application_desc_label.config(text=desc)
+
+    # ------------------------------------------------------------------
+    # SMDB applications helpers
+    # ------------------------------------------------------------------
+
+    def on_smdb_toggle(self):
+        """Toggle between baseline and SMDB application lists."""
+        use_smdb = self.smdb_enabled_var.get()
+
+        if use_smdb and not self.data_manager.has_smdb_applications():
+            messagebox.showwarning(
+                "SMDB File Missing",
+                "No SMDB applications.csv found.\n\n"
+                "Please click 'Download Applications from SMDB' first.",
+            )
+            self.smdb_enabled_var.set(False)
+            return
+
+        # Reload applications with the appropriate source
+        self.data_manager.load_applications(use_smdb=use_smdb)
+
+        # Refresh the application dropdown
+        self._refresh_application_dropdown()
+
+        # Switch baseline_version between free-text and version dropdown
+        self._update_baseline_version_mode()
+
+        mode = "SMDB" if use_smdb else "Baseline"
+        self.smdb_status_label.config(text=f"Switched to {mode} applications.")
+
+    def on_smdb_download(self):
+        """Open a dialog asking for credentials, then download in background."""
+        dialog = tk.Toplevel(self.root)
+        dialog.title("Download Applications from SMDB")
+        dialog.geometry("480x260")
+        dialog.transient(self.root)
+        dialog.grab_set()
+
+        # Centre the dialog
+        dialog.update_idletasks()
+        x = (dialog.winfo_screenwidth() // 2) - (dialog.winfo_width() // 2)
+        y = (dialog.winfo_screenheight() // 2) - (dialog.winfo_height() // 2)
+        dialog.geometry(f"+{x}+{y}")
+
+        form = ttk.Frame(dialog, padding="20")
+        form.grid(row=0, column=0, sticky=(tk.W, tk.E, tk.N, tk.S))
+
+        ttk.Label(form, text="SMDB Base URL:").grid(row=0, column=0, sticky=tk.W, pady=5)
+        url_entry = ttk.Entry(form, width=35)
+        url_entry.insert(0, getattr(self, 'smdb_base_url', ''))
+        url_entry.grid(row=0, column=1, pady=5, padx=(10, 0))
+
+        ttk.Label(form, text="UMA Email:").grid(row=1, column=0, sticky=tk.W, pady=5)
+        email_entry = ttk.Entry(form, width=35)
+        email_entry.grid(row=1, column=1, pady=5, padx=(10, 0))
+
+        ttk.Label(form, text="Password:").grid(row=2, column=0, sticky=tk.W, pady=5)
+        pass_entry = ttk.Entry(form, width=35, show="*")
+        pass_entry.grid(row=2, column=1, pady=5, padx=(10, 0))
+
+        status_label = ttk.Label(form, text="", foreground="gray",
+                                 font=('TkDefaultFont', 9, 'italic'))
+        status_label.grid(row=4, column=0, columnspan=2, pady=(10, 0))
+
+        def _do_download():
+            email = email_entry.get().strip()
+            password = pass_entry.get().strip()
+            smdb_url = url_entry.get().strip()
+            if not email or not password:
+                status_label.config(text="Please enter both email and password.",
+                                    foreground="red")
+                return
+
+            # Persist the base URL for next time
+            if not smdb_url:
+                status_label.config(text="Please enter the SMDB base URL.",
+                                    foreground="red")
+                return
+            self.smdb_base_url = smdb_url
+
+            output_path = self.data_manager.get_smdb_csv_path()
+            status_label.config(text="Downloading\u2026 (this may take a minute)",
+                                foreground="gray")
+            dialog.update_idletasks()
+            download_btn.config(state='disabled')
+
+            def _worker():
+                def _progress(msg):
+                    # Schedule UI update on the main thread
+                    self.root.after(0, lambda m=msg: status_label.config(text=m))
+
+                success, message = download_applications(
+                    email, password, output_path,
+                    progress_callback=_progress,
+                    base_url=self.smdb_base_url,
+                )
+
+                def _finish():
+                    if success:
+                        status_label.config(text=message, foreground="green")
+                        self.smdb_status_label.config(
+                            text="SMDB applications.csv downloaded successfully.")
+                        # If the toggle is already on, reload
+                        if self.smdb_enabled_var.get():
+                            self.data_manager.load_applications(use_smdb=True)
+                            self._refresh_application_dropdown()
+                            self._update_baseline_version_mode()
+                    else:
+                        status_label.config(text=message, foreground="red")
+                    download_btn.config(state='normal')
+
+                self.root.after(0, _finish)
+
+            threading.Thread(target=_worker, daemon=True).start()
+
+        download_btn = ttk.Button(form, text="Download", command=_do_download)
+        download_btn.grid(row=3, column=0, columnspan=2, pady=10)
+
+    def _refresh_application_dropdown(self):
+        """Refresh the application dropdown values after reloading data."""
+        current = self.application_var.get()
+        self.application_dropdown['values'] = self.data_manager.applications
+
+        if current in self.data_manager.applications:
+            self.application_var.set(current)
+        elif self.data_manager.applications:
+            default = ("WGS Native"
+                       if "WGS Native" in self.data_manager.applications
+                       else self.data_manager.applications[0])
+            self.application_var.set(default)
+
+        self.on_application_change()
+
+    def _update_baseline_version_mode(self):
+        """Switch baseline_version between free-text entry and version dropdown."""
+        if self.smdb_enabled_var.get():
+            # SMDB mode – populate with versions for the selected application
+            app_name = self.application_var.get()
+            if app_name == "Custom (Enter manually)":
+                app_name = self.application_custom.get().strip()
+            versions = self.data_manager.application_versions.get(app_name, [])
+            self.baseline_version['values'] = versions
+            self.baseline_version['state'] = 'readonly'
+            # Pre-select current value if still valid, otherwise clear
+            if self.baseline_version_var.get() not in versions:
+                self.baseline_version_var.set(versions[0] if versions else '')
+        else:
+            # Baseline mode – free-text entry
+            self.baseline_version['values'] = []
+            self.baseline_version['state'] = 'normal'
     
     def on_barcode_change(self, event=None):
         """Auto-fill barcode sequence when barcode number is selected."""
@@ -557,7 +754,7 @@ class SampleSheetGenerator:
             'Index_Barcode_Sequence': barcode_seq
         }
         
-        values = [sample_id, library_name, barcode_num, barcode_seq]
+        values = ['\u2610', sample_id, library_name, barcode_num, barcode_seq]
         
         # Get optional column values from main GUI
         for col in self.optional_columns:
@@ -600,9 +797,224 @@ class SampleSheetGenerator:
         # Focus back to Sample_ID for quick entry
         self.sample_id_entry.focus()
     
+    def _setup_autocomplete(self, combobox, all_values):
+        """
+        Make a combobox typeable with a custom autocomplete popup.
+        A floating Listbox appears below the combobox showing filtered matches
+        while the combobox entry retains focus for uninterrupted typing.
+        """
+        combobox.configure(state='normal')
+        combobox._ac_all_values = list(all_values)
+        combobox._ac_popup = None
+
+        def _show_popup(filtered):
+            """Show or update the autocomplete popup listbox."""
+            popup = combobox._ac_popup
+            if popup is not None and popup.winfo_exists():
+                lb = popup._listbox
+                lb.delete(0, tk.END)
+                for item in filtered:
+                    lb.insert(tk.END, item)
+                return
+
+            # Create a new popup
+            popup = tk.Toplevel(combobox)
+            popup.wm_overrideredirect(True)  # No title bar
+            popup.wm_attributes('-topmost', True)
+            combobox._ac_popup = popup
+
+            lb = tk.Listbox(popup, height=min(10, len(filtered)), width=40,
+                            selectmode=tk.SINGLE, activestyle='dotbox')
+            lb.pack(fill=tk.BOTH, expand=True)
+            popup._listbox = lb
+
+            for item in filtered:
+                lb.insert(tk.END, item)
+
+            # Position below the combobox
+            _reposition_popup()
+
+            def _on_lb_click(e):
+                sel = lb.curselection()
+                if sel:
+                    value = lb.get(sel[0])
+                    combobox.set(value)
+                    combobox.event_generate('<<ComboboxSelected>>')
+                    _hide_popup()
+                    combobox.icursor(tk.END)
+                    combobox.focus_set()
+
+            lb.bind('<ButtonRelease-1>', _on_lb_click)
+
+        def _reposition_popup():
+            """Position the popup below the combobox."""
+            popup = combobox._ac_popup
+            if popup is None or not popup.winfo_exists():
+                return
+            try:
+                x = combobox.winfo_rootx()
+                y = combobox.winfo_rooty() + combobox.winfo_height()
+                w = combobox.winfo_width()
+                popup.wm_geometry(f"{w}x{min(200, len(combobox._ac_all_values) * 20)}+{x}+{y}")
+            except Exception:
+                pass
+
+        def _hide_popup():
+            """Destroy the autocomplete popup."""
+            popup = combobox._ac_popup
+            if popup is not None:
+                try:
+                    popup.destroy()
+                except Exception:
+                    pass
+                combobox._ac_popup = None
+
+        def _on_key(event):
+            if event.keysym in ('Shift_L', 'Shift_R', 'Control_L', 'Control_R',
+                                'Alt_L', 'Alt_R', 'Caps_Lock'):
+                return
+            if event.keysym == 'Escape':
+                _hide_popup()
+                return
+            if event.keysym == 'Return':
+                # If popup is open and has a selection, use it
+                popup = combobox._ac_popup
+                if popup and popup.winfo_exists():
+                    lb = popup._listbox
+                    sel = lb.curselection()
+                    if sel:
+                        combobox.set(lb.get(sel[0]))
+                        combobox.event_generate('<<ComboboxSelected>>')
+                    _hide_popup()
+                return
+            if event.keysym == 'Down':
+                popup = combobox._ac_popup
+                if popup and popup.winfo_exists():
+                    lb = popup._listbox
+                    sel = lb.curselection()
+                    if sel:
+                        next_idx = min(sel[0] + 1, lb.size() - 1)
+                        lb.selection_clear(0, tk.END)
+                        lb.selection_set(next_idx)
+                        lb.see(next_idx)
+                    elif lb.size() > 0:
+                        lb.selection_set(0)
+                        lb.see(0)
+                    return
+                # If no popup, show unfiltered
+                _show_popup(combobox._ac_all_values)
+                return
+            if event.keysym == 'Up':
+                popup = combobox._ac_popup
+                if popup and popup.winfo_exists():
+                    lb = popup._listbox
+                    sel = lb.curselection()
+                    if sel:
+                        prev_idx = max(sel[0] - 1, 0)
+                        lb.selection_clear(0, tk.END)
+                        lb.selection_set(prev_idx)
+                        lb.see(prev_idx)
+                return
+            if event.keysym == 'Tab':
+                _hide_popup()
+                return
+
+            # Filter and show popup
+            typed = combobox.get()
+            if not typed.strip():
+                filtered = combobox._ac_all_values
+            else:
+                filtered = [v for v in combobox._ac_all_values if typed.strip().lower() in v.lower()]
+                if not filtered:
+                    filtered = combobox._ac_all_values
+
+            combobox['values'] = filtered
+            _show_popup(filtered)
+
+        def _on_select(event):
+            """Reset values list when a selection is made via the built-in dropdown."""
+            combobox['values'] = combobox._ac_all_values
+            _hide_popup()
+
+        def _on_focus_out(event):
+            # Delay to allow listbox click to register
+            combobox.after(200, _check_focus_for_popup)
+
+        def _check_focus_for_popup():
+            try:
+                focused = combobox.focus_get()
+                popup = combobox._ac_popup
+                if popup and popup.winfo_exists():
+                    # If focus went to the popup's listbox, keep it open
+                    if focused and str(focused).startswith(str(popup)):
+                        return
+                _hide_popup()
+            except Exception:
+                _hide_popup()
+
+        combobox.bind('<KeyRelease>', _on_key)
+        combobox.bind('<<ComboboxSelected>>', _on_select, add='+')
+        combobox.bind('<FocusOut>', _on_focus_out)
+
     def _on_tree_button_press(self, event):
-        """Capture the current selection before a click changes it."""
-        self._pre_click_selection = list(self.samples_tree.selection())
+        """Handle single click - toggle checkbox if clicking Select column, dismiss editor otherwise."""
+        # If an inline editor exists, check if the click is on it
+        if self._inline_editor is not None:
+            try:
+                if self._inline_editor.winfo_exists():
+                    ex = self._inline_editor.winfo_rootx()
+                    ey = self._inline_editor.winfo_rooty()
+                    ew = self._inline_editor.winfo_width()
+                    eh = self._inline_editor.winfo_height()
+                    abs_x = event.x_root
+                    abs_y = event.y_root
+                    if ex <= abs_x <= ex + ew and ey <= abs_y <= ey + eh:
+                        return  # Click is on the editor, let it through
+            except Exception:
+                pass
+            self._destroy_inline_editor()
+
+        region = self.samples_tree.identify_region(event.x, event.y)
+        if region == 'cell':
+            column_id = self.samples_tree.identify_column(event.x)
+            if column_id == '#1':  # Select column
+                item = self.samples_tree.identify_row(event.y)
+                if item:
+                    self._toggle_check(item)
+                return "break"
+        self.samples_tree.focus_set()
+
+    def _toggle_check(self, item):
+        """Toggle the checkbox for a treeview item."""
+        values = list(self.samples_tree.item(item)['values'])
+        if str(values[0]) == '\u2611':
+            values[0] = '\u2610'
+        else:
+            values[0] = '\u2611'
+        self.samples_tree.item(item, values=tuple(values))
+
+    def _get_checked_items(self):
+        """Return list of treeview item IDs that are checked."""
+        checked = []
+        for item in self.samples_tree.get_children():
+            values = self.samples_tree.item(item)['values']
+            if values and str(values[0]) == '\u2611':
+                checked.append(item)
+        return checked
+
+    def _select_all_samples(self):
+        """Check all sample checkboxes."""
+        for item in self.samples_tree.get_children():
+            values = list(self.samples_tree.item(item)['values'])
+            values[0] = '\u2611'
+            self.samples_tree.item(item, values=tuple(values))
+
+    def _deselect_all_samples(self):
+        """Uncheck all sample checkboxes."""
+        for item in self.samples_tree.get_children():
+            values = list(self.samples_tree.item(item)['values'])
+            values[0] = '\u2610'
+            self.samples_tree.item(item, values=tuple(values))
     
     def _on_tree_double_click(self, event):
         """Handle double-click on treeview cell to start inline editing."""
@@ -628,19 +1040,20 @@ class SampleSheetGenerator:
         
         col_name = columns[col_index]
         
+        # Skip the Select checkbox column
+        if col_name == 'Select':
+            return
+        
         # Check if this is a base column (not editable in multi-select mode)
         base_columns = ['Sample_ID', 'Library_name', 'Index_Barcode_Num', 'Index_Barcode_Sequence']
         is_base_column = col_name in base_columns
         
-        # Use the pre-click selection (captured before the click deselected everything)
-        # If the clicked item was part of the previous multi-selection, restore it
-        pre_selection = getattr(self, '_pre_click_selection', [])
-        if item in pre_selection and len(pre_selection) > 1:
-            # Restore the multi-selection that the click cleared
-            self.samples_tree.selection_set(pre_selection)
-            selected_items = list(pre_selection)
+        # Use checked items for multi-edit
+        checked_items = self._get_checked_items()
+        if item in checked_items:
+            selected_items = checked_items
         else:
-            selected_items = list(self.samples_tree.selection())
+            selected_items = [item]
         
         is_multi_select = len(selected_items) > 1
         
@@ -689,15 +1102,18 @@ class SampleSheetGenerator:
                     vals[col_index] = new_value
                     self.samples_tree.item(target, values=tuple(vals))
                     self._sync_sample_data(target, col_index, new_value)
-            return
+            return "break"
         
         # Create the inline editor widget
         if editor_type == 'combobox':
             var = tk.StringVar(value=current_value)
-            editor = ttk.Combobox(self.samples_tree, textvariable=var, values=options, state='readonly')
+            editor = ttk.Combobox(self.samples_tree, textvariable=var, values=options)
+            self._setup_autocomplete(editor, options)
             
             def on_combo_select(e):
                 new_val = var.get()
+                if new_val not in options:
+                    return  # Ignore typed values not in options
                 # Determine target items
                 target_items = selected_items if (is_multi_select and not is_base_column) else [item]
                 
@@ -718,12 +1134,14 @@ class SampleSheetGenerator:
                 self._destroy_inline_editor()
                 self.check_duplicates()
             
-            def on_combo_focus_out(e):
-                # Dismiss the combobox when clicking away
-                self._destroy_inline_editor()
+            def on_combo_return(e):
+                typed = var.get().strip()
+                if typed in options:
+                    on_combo_select(e)
+                # Ignore Enter if typed value isn't a valid option
             
             editor.bind('<<ComboboxSelected>>', on_combo_select)
-            editor.bind('<FocusOut>', on_combo_focus_out)
+            editor.bind('<Return>', on_combo_return)
         else:
             editor = ttk.Entry(self.samples_tree)
             editor.insert(0, current_value)
@@ -757,6 +1175,7 @@ class SampleSheetGenerator:
         editor.focus_set()
         
         self._inline_editor = editor
+        return "break"
     
     def _sync_sample_data(self, item, col_index, new_value):
         """Sync a cell edit back to the self.samples list."""
@@ -766,6 +1185,8 @@ class SampleSheetGenerator:
         
         columns = list(self.samples_tree['columns'])
         col_name = columns[col_index]
+        if col_name == 'Select':
+            return  # Don't sync checkbox state to sample data
         self.samples[item_index][col_name] = new_value
     
     def _edit_next_cell(self, item, col_index):
@@ -774,12 +1195,12 @@ class SampleSheetGenerator:
         next_col = col_index + 1
         
         if next_col >= len(columns):
-            # Move to first column of next row
+            # Move to first data column (skip Select) of next row
             next_items = self.samples_tree.get_children()
             current_idx = list(next_items).index(item)
             if current_idx + 1 < len(next_items):
                 next_item = next_items[current_idx + 1]
-                next_col = 0
+                next_col = 1  # Skip Select column
                 bbox = self.samples_tree.bbox(next_item, f'#{next_col + 1}')
                 if bbox:
                     # Simulate double-click on the next cell
@@ -816,12 +1237,41 @@ class SampleSheetGenerator:
             except Exception:
                 pass
             self._inline_editor = None
+
+    def _on_root_click(self, event):
+        """Dismiss inline editor when clicking outside of it."""
+        if self._inline_editor is None:
+            return
+        try:
+            if not self._inline_editor.winfo_exists():
+                self._inline_editor = None
+                return
+            # Check if click is on the editor widget itself
+            widget = event.widget
+            if widget is self._inline_editor:
+                return
+            # Check if click is on a child/popup of the editor (e.g. combobox dropdown)
+            try:
+                if str(widget).startswith(str(self._inline_editor)):
+                    return
+            except Exception:
+                pass
+            # Check by coordinates (handles combobox popdown which is a toplevel)
+            ex = self._inline_editor.winfo_rootx()
+            ey = self._inline_editor.winfo_rooty()
+            ew = self._inline_editor.winfo_width()
+            eh = self._inline_editor.winfo_height()
+            if ex <= event.x_root <= ex + ew and ey <= event.y_root <= ey + eh:
+                return
+            self._destroy_inline_editor()
+        except Exception:
+            self._destroy_inline_editor()
     
     def remove_sample(self):
-        """Remove selected sample from the table."""
-        selected_items = self.samples_tree.selection()
+        """Remove checked samples from the table."""
+        selected_items = self._get_checked_items()
         if not selected_items:
-            messagebox.showwarning("No Selection", "Please select a sample to remove.")
+            messagebox.showwarning("No Selection", "Please check the samples you want to remove.")
             return
         
         for item in selected_items:
@@ -907,7 +1357,7 @@ class SampleSheetGenerator:
                     'Index_Barcode_Sequence': barcode_seq
                 }
                 
-                tree_values = [sample_id, library_name, barcode_num, barcode_seq]
+                tree_values = ['\u2610', sample_id, library_name, barcode_num, barcode_seq]
                 
                 # Extract optional column values
                 for idx, col in enumerate(self.optional_columns):
@@ -1018,8 +1468,7 @@ class SampleSheetGenerator:
             if 'baseline_version' in global_data:
                 self.baseline_enabled_var.set(True)
                 self.on_baseline_toggle()
-                self.baseline_version.delete(0, tk.END)
-                self.baseline_version.insert(0, global_data['baseline_version'])
+                self.baseline_version_var.set(global_data['baseline_version'])
             
             if 'CR0ID' in global_data:
                 self.cr0id_enabled_var.set(True)
@@ -1094,7 +1543,7 @@ class SampleSheetGenerator:
                             'Index_Barcode_Sequence': barcode_seq
                         }
                         
-                        tree_values = [sample_id, library_name, barcode_num, barcode_seq]
+                        tree_values = ['\u2610', sample_id, library_name, barcode_num, barcode_seq]
                         
                         # Get optional column values from CSV
                         for col in self.optional_columns:
@@ -1147,11 +1596,11 @@ class SampleSheetGenerator:
         sample_ids = {}
         barcodes = {}
         
-        # Count occurrences
+        # Count occurrences (values[0] is Select checkbox, skip it)
         for item in self.samples_tree.get_children():
             values = self.samples_tree.item(item)['values']
-            sample_id = values[0]
-            barcode_num = values[2]
+            sample_id = values[1]
+            barcode_num = values[3]
             
             # Track Sample_IDs
             if sample_id:
@@ -1180,11 +1629,11 @@ class SampleSheetGenerator:
         for item in self.samples_tree.get_children():
             self.samples_tree.item(item, tags=())
         
-        # Apply duplicate tags
+        # Apply duplicate tags (values[0] is Select checkbox, skip it)
         for item in self.samples_tree.get_children():
             values = self.samples_tree.item(item)['values']
-            sample_id = values[0]
-            barcode_num = values[2]
+            sample_id = values[1]
+            barcode_num = values[3]
             
             # Check if this row has duplicates
             is_duplicate = False
@@ -1472,19 +1921,22 @@ class SampleSheetGenerator:
         # Update columns
         base_columns = ("Sample_ID", "Library_name", "Index_Barcode_Num", "Index_Barcode_Sequence")
         optional_column_names = tuple(col['name'] for col in self.optional_columns)
-        all_columns = base_columns + optional_column_names
+        all_columns = ("Select",) + base_columns + optional_column_names
         
         # Reconfigure treeview
         self.samples_tree.configure(columns=all_columns)
         
         # Set column headings
-        for col in all_columns:
+        self.samples_tree.heading("Select", text="\u2713")
+        self.samples_tree.column("Select", width=40, anchor=tk.CENTER, stretch=False)
+        for col in all_columns[1:]:  # Skip "Select"
             self.samples_tree.heading(col, text=col)
             self.samples_tree.column(col, width=150)
         
         # Re-add samples with updated column structure
         for sample in current_samples:
             values = [
+                '\u2610',
                 sample.get('Sample_ID', ''),
                 sample.get('Library_name', ''),
                 sample.get('Index_Barcode_Num', ''),
@@ -1557,6 +2009,11 @@ class SampleSheetGenerator:
             
             if 'md5_enabled' in settings:
                 self.md5_enabled_var.set(settings['md5_enabled'])
+
+            # Restore SMDB toggle (must happen before application restore)
+            if settings.get('smdb_enabled', False):
+                self.smdb_enabled_var.set(True)
+                self.on_smdb_toggle()
             
             # Restore field values
             if 'destination' in settings:
@@ -1575,9 +2032,13 @@ class SampleSheetGenerator:
                 self.application_custom.delete(0, tk.END)
                 self.application_custom.insert(0, settings['application_custom'])
             
+            if 'smdb_base_url' in settings:
+                self.smdb_base_url = settings['smdb_base_url']
+            else:
+                self.smdb_base_url = ''
+
             if 'baseline_version' in settings:
-                self.baseline_version.delete(0, tk.END)
-                self.baseline_version.insert(0, settings['baseline_version'])
+                self.baseline_version_var.set(settings['baseline_version'])
             
             if 'cr0id' in settings:
                 self.cr0id.delete(0, tk.END)
@@ -1626,11 +2087,13 @@ class SampleSheetGenerator:
             'baseline_enabled': self.baseline_enabled_var.get(),
             'cr0id_enabled': self.cr0id_enabled_var.get(),
             'md5_enabled': self.md5_enabled_var.get(),
+            'smdb_enabled': self.smdb_enabled_var.get(),
             'destination': self.destination_var.get(),
             'destination_custom': self.destination_custom.get().strip(),
             'application': self.application_var.get(),
             'application_custom': self.application_custom.get().strip(),
-            'baseline_version': self.baseline_version.get().strip(),
+            'baseline_version': self.baseline_version_var.get().strip(),
+            'smdb_base_url': getattr(self, 'smdb_base_url', ''),
             'cr0id': self.cr0id.get().strip(),
             'optional_columns': saved_columns,
         }

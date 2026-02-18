@@ -7,7 +7,7 @@ Author: Nika Iremadze
 Date: February 15, 2026
 """
 
-__version__ = "1.1.1"
+__version__ = "1.2.1"
 __author__ = "Nika Iremadze"
 
 from .data_manager import DataManager

@@ -4,5 +4,5 @@
 # tkinter is included with Python on Windows and macOS by default.
 # On Linux, you may need to install: sudo apt-get install python3-tk
 
-# No external dependencies required
-# tkinter (included with Python)
+requests
+urllib3

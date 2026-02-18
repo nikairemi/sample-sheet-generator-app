@@ -3,11 +3,13 @@
   "baseline_enabled": true,
   "cr0id_enabled": true,
   "md5_enabled": true,
-  "destination": "customer",
+  "smdb_enabled": false,
+  "destination": "localNas",
   "destination_custom": "",
-  "application": "RNASeq",
+  "application": "Parse scRNA v2",
   "application_custom": "",
-  "baseline_version": "",
+  "baseline_version": "1.9.0.0.3",
+  "smdb_base_url": "",
   "cr0id": "",
   "optional_columns": [
     {

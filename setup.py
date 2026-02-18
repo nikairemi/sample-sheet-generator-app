@@ -16,7 +16,7 @@ else:
 
 setup(
     name="sample-sheet-generator",
-    version="1.0.1",
+    version="1.2.1",
     author="Nika Iremadze",
     author_email="",
     description="A GUI application for generating Ultima UG100 sample sheets",
@@ -40,7 +40,8 @@ setup(
     ],
     python_requires='>=3.6',
     install_requires=[
-        # tkinter is included with Python standard library
+        'requests',
+        'urllib3',
     ],
     entry_points={
         'console_scripts': [
@@ -51,7 +52,7 @@ setup(
         ],
     },
     package_data={
-        'sample_sheet_generator': ['config/*.csv'],  
+        'sample_sheet_generator': ['config/*.csv', 'config/*.json'],
     },
     include_package_data=True,
     zip_safe=False,

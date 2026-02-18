@@ -10,6 +10,7 @@ Date: February 15, 2026
 
 import csv
 import os
+import re
 
 
 class DataManager:
@@ -36,6 +37,7 @@ class DataManager:
         self.application_descriptions = {}  # Format: {application_name: description}
         self.application_types = {}  # Format: {application_name: application_type}
         self.application_type_options = []  # List of all unique application_type values
+        self.application_versions = {}  # Format: {application_name: [version, ...]}  (SMDB only)
         self.destinations = []  # List of destination options
         self.destination_descriptions = {}  # Format: {destination: description}
         self.barcodes = {}  # Format: {barcode_num: sequence}
@@ -87,6 +89,28 @@ class DataManager:
                 break
         
         return False, None, None
+    
+    @staticmethod
+    def _sanitize_text(text):
+        """
+        Clean corrupted Unicode characters from text loaded from external sources.
+        Removes U+FFFD replacement characters and other common encoding artifacts.
+        
+        Args:
+            text: String to sanitize
+            
+        Returns:
+            Cleaned string
+        """
+        if not text:
+            return text
+        # Remove U+FFFD (replacement character) - appears as garbled symbols
+        text = text.replace('\ufffd', '')
+        # Remove other common Unicode corruption artifacts
+        text = re.sub(r'[\ufffe\uffff]', '', text)
+        # Clean up any resulting double spaces
+        text = re.sub(r'  +', ' ', text)
+        return text.strip()
     
     def load_destinations(self):
         """Load available destinations from CSV file."""
@@ -150,11 +174,25 @@ class DataManager:
         except Exception as e:
             print(f"Error saving destinations: {e}")
     
-    def load_applications(self):
-        """Load available applications from CSV file."""
-        apps_file = os.path.join(self.config_dir, "applications.csv")
-        
-        # Default values
+    def load_applications(self, use_smdb=False):
+        """
+        Load available applications from a CSV file.
+
+        Args:
+            use_smdb: If True, load from the SMDB-format ``applications.csv``
+                      (columns: ``Application Name``, ``Param - Analysis - Applicationtype``, …).
+                      If False (default), load from the baseline CSV
+                      ``baseline_applications.csv`` (columns: ``application_name``,
+                      ``description``, ``application_type``).
+        """
+        self.use_smdb_applications = use_smdb
+
+        if use_smdb:
+            apps_file = os.path.join(self.config_dir, "applications.csv")
+        else:
+            apps_file = os.path.join(self.config_dir, "baseline_applications.csv")
+
+        # Default values (used when no file is present)
         default_applications = [
             "R-AMP Unprocessed CRAM",
             "Scale ScalePlex",
@@ -167,56 +205,90 @@ class DataManager:
             "WGS_RapidAmp_1.10.0.0": "Whole genome sequencing with RapidAmp v1.10",
             "Custom (Enter manually)": "Enter a custom application name"
         }
-        
-        # If file doesn't exist, create with default values
+
         if not os.path.exists(apps_file):
-            self.applications = default_applications
-            self.application_descriptions = default_descriptions
-            self.save_applications()
-        else:
-            # Load from file using helper method
-            success, reader, file_handle = self._load_csv_with_encoding(apps_file)
-            
-            if success and reader:
-                try:
-                    self.applications = []
-                    self.application_descriptions = {}
-                    self.application_types = {}
-                    application_type_set = set()
-                    
-                    for row in reader:
-                        app_name = row.get('application_name', '').strip()
-                        if not app_name:
-                            continue
-                        
-                        self.applications.append(app_name)
-                        
-                        desc = row.get('description', '').strip()
-                        if desc:
-                            self.application_descriptions[app_name] = desc
-                        
-                        app_type = row.get('application_type', '').strip()
-                        if app_type:
-                            self.application_types[app_name] = app_type
-                            application_type_set.add(app_type)
-                    
-                    self.application_type_options = sorted(list(application_type_set))
-                    
-                    # Ensure Custom option exists
-                    if "Custom (Enter manually)" not in self.applications:
-                        self.applications.append("Custom (Enter manually)")
-                        self.application_descriptions["Custom (Enter manually)"] = "Enter a custom application name"
-                finally:
-                    if file_handle:
-                        file_handle.close()
-            else:
-                print("Failed to load applications, using defaults")
+            if use_smdb:
+                # No SMDB file yet – tell the caller
+                print(f"SMDB applications file not found: {apps_file}")
                 self.applications = default_applications
                 self.application_descriptions = default_descriptions
+                self.application_types = {}
+                self.application_type_options = []
+            else:
+                self.applications = default_applications
+                self.application_descriptions = default_descriptions
+                self.save_applications()
+            return
+
+        # Load from file
+        success, reader, file_handle = self._load_csv_with_encoding(apps_file)
+        if not (success and reader):
+            print("Failed to load applications, using defaults")
+            self.applications = default_applications
+            self.application_descriptions = default_descriptions
+            return
+
+        try:
+            self.applications = []
+            self.application_descriptions = {}
+            self.application_types = {}
+            self.application_versions = {}
+            application_type_set = set()
+
+            if use_smdb:
+                # SMDB format: "Application Name" column, no description,
+                # "Param - Analysis - Applicationtype" for the type.
+                seen_names = set()
+                for row in reader:
+                    app_name = self._sanitize_text(row.get('Application Name', '').strip())
+                    if not app_name:
+                        continue
+
+                    # Collect version even for duplicate app names
+                    version = row.get('Version', '').strip()
+                    if version:
+                        self.application_versions.setdefault(app_name, []).append(version)
+
+                    if app_name in seen_names:
+                        continue
+                    seen_names.add(app_name)
+                    self.applications.append(app_name)
+                    # No description column in SMDB format
+
+                    app_type = self._sanitize_text(row.get('Param - Analysis - Applicationtype', '').strip())
+                    if app_type:
+                        self.application_types[app_name] = app_type
+                        application_type_set.add(app_type)
+            else:
+                # Baseline format: application_name, description, application_type
+                for row in reader:
+                    app_name = self._sanitize_text(row.get('application_name', '').strip())
+                    if not app_name:
+                        continue
+                    self.applications.append(app_name)
+
+                    desc = self._sanitize_text(row.get('description', '').strip())
+                    if desc:
+                        self.application_descriptions[app_name] = desc
+
+                    app_type = self._sanitize_text(row.get('application_type', '').strip())
+                    if app_type:
+                        self.application_types[app_name] = app_type
+                        application_type_set.add(app_type)
+
+            self.application_type_options = sorted(list(application_type_set))
+
+            # Ensure Custom option exists
+            if "Custom (Enter manually)" not in self.applications:
+                self.applications.append("Custom (Enter manually)")
+                self.application_descriptions["Custom (Enter manually)"] = "Enter a custom application name"
+        finally:
+            if file_handle:
+                file_handle.close()
     
     def save_applications(self):
-        """Save applications list to CSV file."""
-        apps_file = os.path.join(self.config_dir, "applications.csv")
+        """Save applications list to CSV file (baseline format only)."""
+        apps_file = os.path.join(self.config_dir, "baseline_applications.csv")
         try:
             with open(apps_file, 'w', newline='', encoding='utf-8') as f:
                 writer = csv.writer(f)
@@ -226,6 +298,14 @@ class DataManager:
                     writer.writerow([app, desc])
         except Exception as e:
             print(f"Error saving applications: {e}")
+
+    def has_smdb_applications(self):
+        """Return True if the SMDB-format applications.csv exists."""
+        return os.path.exists(os.path.join(self.config_dir, "applications.csv"))
+
+    def get_smdb_csv_path(self):
+        """Return the full path where the SMDB applications.csv should be written."""
+        return os.path.join(self.config_dir, "applications.csv")
     
     def load_barcodes(self):
         """Load barcode sequences from CSV file."""

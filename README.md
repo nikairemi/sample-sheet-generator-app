@@ -11,6 +11,11 @@ A robust, production-ready GUI application for generating sample sheets for sequ
   - Inline descriptive help text aligned consistently to the right of each field
   - Descriptions remain visible even when fields are toggled off
   - Settings persistence — toggle states and values are remembered between sessions
+- **SMDB Application Integration**:
+  - Download enriched application data directly from the UMA/SMDB platform
+  - Toggle between baseline (local CSV) and SMDB-sourced application lists
+  - Baseline version becomes a dropdown of available versions per application when using SMDB data
+  - Configurable SMDB API base URL (persisted between sessions)
 - **Sample Management**: Add and remove samples in a tabular format
 - **Inline Editing**: Double-click any cell in the samples table to edit directly (no popup dialogs)
 - **Multi-Select Editing**: Select multiple rows and bulk-edit optional column values at once
@@ -37,6 +42,10 @@ A robust, production-ready GUI application for generating sample sheets for sequ
 - tkinter (usually included with Python)
   - Windows/macOS: Included by default
   - Linux: May need to install separately: `sudo apt-get install python3-tk`
+- `requests` (for SMDB download feature)
+- `urllib3` (for SMDB download feature)
+
+> **Note on `python` vs `python3`:** On **Windows**, the command is typically `python` and `pip`. On **macOS/Linux**, use `python3` and `pip3`. The examples below show both — use whichever works on your system.
 
 ## Installation
 
@@ -47,10 +56,12 @@ A robust, production-ready GUI application for generating sample sheets for sequ
 cd sample-sheet-generator-app
 
 # Install in development mode (editable)
-pip install -e .
+pip install -e .       # Windows
+pip3 install -e .      # macOS / Linux
 
 # Or install as a regular package
-pip install .
+pip install .          # Windows
+pip3 install .         # macOS / Linux
 ```
 
 After installation, you can run the application from anywhere:
@@ -60,15 +71,27 @@ After installation, you can run the application from anywhere:
 ssgen
 
 # Or run as a Python module
-python -m sample_sheet_generator
+python -m sample_sheet_generator    # Windows
+python3 -m sample_sheet_generator   # macOS / Linux
 ```
 
 ### Option 2: Run Directly Without Installation
 
+> **Important:** You must run from the **repository root** folder (the one containing `run.py`), not from inside `sample_sheet_generator/`.
+
 ```bash
 cd sample-sheet-generator-app
-python -m sample_sheet_generator
+
+# Install dependency (one-time)
+pip install requests       # Windows
+pip3 install requests      # macOS / Linux
+
+# Launch
+python -m sample_sheet_generator    # Windows
+python3 -m sample_sheet_generator   # macOS / Linux
 ```
+
+Or simply double-click `run.py` (requires `requests` to be installed).
 
 ## Package Structure
 
@@ -90,13 +113,15 @@ sample-sheet-generator-app/
 │   └── test_app.py                  # Stress tests & validation
 │
 └── sample_sheet_generator/          # Main package
-    ├── __init__.py                  # Package initialization (v1.1.1)
+    ├── __init__.py                  # Package initialization (v1.2.1)
     ├── __main__.py                  # Entry point for -m execution
     ├── app.py                       # GUI application class
     ├── data_manager.py              # Data management module
+    ├── smdb_downloader.py           # SMDB application downloader
     │
     └── config/                      # Configuration files
-        ├── applications.csv         # Application definitions
+        ├── baseline_applications.csv # Default application definitions
+        ├── applications.csv         # SMDB-downloaded applications (created on demand)
         ├── barcodes.csv             # Barcode sequences
         ├── destinations.csv         # Destination options
         └── settings.json            # Auto-saved user preferences
@@ -112,6 +137,8 @@ sample-sheet-generator-app/
    - Toggle baseline_version and CR0ID on/off as needed
    - Check "Generate MD5 checksum" to include output_signature in the exported sheet
    - Descriptive help text appears to the right of each field
+   - Toggle "Use SMDB Applications" to switch to SMDB-sourced application data (must download first)
+   - Click "Download Applications from SMDB" to fetch the latest applications from the UMA platform
 
 2. **Add Samples**: 
    - Enter sample information manually, or
@@ -122,7 +149,7 @@ sample-sheet-generator-app/
    - Double-click any cell in the samples table to edit it directly
    - Dropdowns appear for barcode and optional column selections
    - Press Enter to confirm, Tab to move to next cell, Escape to cancel
-   - Select multiple rows (Shift/Ctrl+Click) and double-click an optional column to bulk-edit
+   - Check multiple rows using checkboxes and double-click an optional column to bulk-edit
 
 3. **Manage Optional Columns**:
    - Add `application_type` for workflow-specific processing
@@ -141,9 +168,11 @@ sample-sheet-generator-app/
 
 Configuration files are stored in `sample_sheet_generator/config/`:
 
-- **applications.csv**: Define available applications with descriptions and types
+- **baseline_applications.csv**: Default application definitions with descriptions and types
+- **applications.csv**: SMDB-downloaded applications (created when you click "Download Applications from SMDB")
 - **barcodes.csv**: Barcode numbers and their sequences
 - **destinations.csv**: Available output destinations
+- **settings.json**: Auto-saved user preferences (toggle states, SMDB URL, etc.)
 
 Click "Manage Config Files" in the application to open the config folder in your file explorer.
 
@@ -154,7 +183,8 @@ To create a standalone .exe file (Windows) for users without Python:
 ### Easy Method (Recommended)
 
 ```bash
-python scripts/build_exe.py
+python3 scripts/build_exe.py    # macOS / Linux
+python scripts/build_exe.py     # Windows
 ```
 
 This automated script will:
@@ -180,15 +210,18 @@ See [QUICKSTART.md](QUICKSTART.md) for more detailed instructions.
 
 ```bash
 # Install development dependencies
-pip install -e .[dev]
+pip install -e .[dev]      # Windows
+pip3 install -e .[dev]     # macOS / Linux
 
 # Run tests
-python -m pytest tests/
+python -m pytest tests/    # Windows
+python3 -m pytest tests/   # macOS / Linux
 ```
 
 ### Code Structure
 
-- **`data_manager.py`**: Handles loading/saving configuration files (applications, barcodes, destinations)
+- **`data_manager.py`**: Handles loading/saving configuration files (applications, barcodes, destinations); supports both baseline and SMDB CSV formats
+- **`smdb_downloader.py`**: Downloads and enriches application data from UMA/SMDB platform
 - **`app.py`**: Main GUI application with tkinter
 - **`__main__.py`**: Entry point that creates the tkinter window and starts the app
 - **`__init__.py`**: Package metadata and exports
@@ -203,6 +236,27 @@ Nika Iremadze
 Date: February 15, 2026
 
 ## Version History
+
+### 1.2.1 (February 17, 2026)
+- **Checkbox-based sample selection**: Replaced Ctrl+Click/Shift+Click multi-select with a dedicated checkbox column (☐/☑) for easier row selection
+- **Select All / Deselect All buttons**: Quickly check or uncheck all samples in the table
+- **Searchable dropdowns**: All dropdown fields now support typing to filter options with a custom autocomplete popup that doesn't steal focus
+- **Improved inline editing stability**: Inline editors now dismiss via click-outside detection instead of unreliable FocusOut events
+- **Unicode sanitization**: Corrupted characters (U+FFFD) from SMDB-sourced CSV data are automatically cleaned at load time
+
+### 1.2.0 (February 17, 2026)
+- **SMDB Application Integration**: Download enriched application data directly from UMA/SMDB
+  - New "Download Applications from SMDB" button in the [Global] section
+  - Credential dialog with email/password authentication
+  - Background download with real-time progress updates
+- **Use SMDB Applications toggle**: Switch between baseline (local CSV) and SMDB-sourced application lists
+  - When enabled, application names come from SMDB's `Application Name` column
+  - `application_type` maps to `Param - Analysis - Applicationtype`
+  - `description` column is not available in SMDB mode
+- **Baseline version dropdown**: When SMDB mode is active, baseline_version becomes a dropdown of available versions per application (instead of free-text)
+- **Configurable SMDB base URL**: The API URL can be set in the download dialog and is persisted in settings
+- **Renamed baseline CSV**: Original `applications.csv` is now `baseline_applications.csv`; `applications.csv` is reserved for SMDB-downloaded data
+- **New dependency**: `requests` and `urllib3` added to requirements.txt
 
 ### 1.1.1 (February 17, 2026)
 - **Generate MD5 checksum**: New checkbox in [Global] section — when enabled, adds `output_signature: enable` column to exported sample sheet
