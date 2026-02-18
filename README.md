@@ -39,6 +39,9 @@ A robust, production-ready GUI application for generating sample sheets for sequ
 - **Configurable**: Manage applications, destinations, and barcodes via CSV files
 - **Robust Path Handling**: Config folder is always found relative to package installation
 - **Professional Package Structure**: Proper Python package with installable setup
+- **Menu Bar**: File/Edit/Help menu bar with keyboard shortcut hints for Import, Export, Undo/Redo, and About
+- **Import Validation**: Warning shown when an imported CSV is missing required columns
+- **Undo Stack Cap**: Undo/redo history capped at 50 steps to prevent unbounded memory use
 
 ## Requirements
 
@@ -114,10 +117,12 @@ sample-sheet-generator-app/
 │   └── Start Sample Sheet Generator.bat  # Windows double-click launcher
 │
 ├── tests/                           # Test suite
-│   └── test_app.py                  # Stress tests & validation
+│   ├── test_app.py                  # Stress tests & validation
+│   └── test_services.py             # Unit tests for sample_service & io_service
 │
 └── sample_sheet_generator/          # Main package
-    ├── __init__.py                  # Package initialization (v1.3.1.1)
+    ├── __init__.py                  # Package initialization (v1.3.2)
+    ├── constants.py                 # Centralised constants — column names, glyphs, defaults
     ├── __main__.py                  # Entry point for -m execution
     ├── app.py                       # Thin compositor — wires panels & callbacks
     ├── data_manager.py              # CSV config loading (apps, barcodes, destinations)
@@ -263,9 +268,11 @@ The application uses a modular architecture with three subpackages:
 - `inline_edit.py`: Double-click cell editing engine with multi-select support
 
 **`services/`** — Pure business logic (no UI):
-- `io_service.py`: CSV import/export and clipboard paste parsing
+- `io_service.py`: CSV import/export and clipboard paste parsing (with import validation)
 - `sample_service.py`: Sample dict building and duplicate detection
 - `settings_service.py`: JSON settings load/save
+
+**`constants.py`** — Centralised magic-string elimination. All column names (`COL_SAMPLE_ID`, `COL_BARCODE_NUM`, …), checkbox glyphs (`CHECK_ON`/`CHECK_OFF`), defaults (`DEFAULT_APPLICATION`, `CUSTOM_APPLICATION`), and limits (`MAX_UNDO_DEPTH`) live here. Import from any module instead of repeating string literals.
 
 ## License
 
@@ -277,6 +284,17 @@ Nika Iremadze
 Date: February 15, 2026
 
 ## Version History
+
+### 1.3.2 (February 17, 2026)
+- **Centralised constants** (`constants.py`): All column names, checkbox glyphs, default values, and limits extracted into a single module — eliminates magic-string typos across the codebase
+- **Application-wide logging**: `logging` module wired into `app.py`, `data_manager.py`, `settings_service.py`, and `io_service.py`; replace all `print()` debug statements
+- **Menu bar**: File (Import CSV, Export, Open Config, Exit), Edit (Undo Ctrl+Z, Redo Ctrl+Y, Paste Ctrl+V), and Help (About) menus added to the main window
+- **Undo stack cap**: Undo/redo history capped at 50 entries using `collections.deque(maxlen=50)` to prevent unbounded memory growth
+- **Import column validation**: CSV import now warns when required columns (`Sample_ID`, `Library_name`, `Index_Barcode_Num`, `Index_Barcode_Sequence`) are missing, logging the issue rather than silently failing
+- **Type hints**: Full `typing` annotations added to all functions in `sample_service.py` and `io_service.py`
+- **Unit tests** (`tests/test_services.py`): New test suite covering `validate_sample_id`, `build_sample_data`, `find_duplicates`, and `parse_clipboard`
+- **Error handling improvements** in `settings_service.py`: Specific exception types (`json.JSONDecodeError`, `PermissionError`, `OSError`) replace bare `except` blocks; validates loaded data is a dict before use
+- **Constants wired across all panels**: `inline_edit.py`, `samples_section.py`, and `global_section.py` now import and use constants throughout — no more raw column-name strings in UI code
 
 ### 1.3.1.1 (February 17, 2026)
 - **Bold description labels**: SMDB application description labels (Sequencing Recipe, Analysis Recipe, Barcode Schema) are now rendered in bold for better readability
@@ -351,15 +369,3 @@ Date: February 15, 2026
 - Duplicate detection
 - Optional column support
 
-## Changelog
-
-### v1.3.2 (2026-02-17)
-- Centralized all magic strings, column names, and glyphs in `constants.py`
-- Added logging to app, data_manager, settings_service, io_service
-- Menu bar with File/Edit/Help
-- Undo stack capped at 50 entries
-- Import validation for required columns
-- Type hints for service modules
-- Wired constants across panels and services
-- Unit tests for sample_service and io_service
-- Version bump to 1.3.2
