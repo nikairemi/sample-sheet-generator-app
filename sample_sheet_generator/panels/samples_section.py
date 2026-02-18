@@ -84,6 +84,11 @@ class SamplesSection(ttk.LabelFrame):
     # Widget construction
     # ==================================================================
 
+    def _set_treeview_rowheight(self):
+        """Configure Treeview row height."""
+        style = ttk.Style()
+        style.configure("Treeview", rowheight=24)
+
     def _build_input_fields(self):
         """Create (or rebuild) the sample input row."""
         if hasattr(self, '_input_frame'):
@@ -170,6 +175,7 @@ class SamplesSection(ttk.LabelFrame):
 
     def _build_tree(self):
         """Create the Treeview table with scrollbar (called once at init)."""
+        self._set_treeview_rowheight()
         tree_frame = ttk.Frame(self)
         tree_frame.grid(row=1, column=0, sticky='nsew')
         tree_frame.columnconfigure(0, weight=1)

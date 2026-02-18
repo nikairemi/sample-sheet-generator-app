@@ -83,8 +83,8 @@ class GlobalSection(ttk.LabelFrame):
             self, height=1, borderwidth=0, highlightthickness=0,
             background=self.winfo_toplevel().cget('background'),
             foreground='gray', wrap='none', cursor='arrow',
-            font=('TkDefaultFont', 9, 'italic'))
-        self._app_desc.tag_configure('bold', font=('TkDefaultFont', 9, 'bold italic'))
+            font=('TkDefaultFont', 12, 'italic'))
+        self._app_desc.tag_configure('bold', font=('TkDefaultFont', 12, 'bold italic'))
         self._app_desc.config(state='disabled')
         self._app_desc.grid(row=0, column=2, sticky=tk.W, padx=(10, 0), pady=5)
         self._update_application_description()
@@ -122,7 +122,7 @@ class GlobalSection(ttk.LabelFrame):
 
         self._dest_desc = ttk.Label(
             self, text="", foreground="gray",
-            font=('TkDefaultFont', 9, 'italic'))
+            font=('TkDefaultFont', 12, 'italic'))
         self._dest_desc.grid(row=1, column=2, sticky=tk.W, padx=(10, 0), pady=5)
         self._update_destination_description()
 
@@ -149,7 +149,7 @@ class GlobalSection(ttk.LabelFrame):
             self,
             text="Specific Baseline Version (i.e. 1.9.0.0, 0.0.0.0.1). "
                  "Leaving blank will default to newest version.",
-            foreground="gray", font=('TkDefaultFont', 9, 'italic'),
+            foreground="gray", font=('TkDefaultFont', 12, 'italic'),
         ).grid(row=2, column=2, sticky=tk.W, padx=(10, 0), pady=5)
 
     def _build_cr0id_row(self):
@@ -171,7 +171,7 @@ class GlobalSection(ttk.LabelFrame):
         ttk.Label(
             self,
             text="Customer Project Code (i.e. CR0-679, CR0-433-001)",
-            foreground="gray", font=('TkDefaultFont', 9, 'italic'),
+            foreground="gray", font=('TkDefaultFont', 12, 'italic'),
         ).grid(row=3, column=2, sticky=tk.W, padx=(10, 0), pady=5)
 
     def _build_md5_row(self):
@@ -184,7 +184,7 @@ class GlobalSection(ttk.LabelFrame):
 
         ttk.Label(
             self, text="Generate MD5 checksum",
-            foreground="gray", font=('TkDefaultFont', 9, 'italic'),
+            foreground="gray", font=('TkDefaultFont', 12, 'italic'),
         ).grid(row=4, column=2, sticky=tk.W, padx=(10, 0), pady=5)
 
     def _build_smdb_row(self):
@@ -199,7 +199,7 @@ class GlobalSection(ttk.LabelFrame):
         ttk.Label(
             self,
             text="Switch to applications downloaded from SMDB (requires download first)",
-            foreground="gray", font=('TkDefaultFont', 9, 'italic'),
+            foreground="gray", font=('TkDefaultFont', 12, 'italic'),
         ).grid(row=5, column=2, sticky=tk.W, padx=(10, 0), pady=5)
 
         ttk.Button(
@@ -209,7 +209,7 @@ class GlobalSection(ttk.LabelFrame):
 
         self.smdb_status_label = ttk.Label(
             self, text="", foreground="gray",
-            font=('TkDefaultFont', 9, 'italic'),
+            font=('TkDefaultFont', 12, 'italic'),
         )
         self.smdb_status_label.grid(row=6, column=2, sticky=tk.W, padx=(10, 0), pady=5)
 

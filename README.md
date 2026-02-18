@@ -287,10 +287,13 @@ Date: February 15, 2026
 
 ### 1.3.5 (February 18, 2026)
 - **[Header] section in exports**: All exported sample sheets now include a [Header] section with Author (system username), Build Version, and Date (format: field in column 1, value in column 2)
-- **Help menu improvements**: Help menu now offers both "Instructions" (user-friendly step-by-step guide) and "ReadMe File" (full technical documentation)
+- **Help menu improvements**: Help menu now offers "Instructions" (user-friendly step-by-step guide), "ReadMe File" (full technical documentation), and "Restart App" (recovery option for freezes with confirmation dialog)
 - **Import robustness**: Non-ASCII character handling improved — file read with latin-1 fallback, characters removed, and user notified of field count affected
 - **Export robustness**: [Samples] section enforces ASCII-only characters; all exported data sanitized before writing
 - **Custom instructions**: New in-app Instructions guide written in plain language for beginners
+- **UI enhancements**: 
+  - Global section description text increased to font size 12 for better readability
+  - Treeview row height slightly increased (24px) for improved appearance
 
 ### 1.3.4 (February 17, 2026)
 

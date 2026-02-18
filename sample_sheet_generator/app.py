@@ -120,7 +120,19 @@ class SampleSheetGenerator:
         help_menu.add_command(label="Instructions", command=self._show_instructions)
         help_menu.add_command(label="ReadMe File", command=self._show_readme)
         help_menu.add_command(label="About", command=self._show_about)
+        help_menu.add_separator()
+        help_menu.add_command(label="Restart App", command=self._confirm_restart)
         menubar.add_cascade(label="Help", menu=help_menu)
+
+    def _confirm_restart(self):
+        if messagebox.askyesno("Restart Application", "Are you sure you want to restart the app? Unsaved changes will be lost."):
+            self._restart_app()
+
+    def _restart_app(self):
+        import sys
+        import os
+        python = sys.executable
+        os.execl(python, python, *sys.argv)
     def _show_instructions(self):
         """Show user-friendly instructions in a scrollable window."""
         import tkinter.scrolledtext as scrolledtext
