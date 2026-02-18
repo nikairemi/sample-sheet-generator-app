@@ -20,7 +20,9 @@ A robust, production-ready GUI application for generating sample sheets for sequ
 - **Inline Editing**: Double-click any cell in the samples table to edit directly (no popup dialogs)
 - **Multi-Select Editing**: Select multiple rows and bulk-edit optional column values at once
 - **Barcode Management**: Auto-fill barcode sequences from a configurable database
-- **Duplicate Detection**: Automatically highlights duplicate Sample IDs and barcodes in real-time
+- **Duplicate Detection**: Automatically highlights duplicate Sample IDs and barcodes in real-time, with a red error notice at the bottom of the GUI
+- **Undo Support**: Undo the most recent inline cell edit with the ↶ Undo button
+- **Sample Counter**: Dynamic status bar shows the current number of samples in the table
 - **Optional Columns**: Add custom columns like application_type and sample_by_barcode
 - **Smart Auto-Population**: 
   - Application types automatically populate based on selected application
@@ -113,7 +115,7 @@ sample-sheet-generator-app/
 │   └── test_app.py                  # Stress tests & validation
 │
 └── sample_sheet_generator/          # Main package
-    ├── __init__.py                  # Package initialization (v1.3.0)
+    ├── __init__.py                  # Package initialization (v1.3.1)
     ├── __main__.py                  # Entry point for -m execution
     ├── app.py                       # Thin compositor — wires panels & callbacks
     ├── data_manager.py              # CSV config loading (apps, barcodes, destinations)
@@ -273,6 +275,11 @@ Nika Iremadze
 Date: February 15, 2026
 
 ## Version History
+
+### 1.3.1 (February 17, 2026)
+- **Duplicate error notice**: Red status text at the bottom of the GUI displays which Sample IDs and Barcodes are duplicated — no more guessing from row highlights alone
+- **Sample counter**: Dynamic "Samples: N" counter in the status bar shows the current number of samples in the table
+- **Undo inline edits**: New "↶ Undo" button reverts the most recent inline cell edit (supports full undo stack for consecutive edits)
 
 ### 1.3.0 (February 17, 2026)
 - **Modular architecture**: Refactored monolithic `app.py` (~2,100 lines) into a clean multi-module structure with `widgets/`, `panels/`, and `services/` subpackages — `app.py` is now a slim ~200-line compositor

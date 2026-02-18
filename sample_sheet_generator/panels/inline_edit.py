@@ -41,6 +41,7 @@ class InlineEditManager:
         self._tree = None
         self._root = None
         self._inline_editor = None
+        self._undo_stack = []  # list of (targets, old_snapshots) for undo
 
     def bind_tree(self, tree, root):
         """Wire up click, double-click, Escape, and dismiss bindings."""
@@ -240,6 +241,7 @@ class InlineEditManager:
             new_val = '' if current_value == 'TRUE' else 'TRUE'
             targets = (selected_items if is_multi and not is_base
                        else [item])
+            self._save_undo(targets)
             for t in targets:
                 vals = list(self._tree.item(t)['values'])
                 if col_index < len(vals):
@@ -285,6 +287,7 @@ class InlineEditManager:
                 return
             targets = (selected_items if is_multi and not is_base
                        else [item])
+            self._save_undo(targets)
             for t in targets:
                 t_vals = list(self._tree.item(t)['values'])
                 # Auto-fill barcode sequence when barcode num changes
@@ -330,6 +333,7 @@ class InlineEditManager:
                     return
             targets = (selected_items if is_multi and not is_base
                        else [item])
+            self._save_undo(targets)
             for t in targets:
                 t_vals = list(self._tree.item(t)['values'])
                 t_vals[col_index] = new_val
@@ -350,6 +354,42 @@ class InlineEditManager:
     # ------------------------------------------------------------------
     # Helpers
     # ------------------------------------------------------------------
+
+    def _save_undo(self, targets):
+        """Snapshot tree values and sample dicts for the given items
+        so they can be restored by ``undo()``."""
+        snapshots = []
+        samples = self._get_samples()
+        for t in targets:
+            idx = self._tree.index(t)
+            tree_vals = tuple(self._tree.item(t)['values'])
+            sample_copy = dict(samples[idx]) if idx < len(samples) else {}
+            snapshots.append((t, idx, tree_vals, sample_copy))
+        self._undo_stack.append(snapshots)
+
+    def undo(self):
+        """Revert the most recent inline edit. Returns True if undone."""
+        if not self._undo_stack:
+            return False
+        snapshots = self._undo_stack.pop()
+        samples = self._get_samples()
+        for (item, idx, old_vals, old_sample) in snapshots:
+            # Restore tree row
+            try:
+                self._tree.item(item, values=old_vals)
+            except Exception:
+                continue
+            # Restore backing sample dict
+            if idx < len(samples):
+                samples[idx].clear()
+                samples[idx].update(old_sample)
+        if self._on_edit_complete:
+            self._on_edit_complete()
+        return True
+
+    @property
+    def can_undo(self):
+        return bool(self._undo_stack)
 
     def _sync(self, item, col_index, new_value):
         """Write a cell change back to the backing samples list."""

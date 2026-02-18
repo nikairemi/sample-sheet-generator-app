@@ -56,6 +56,7 @@ class SamplesSection(ttk.LabelFrame):
         self._build_input_fields()
         self._build_tree()
         self._build_manage_buttons()
+        self._build_status_bar()
 
         # Inline-edit manager
         self._inline_mgr = InlineEditManager(
@@ -196,7 +197,7 @@ class SamplesSection(ttk.LabelFrame):
     def _build_manage_buttons(self):
         """Row of management buttons below the tree."""
         mf = ttk.Frame(self)
-        mf.grid(row=2, column=0, sticky=tk.W, pady=(10, 0))
+        mf.grid(row=2, column=0, sticky='ew', pady=(10, 0))
 
         ttk.Button(mf, text="Select All",
                    command=lambda: self._inline_mgr.select_all()).grid(
@@ -216,6 +217,29 @@ class SamplesSection(ttk.LabelFrame):
         ttk.Button(mf, text="Paste Samples (Ctrl+V)",
                    command=lambda: self.paste_samples(None)).grid(
                        row=0, column=5, padx=5)
+        ttk.Button(mf, text="↶ Undo",
+                   command=self._undo_last_edit).grid(
+                       row=0, column=6, padx=5)
+
+    def _build_status_bar(self):
+        """Status bar below the buttons: sample counter + duplicate notice."""
+        sf = ttk.Frame(self)
+        sf.grid(row=3, column=0, sticky='ew', pady=(5, 0))
+        sf.columnconfigure(1, weight=1)  # push error text to the right
+
+        # Sample counter (left-aligned)
+        self._sample_count_var = tk.StringVar(value="Samples: 0")
+        ttk.Label(sf, textvariable=self._sample_count_var,
+                  font=('TkDefaultFont', 9, 'bold')).grid(
+                      row=0, column=0, sticky=tk.W)
+
+        # Duplicate error notice (right-aligned, red)
+        self._dup_error_var = tk.StringVar(value="")
+        self._dup_error_label = tk.Label(
+            sf, textvariable=self._dup_error_var,
+            fg='#cc0000', font=('TkDefaultFont', 9, 'bold'),
+            anchor=tk.E)
+        self._dup_error_label.grid(row=0, column=1, sticky=tk.E)
 
     # ==================================================================
     # Public API
@@ -360,6 +384,7 @@ class SamplesSection(ttk.LabelFrame):
                                "Are you sure you want to clear all samples?"):
             self.samples_tree.delete(*self.samples_tree.get_children())
             self.samples.clear()
+            self._update_status()
 
     # ==================================================================
     # Paste / Import
@@ -468,7 +493,8 @@ class SamplesSection(ttk.LabelFrame):
     # ==================================================================
 
     def check_duplicates(self):
-        """Scan all samples for duplicate IDs/barcodes and highlight rows red."""
+        """Scan all samples for duplicate IDs/barcodes, highlight rows,
+        and update the status-bar error text."""
         dup_info = find_duplicates(self.samples)
 
         # Clear all existing tags first
@@ -484,11 +510,38 @@ class SamplesSection(ttk.LabelFrame):
                     or bc in dup_info['barcode_duplicates']):
                 self.samples_tree.item(item, tags=('duplicate',))
 
+        # Update the duplicate error notice in the status bar
+        self._update_status(dup_info)
+
         return dup_info
+
+    def _update_status(self, dup_info=None):
+        """Refresh the sample counter and duplicate error text."""
+        # Sample counter
+        count = len(self.samples)
+        self._sample_count_var.set(f"Samples: {count}")
+
+        # Duplicate error notice
+        if dup_info is None:
+            dup_info = find_duplicates(self.samples)
+        parts = []
+        if dup_info['sample_id_duplicates']:
+            ids = ', '.join(str(s) for s in dup_info['sample_id_duplicates'])
+            parts.append(f"Duplicate Sample IDs: {ids}")
+        if dup_info['barcode_duplicates']:
+            bcs = ', '.join(str(b) for b in dup_info['barcode_duplicates'])
+            parts.append(f"Duplicate Barcodes: {bcs}")
+        self._dup_error_var.set('  |  '.join(parts) if parts else '')
 
     # ==================================================================
     # Internal event handlers
     # ==================================================================
+
+    def _undo_last_edit(self):
+        """Undo the most recent inline edit."""
+        if self._inline_mgr.undo():
+            return
+        messagebox.showinfo("Undo", "Nothing to undo.")
 
     def _on_barcode_change(self, event=None):
         """Auto-fill barcode sequence when a barcode number is selected."""
