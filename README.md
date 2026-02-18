@@ -113,11 +113,30 @@ sample-sheet-generator-app/
 │   └── test_app.py                  # Stress tests & validation
 │
 └── sample_sheet_generator/          # Main package
-    ├── __init__.py                  # Package initialization (v1.2.1)
+    ├── __init__.py                  # Package initialization (v1.3.0)
     ├── __main__.py                  # Entry point for -m execution
-    ├── app.py                       # GUI application class
-    ├── data_manager.py              # Data management module
+    ├── app.py                       # Thin compositor — wires panels & callbacks
+    ├── data_manager.py              # CSV config loading (apps, barcodes, destinations)
     ├── smdb_downloader.py           # SMDB application downloader
+    │
+    ├── widgets/                     # Reusable UI components
+    │   ├── __init__.py
+    │   ├── autocomplete_combobox.py # Searchable dropdown with filtering popup
+    │   ├── dialogs.py               # Custom column dialog
+    │   └── toggle_field.py          # Checkbox-toggled field widget
+    │
+    ├── panels/                      # Main UI panels
+    │   ├── __init__.py
+    │   ├── global_section.py        # [Global] metadata panel
+    │   ├── column_management.py     # Optional columns manager
+    │   ├── samples_section.py       # [Samples] table & input row
+    │   └── inline_edit.py           # Double-click cell editing engine
+    │
+    ├── services/                    # Pure business-logic helpers
+    │   ├── __init__.py
+    │   ├── io_service.py            # CSV import/export & clipboard parsing
+    │   ├── sample_service.py        # Sample building & duplicate detection
+    │   └── settings_service.py      # Settings load/save (JSON)
     │
     └── config/                      # Configuration files
         ├── baseline_applications.csv # Default application definitions
@@ -220,11 +239,29 @@ python3 -m pytest tests/   # macOS / Linux
 
 ### Code Structure
 
-- **`data_manager.py`**: Handles loading/saving configuration files (applications, barcodes, destinations); supports both baseline and SMDB CSV formats
-- **`smdb_downloader.py`**: Downloads and enriches application data from UMA/SMDB platform
-- **`app.py`**: Main GUI application with tkinter
-- **`__main__.py`**: Entry point that creates the tkinter window and starts the app
+The application uses a modular architecture with three subpackages:
+
+- **`app.py`**: Thin compositor — creates panels, wires callbacks, handles export
+- **`data_manager.py`**: Loads configuration CSVs (applications, barcodes, destinations)
+- **`smdb_downloader.py`**: Downloads application data from UMA/SMDB platform
+- **`__main__.py`**: Entry point for `python -m` execution
 - **`__init__.py`**: Package metadata and exports
+
+**`widgets/`** — Reusable UI components:
+- `autocomplete_combobox.py`: Searchable dropdown with type-to-filter popup
+- `dialogs.py`: Custom column definition dialog
+- `toggle_field.py`: Checkbox-toggled field widget (for optional Global fields)
+
+**`panels/`** — Main UI sections:
+- `global_section.py`: [Global] metadata (application, destination, CR0ID, etc.)
+- `column_management.py`: Add/remove optional sample columns
+- `samples_section.py`: [Samples] table, input row, import/paste
+- `inline_edit.py`: Double-click cell editing engine with multi-select support
+
+**`services/`** — Pure business logic (no UI):
+- `io_service.py`: CSV import/export and clipboard paste parsing
+- `sample_service.py`: Sample dict building and duplicate detection
+- `settings_service.py`: JSON settings load/save
 
 ## License
 
@@ -236,6 +273,13 @@ Nika Iremadze
 Date: February 15, 2026
 
 ## Version History
+
+### 1.3.0 (February 17, 2026)
+- **Modular architecture**: Refactored monolithic `app.py` (~2,100 lines) into a clean multi-module structure with `widgets/`, `panels/`, and `services/` subpackages — `app.py` is now a slim ~200-line compositor
+- **Read-only barcode sequence**: The Index_Barcode_Sequence field is now read-only — it auto-fills from the selected barcode and cannot be manually edited (input row or inline editor)
+- **BOM-safe CSV import**: Importing Excel-exported CSV files with a UTF-8 BOM no longer silently skips the [Global] section
+- **Import column sync fix**: Custom optional columns found during CSV import now immediately appear in the Active Columns display (previously required toggling a column to refresh)
+- **Comprehensive code documentation**: Added clear docstrings and inline comments across all modules
 
 ### 1.2.1 (February 17, 2026)
 - **Checkbox-based sample selection**: Replaced Ctrl+Click/Shift+Click multi-select with a dedicated checkbox column (☐/☑) for easier row selection

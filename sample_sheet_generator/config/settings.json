@@ -4,11 +4,11 @@
   "cr0id_enabled": true,
   "md5_enabled": true,
   "smdb_enabled": false,
-  "destination": "localNas",
+  "destination": "ultima",
   "destination_custom": "",
-  "application": "Parse scRNA v2",
-  "application_custom": "",
-  "baseline_version": "1.9.0.0.3",
+  "application": "Custom (Enter manually)",
+  "application_custom": "WGS_RapidAmp_1.10.0.0",
+  "baseline_version": "0.0.0.0.3",
   "smdb_base_url": "",
   "cr0id": "",
   "optional_columns": [
@@ -62,8 +62,8 @@
       ]
     },
     {
-      "name": "sample_by_barcode",
-      "type": "checkbox",
+      "name": "trimming_profile",
+      "type": "text",
       "options": null
     }
   ]

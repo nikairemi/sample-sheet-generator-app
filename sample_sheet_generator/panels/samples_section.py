@@ -1,0 +1,502 @@
+"""
+Samples Section Panel
+=====================
+The [Samples] section — input fields for adding samples, the Treeview
+table, and management buttons (select/deselect/remove/clear/import/paste).
+"""
+
+import tkinter as tk
+from tkinter import ttk, messagebox, filedialog
+
+from ..widgets.autocomplete_combobox import AutocompleteCombobox
+from ..services.sample_service import (
+    validate_sample_id, build_sample_data, find_duplicates,
+)
+from ..services.io_service import parse_import_csv, parse_clipboard
+from .inline_edit import InlineEditManager
+
+
+class SamplesSection(ttk.LabelFrame):
+    """
+    Encapsulates the [Samples] table, input row, and management buttons.
+
+    Args:
+        master: Parent widget.
+        data_manager: ``DataManager`` instance.
+        get_optional_columns: ``callable() -> list[dict]``.
+        get_current_application: ``callable() -> str`` (app name).
+        on_global_import: ``callable(global_data)`` — invoked when a CSV
+            import contains [Global] data that should be applied to the
+            GlobalSection panel.
+        on_columns_detected: ``callable(extra_columns: list[str])`` —
+            invoked when an import CSV contains optional column headers
+            not yet added.
+    """
+
+    def __init__(self, master, data_manager, *,
+                 get_optional_columns,
+                 get_current_application,
+                 on_global_import=None,
+                 on_columns_detected=None,
+                 **kwargs):
+        super().__init__(master, text="[Samples] Section - Sample Data",
+                         padding="10", **kwargs)
+        self.data_manager = data_manager
+        self._get_optional_columns = get_optional_columns
+        self._get_current_application = get_current_application
+        self._on_global_import = on_global_import
+        self._on_columns_detected = on_columns_detected
+
+        self.samples = []  # backing list of sample dicts
+
+        self.columnconfigure(0, weight=1)
+        self.rowconfigure(1, weight=1)
+
+        # Build subwidgets
+        self._build_input_fields()
+        self._build_tree()
+        self._build_manage_buttons()
+
+        # Inline-edit manager
+        self._inline_mgr = InlineEditManager(
+            data_manager,
+            get_optional_columns=self._get_optional_columns,
+            get_samples=lambda: self.samples,
+            on_edit_complete=self.check_duplicates,
+        )
+
+    def bind_root(self, root):
+        """Call once after the root Tk window is available."""
+        self._root = root
+        self._inline_mgr.bind_tree(self.samples_tree, root)
+        self.samples_tree.bind('<Control-v>', self.paste_samples)
+
+    # ==================================================================
+    # Widget construction
+    # ==================================================================
+
+    def _build_input_fields(self):
+        """Create (or rebuild) the sample input row."""
+        if hasattr(self, '_input_frame'):
+            self._input_frame.destroy()
+
+        self._input_frame = ttk.Frame(self)
+        self._input_frame.grid(row=0, column=0, sticky='we', pady=(0, 10))
+
+        self.optional_widgets = {}
+        row, col = 0, 0
+
+        # --- Base fields ---
+        ttk.Label(self._input_frame, text="Sample_ID:").grid(
+            row=row, column=col, sticky=tk.W, padx=(0, 5)); col += 1
+        self.sample_id_entry = ttk.Entry(self._input_frame, width=20)
+        self.sample_id_entry.grid(row=row, column=col, padx=5); col += 1
+
+        ttk.Label(self._input_frame, text="Library_name:").grid(
+            row=row, column=col, sticky=tk.W, padx=(10, 5)); col += 1
+        self.library_name_entry = ttk.Entry(self._input_frame, width=20)
+        self.library_name_entry.grid(row=row, column=col, padx=5); col += 1
+
+        ttk.Label(self._input_frame, text="Index_Barcode:").grid(
+            row=row, column=col, sticky=tk.W, padx=(10, 5)); col += 1
+        self.barcode_var = tk.StringVar()
+        barcode_opts = list(self.data_manager.barcodes.keys())
+        self.barcode_dropdown = AutocompleteCombobox(
+            self._input_frame, values=barcode_opts, width=18)
+        self.barcode_dropdown.configure(textvariable=self.barcode_var)
+        self.barcode_dropdown.grid(row=row, column=col, padx=5)
+        self.barcode_dropdown.bind('<<ComboboxSelected>>',
+                                   self._on_barcode_change)
+        col += 1
+
+        ttk.Label(self._input_frame, text="Sequence:").grid(
+            row=row, column=col, sticky=tk.W, padx=(10, 5)); col += 1
+        self.barcode_sequence_entry = ttk.Entry(self._input_frame, width=20,
+                                                 state='readonly')
+        self.barcode_sequence_entry.grid(row=row, column=col, padx=5); col += 1
+
+        # --- Optional column inputs ---
+        opt_cols = self._get_optional_columns()
+        if opt_cols:
+            row += 1; col = 0
+            for oc in opt_cols:
+                if col >= 6:
+                    row += 1; col = 0
+                ttk.Label(self._input_frame, text=f"{oc['name']}:").grid(
+                    row=row, column=col, sticky=tk.W,
+                    padx=(10 if col else 0, 5))
+                col += 1
+
+                if oc['type'] == 'dropdown':
+                    var = tk.StringVar()
+                    w = AutocompleteCombobox(
+                        self._input_frame, values=oc['options'] or [],
+                        width=18)
+                    w.configure(textvariable=var)
+                    self.optional_widgets[oc['name']] = {
+                        'widget': w, 'var': var, 'type': 'dropdown'}
+                    # Pre-fill application_type
+                    if oc['name'] == 'application_type':
+                        app = self._get_current_application()
+                        if app in self.data_manager.application_types:
+                            var.set(self.data_manager.application_types[app])
+                elif oc['type'] == 'checkbox':
+                    var = tk.BooleanVar()
+                    w = ttk.Checkbutton(self._input_frame, variable=var)
+                    self.optional_widgets[oc['name']] = {
+                        'widget': w, 'var': var, 'type': 'checkbox'}
+                else:
+                    w = ttk.Entry(self._input_frame, width=20)
+                    self.optional_widgets[oc['name']] = {
+                        'widget': w, 'var': None, 'type': 'text'}
+                w.grid(row=row, column=col, padx=5)
+                col += 1
+
+        # --- Add button ---
+        row += 1
+        ttk.Button(self._input_frame, text="Add Sample",
+                   command=self.add_sample).grid(
+                       row=row, column=0, columnspan=2, pady=(10, 0),
+                       sticky=tk.W)
+
+    def _build_tree(self):
+        """Create the Treeview table with scrollbar (called once at init)."""
+        tree_frame = ttk.Frame(self)
+        tree_frame.grid(row=1, column=0, sticky='nsew')
+        tree_frame.columnconfigure(0, weight=1)
+        tree_frame.rowconfigure(0, weight=1)
+
+        # Base columns — always present. Optional columns are added later via rebuild().
+        columns = ("Select", "Sample_ID", "Library_name",
+                   "Index_Barcode_Num", "Index_Barcode_Sequence")
+        self.samples_tree = ttk.Treeview(
+            tree_frame, columns=columns, show='headings',
+            height=15, selectmode='none')  # selectmode='none': we use checkboxes instead
+
+        # Checkbox column  (✓)
+        self.samples_tree.heading("Select", text="\u2713")
+        self.samples_tree.column("Select", width=40, anchor=tk.CENTER,
+                                 stretch=False)
+        # Data columns
+        for c in columns[1:]:
+            self.samples_tree.heading(c, text=c)
+            self.samples_tree.column(c, width=200)
+
+        # Duplicate rows get a red background
+        self.samples_tree.tag_configure(
+            'duplicate', background='#ffcccc', foreground='#cc0000')
+
+        sb = ttk.Scrollbar(tree_frame, orient=tk.VERTICAL,
+                           command=self.samples_tree.yview)
+        self.samples_tree.configure(yscroll=sb.set)
+
+        self.samples_tree.grid(row=0, column=0, sticky='nsew')
+        sb.grid(row=0, column=1, sticky='ns')
+
+    def _build_manage_buttons(self):
+        """Row of management buttons below the tree."""
+        mf = ttk.Frame(self)
+        mf.grid(row=2, column=0, sticky=tk.W, pady=(10, 0))
+
+        ttk.Button(mf, text="Select All",
+                   command=lambda: self._inline_mgr.select_all()).grid(
+                       row=0, column=0, padx=(0, 5))
+        ttk.Button(mf, text="Deselect All",
+                   command=lambda: self._inline_mgr.deselect_all()).grid(
+                       row=0, column=1, padx=5)
+        ttk.Button(mf, text="Remove Selected",
+                   command=self.remove_sample).grid(
+                       row=0, column=2, padx=5)
+        ttk.Button(mf, text="Clear All",
+                   command=self.clear_all_samples).grid(
+                       row=0, column=3, padx=5)
+        ttk.Button(mf, text="Import from UG Sample Sheet",
+                   command=self.import_samples_csv).grid(
+                       row=0, column=4, padx=5)
+        ttk.Button(mf, text="Paste Samples (Ctrl+V)",
+                   command=lambda: self.paste_samples(None)).grid(
+                       row=0, column=5, padx=5)
+
+    # ==================================================================
+    # Public API
+    # ==================================================================
+
+    def rebuild(self):
+        """Rebuild input fields + tree columns after optional-column change."""
+        self._build_input_fields()
+
+        current = list(self.samples)
+        self.samples_tree.delete(*self.samples_tree.get_children())
+
+        base = ("Sample_ID", "Library_name",
+                "Index_Barcode_Num", "Index_Barcode_Sequence")
+        opt_names = tuple(c['name'] for c in self._get_optional_columns())
+        all_cols = ("Select",) + base + opt_names
+
+        self.samples_tree.configure(columns=all_cols)
+        self.samples_tree.heading("Select", text="\u2713")
+        self.samples_tree.column("Select", width=40, anchor=tk.CENTER,
+                                 stretch=False)
+        for c in all_cols[1:]:
+            self.samples_tree.heading(c, text=c)
+            self.samples_tree.column(c, width=150)
+
+        for s in current:
+            vals = ['\u2610',
+                    s.get('Sample_ID', ''),
+                    s.get('Library_name', ''),
+                    s.get('Index_Barcode_Num', ''),
+                    s.get('Index_Barcode_Sequence', '')]
+            for cn in opt_names:
+                vals.append(s.get(cn, ''))
+            self.samples_tree.insert('', tk.END, values=tuple(vals))
+
+        self.check_duplicates()
+
+    def update_application_type(self, app_name):
+        """Called when the global application selection changes."""
+        if 'application_type' in self.optional_widgets:
+            at = self.data_manager.application_types.get(app_name, '')
+            self.optional_widgets['application_type']['var'].set(at)
+
+    def on_columns_removed(self, removed_name):
+        """Purge data for a removed optional column from all samples."""
+        for s in self.samples:
+            s.pop(removed_name, None)
+
+    # ==================================================================
+    # Sample CRUD
+    # ==================================================================
+
+    def add_sample(self):
+        """Validate inputs, build a sample dict, and add it to the tree."""
+        # Read base field values from the input row
+        sid = self.sample_id_entry.get().strip()
+        lib = self.library_name_entry.get().strip()
+        bc_num = self.barcode_var.get()
+        bc_seq = self.barcode_sequence_entry.get().strip()
+
+        # --- Validation ---
+        if not sid:
+            messagebox.showwarning("Validation Error", "Sample_ID is required.")
+            return
+        if not validate_sample_id(sid):
+            messagebox.showwarning(
+                "Validation Error",
+                "Sample_ID can only contain letters, numbers, "
+                "hyphens (-), and underscores (_).")
+            return
+        if not lib:
+            messagebox.showwarning("Validation Error",
+                                   "Library_name is required.")
+            return
+        if not bc_num:
+            messagebox.showwarning("Validation Error",
+                                   "Index_Barcode_Num is required.")
+            return
+        if not bc_seq:
+            messagebox.showwarning("Validation Error",
+                                   "Index_Barcode_Sequence is required.")
+            return
+
+        # --- Gather optional column values from input widgets ---
+        opt_vals = {}
+        for col in self._get_optional_columns():
+            winfo = self.optional_widgets.get(col['name'])
+            if not winfo:
+                continue
+            if winfo['type'] == 'dropdown':
+                opt_vals[col['name']] = winfo['var'].get()
+            elif winfo['type'] == 'checkbox':
+                opt_vals[col['name']] = 'TRUE' if winfo['var'].get() else ''
+            else:
+                opt_vals[col['name']] = winfo['widget'].get().strip()
+
+        # Build a sample dict + tree row values via the service layer
+        sample, tree_vals = build_sample_data(
+            sid, lib, bc_num, bc_seq,
+            optional_columns=self._get_optional_columns(),
+            optional_values=opt_vals,
+        )
+
+        # Insert into Treeview and backing list
+        self.samples_tree.insert('', tk.END, values=tuple(tree_vals))
+        self.samples.append(sample)
+        self.check_duplicates()  # highlight any new duplicates
+
+        # Clear inputs for quick sequential entry (keep barcode + app_type)
+        self.sample_id_entry.delete(0, tk.END)
+        self.library_name_entry.delete(0, tk.END)
+        for cn, wi in self.optional_widgets.items():
+            if cn == 'application_type':
+                continue
+            if wi['type'] == 'dropdown':
+                wi['var'].set('')
+            elif wi['type'] == 'checkbox':
+                wi['var'].set(False)
+            else:
+                wi['widget'].delete(0, tk.END)
+
+        self.sample_id_entry.focus()
+
+    def remove_sample(self):
+        """Remove all checked (☑) samples from the tree and backing list."""
+        checked = self._inline_mgr.get_checked_items()
+        if not checked:
+            messagebox.showwarning("No Selection",
+                                   "Please check the samples you want to remove.")
+            return
+        for item in checked:
+            idx = self.samples_tree.index(item)
+            self.samples_tree.delete(item)
+            if idx < len(self.samples):
+                self.samples.pop(idx)
+        self.check_duplicates()
+
+    def clear_all_samples(self):
+        if not self.samples:
+            return
+        if messagebox.askyesno("Confirm",
+                               "Are you sure you want to clear all samples?"):
+            self.samples_tree.delete(*self.samples_tree.get_children())
+            self.samples.clear()
+
+    # ==================================================================
+    # Paste / Import
+    # ==================================================================
+
+    def paste_samples(self, event=None):
+        """Paste tab/comma-separated sample rows from the clipboard."""
+        try:
+            text = self.winfo_toplevel().clipboard_get()
+        except tk.TclError:
+            messagebox.showwarning("Paste Error",
+                                   "No valid text data found in clipboard.")
+            return
+        if not text:
+            return
+
+        try:
+            app = self._get_current_application()
+            added, skipped = parse_clipboard(
+                text,
+                barcodes=self.data_manager.barcodes,
+                optional_columns=self._get_optional_columns(),
+                application_types=self.data_manager.application_types,
+                current_app=app,
+            )
+            for s in added:
+                tree_vals = ['\u2610',
+                             s['Sample_ID'], s['Library_name'],
+                             s['Index_Barcode_Num'],
+                             s['Index_Barcode_Sequence']]
+                for col in self._get_optional_columns():
+                    tree_vals.append(s.get(col['name'], ''))
+                self.samples_tree.insert('', tk.END, values=tuple(tree_vals))
+                self.samples.append(s)
+
+            self.check_duplicates()
+
+            if added:
+                msg = f"Successfully pasted {len(added)} sample(s)."
+                if skipped:
+                    msg += f"\n{skipped} row(s) skipped due to validation errors."
+                messagebox.showinfo("Paste Complete", msg)
+            elif skipped:
+                messagebox.showwarning(
+                    "Paste Failed",
+                    f"All {skipped} row(s) were skipped due to validation errors.")
+        except Exception as e:
+            messagebox.showerror("Paste Error",
+                                 f"Error pasting data: {str(e)}")
+
+    def import_samples_csv(self):
+        """Import samples (and optionally [Global] data) from a CSV file."""
+        filename = filedialog.askopenfilename(
+            title="Select CSV file to import",
+            filetypes=[("CSV files", "*.csv"), ("All files", "*.*")])
+        if not filename:
+            return
+
+        try:
+            # Parse the CSV into global data, sample dicts, and extra columns
+            global_data, csv_samples, extra_cols = parse_import_csv(filename)
+
+            # If [Global] section was found, send it to the global panel
+            if global_data and self._on_global_import:
+                self._on_global_import(global_data)
+
+            # If CSV has columns we don't have yet, tell the column manager
+            existing = {c['name'] for c in self._get_optional_columns()}
+            new_cols = [c for c in extra_cols if c not in existing]
+            if new_cols and self._on_columns_detected:
+                self._on_columns_detected(new_cols)
+
+            # Insert each sample row into the tree
+            app = self._get_current_application()
+            for s in csv_samples:
+                # Auto-fill application_type if missing
+                if ('application_type' in [c['name'] for c in self._get_optional_columns()]
+                        and not s.get('application_type')):
+                    if app in self.data_manager.application_types:
+                        s['application_type'] = (
+                            self.data_manager.application_types[app])
+
+                tree_vals = ['\u2610',
+                             s['Sample_ID'], s['Library_name'],
+                             s['Index_Barcode_Num'],
+                             s['Index_Barcode_Sequence']]
+                for col in self._get_optional_columns():
+                    tree_vals.append(s.get(col['name'], ''))
+                self.samples_tree.insert('', tk.END, values=tuple(tree_vals))
+                self.samples.append(s)
+
+            self.check_duplicates()
+            messagebox.showinfo(
+                "Import Complete",
+                f"Successfully imported {len(csv_samples)} samples "
+                "from [Samples] section.")
+
+        except Exception as e:
+            import traceback
+            traceback.print_exc()
+            messagebox.showerror("Import Error",
+                                 f"Error importing CSV: {str(e)}")
+
+    # ==================================================================
+    # Duplicate detection
+    # ==================================================================
+
+    def check_duplicates(self):
+        """Scan all samples for duplicate IDs/barcodes and highlight rows red."""
+        dup_info = find_duplicates(self.samples)
+
+        # Clear all existing tags first
+        for item in self.samples_tree.get_children():
+            self.samples_tree.item(item, tags=())
+
+        # Apply 'duplicate' tag to rows with duplicate Sample_ID or Barcode
+        for item in self.samples_tree.get_children():
+            vals = self.samples_tree.item(item)['values']
+            sid = vals[1]
+            bc = vals[3]
+            if (sid in dup_info['sample_id_duplicates']
+                    or bc in dup_info['barcode_duplicates']):
+                self.samples_tree.item(item, tags=('duplicate',))
+
+        return dup_info
+
+    # ==================================================================
+    # Internal event handlers
+    # ==================================================================
+
+    def _on_barcode_change(self, event=None):
+        """Auto-fill barcode sequence when a barcode number is selected."""
+        bc = self.barcode_var.get()
+        if bc in self.data_manager.barcodes:
+            # Temporarily enable the entry to write the sequence, then lock it
+            self.barcode_sequence_entry.config(state='normal')
+            self.barcode_sequence_entry.delete(0, tk.END)
+            self.barcode_sequence_entry.insert(
+                0, self.data_manager.barcodes[bc])
+            self.barcode_sequence_entry.config(state='readonly')

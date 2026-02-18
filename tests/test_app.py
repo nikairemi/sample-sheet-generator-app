@@ -9,7 +9,7 @@ import tempfile
 from pathlib import Path
 
 # Add the package to path
-sys.path.insert(0, str(Path(__file__).parent))
+sys.path.insert(0, str(Path(__file__).parent.parent))
 
 from sample_sheet_generator.data_manager import DataManager
 from sample_sheet_generator.app import SampleSheetGenerator
@@ -164,7 +164,7 @@ def test_data_manager():
         print(f"  ✓ Loaded {len(dm.applications)} applications")
         print(f"  ✓ Loaded {len(dm.barcodes)} barcodes")
         print(f"  ✓ Loaded {len(dm.destinations)} destinations")
-        print(f"  ✓ Config folder: {dm.config_folder}")
+        print(f"  ✓ Config folder: {dm.config_dir}")
         
         # Test barcode lookup
         if dm.barcodes:
