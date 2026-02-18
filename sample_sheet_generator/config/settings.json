@@ -6,7 +6,7 @@
   "smdb_enabled": true,
   "destination": "ultima",
   "destination_custom": "",
-  "application": "R-AMP Unprocessed CRAM",
+  "application": "10x Flex V2 Testing",
   "application_custom": "",
   "baseline_version": "0.0.0.0.3",
   "smdb_base_url": "",

@@ -77,10 +77,14 @@ class GlobalSection(ttk.LabelFrame):
         self.application_custom.grid(row=0, column=1, sticky='we', padx=(5, 0))
         self.application_custom.grid_remove()
 
-        # Description
-        self._app_desc = ttk.Label(
-            self, text="", foreground="gray",
+        # Description (Text widget for mixed bold/normal formatting)
+        self._app_desc = tk.Text(
+            self, height=1, borderwidth=0, highlightthickness=0,
+            background=self.winfo_toplevel().cget('background'),
+            foreground='gray', wrap='none', cursor='arrow',
             font=('TkDefaultFont', 9, 'italic'))
+        self._app_desc.tag_configure('bold', font=('TkDefaultFont', 9, 'bold italic'))
+        self._app_desc.config(state='disabled')
         self._app_desc.grid(row=0, column=2, sticky=tk.W, padx=(10, 0), pady=5)
         self._update_application_description()
 
@@ -435,7 +439,25 @@ class GlobalSection(ttk.LabelFrame):
         if not desc:
             desc = self.data_manager.application_descriptions.get(app_name, "")
 
-        self._app_desc.config(text=desc)
+        # Render into the Text widget with bold labels
+        self._app_desc.config(state='normal')
+        self._app_desc.delete('1.0', 'end')
+        if desc:
+            bold_labels = ['Sequencing Recipe:', 'Analysis Recipe:', 'Barcode Schema:']
+            parts = desc.split('. ')
+            for i, part in enumerate(parts):
+                if i > 0:
+                    self._app_desc.insert('end', '. ')
+                tagged = False
+                for label in bold_labels:
+                    if part.startswith(label):
+                        self._app_desc.insert('end', label, 'bold')
+                        self._app_desc.insert('end', part[len(label):])
+                        tagged = True
+                        break
+                if not tagged:
+                    self._app_desc.insert('end', part)
+        self._app_desc.config(state='disabled')
 
     # ------------------------------------------------------------------
     # SMDB helpers

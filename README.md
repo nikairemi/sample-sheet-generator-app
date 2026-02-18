@@ -117,7 +117,7 @@ sample-sheet-generator-app/
 │   └── test_app.py                  # Stress tests & validation
 │
 └── sample_sheet_generator/          # Main package
-    ├── __init__.py                  # Package initialization (v1.3.1)
+    ├── __init__.py                  # Package initialization (v1.3.1.1)
     ├── __main__.py                  # Entry point for -m execution
     ├── app.py                       # Thin compositor — wires panels & callbacks
     ├── data_manager.py              # CSV config loading (apps, barcodes, destinations)
@@ -277,6 +277,9 @@ Nika Iremadze
 Date: February 15, 2026
 
 ## Version History
+
+### 1.3.1.1 (February 17, 2026)
+- **Bold description labels**: SMDB application description labels (Sequencing Recipe, Analysis Recipe, Barcode Schema) are now rendered in bold for better readability
 
 ### 1.3.1 (February 17, 2026)
 - **Duplicate error notice**: Red status text at the bottom of the GUI displays which Sample IDs and Barcodes are duplicated — no more guessing from row highlights alone
