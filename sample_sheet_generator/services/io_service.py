@@ -8,12 +8,14 @@ Pure functions — no tkinter widgets.
 import csv
 import io
 import logging
+import getpass
+from datetime import datetime
 from typing import Dict, List, Optional, Tuple
 
 from .sample_service import validate_sample_id
 from ..constants import (
     COL_SAMPLE_ID, COL_LIBRARY_NAME, COL_BARCODE_NUM, COL_BARCODE_SEQ,
-    CORE_COLUMNS, COL_APP_TYPE, GLOBAL_APPLICATION,
+    CORE_COLUMNS, COL_APP_TYPE, GLOBAL_APPLICATION, APP_VERSION,
 )
 from .expand_twist_lowpass import expand_samples_for_lowpass_twist
 
@@ -23,6 +25,23 @@ logger = logging.getLogger(__name__)
 # ======================================================================
 # EXPORT
 # ======================================================================
+
+def _write_header_section(writer):
+    """Write [Header] section with Author, Date, and Build Version."""
+    try:
+        author = getpass.getuser()
+    except Exception:
+        author = "Unknown"
+    
+    date = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    build_version = APP_VERSION
+    
+    writer.writerow(["[Header]"])
+    writer.writerow(["Field", "Value"])
+    writer.writerow(["Author", author])
+    writer.writerow(["Build Version", build_version])
+    writer.writerow(["Date", date])
+    writer.writerow([])  # Blank line after header
 
 def export_sample_sheet(
     filepath: str,
@@ -65,6 +84,7 @@ def export_sample_sheet(
         global_lines, expanded_sample_lines = expand_samples_for_lowpass_twist(global_data, samples)
         with open(filepath, 'w', newline='', encoding='utf-8') as f:
             writer = csv.writer(f)
+            _write_header_section(writer)
             for row in global_lines:
                 writer.writerow(row)
             for row in expanded_sample_lines:
@@ -75,6 +95,9 @@ def export_sample_sheet(
     # Default export logic
     with open(filepath, 'w', newline='', encoding='utf-8') as f:
         writer = csv.writer(f)
+
+        # --- [Header] section ---
+        _write_header_section(writer)
 
         # --- [Global] section: header row + value row ---
         global_headers = list(global_data.keys())
@@ -93,27 +116,34 @@ def export_sample_sheet(
         writer.writerow(sample_headers)
 
         for sample in samples:
-            row = [
-                sample.get(COL_SAMPLE_ID, ''),
-                sample.get(COL_LIBRARY_NAME, ''),
-                sample.get(COL_BARCODE_NUM, ''),
-                sample.get(COL_BARCODE_SEQ, ''),
-            ]
-            for col in optional_columns:
-                row.append(sample.get(col['name'], ''))
-            writer.writerow(row)
+
+                def to_ascii(val):
+                    if not isinstance(val, str):
+                        val = str(val)
+                    # Remove or replace non-ASCII characters
+                    return val.encode('ascii', errors='ignore').decode('ascii')
+
+                row = [
+                    to_ascii(sample.get(COL_SAMPLE_ID, '')),
+                    to_ascii(sample.get(COL_LIBRARY_NAME, '')),
+                    to_ascii(sample.get(COL_BARCODE_NUM, '')),
+                    to_ascii(sample.get(COL_BARCODE_SEQ, '')),
+                ]
+                for col in optional_columns:
+                    row.append(to_ascii(sample.get(col['name'], '')))
+                writer.writerow(row)
 
 
 # ======================================================================
 # IMPORT CSV
 # ======================================================================
 
-def parse_import_csv(filepath: str) -> Tuple[Dict[str, str], List[Dict[str, str]], List[str]]:
+def parse_import_csv(filepath: str) -> Tuple[Dict[str, str], List[Dict[str, str]], List[str], bool]:
     """
     Parse a UG-style sample sheet CSV.
 
     Returns:
-        ``(global_data: dict, samples: list[dict], extra_columns: list[str])``
+        ``(global_data: dict, samples: list[dict], extra_columns: list[str], non_ascii_removed: bool)``
 
         *extra_columns* contains header names found in [Samples] that are
         NOT the four base columns (useful for auto-creating optional cols).
@@ -121,9 +151,16 @@ def parse_import_csv(filepath: str) -> Tuple[Dict[str, str], List[Dict[str, str]
     Raises:
         ``FileNotFoundError``, ``ValueError`` on structural problems.
     """
-    # utf-8-sig strips a leading BOM if present (common in Excel-exported CSVs)
-    with open(filepath, 'r', newline='', encoding='utf-8-sig') as f:
-        lines = f.readlines()
+    # Try utf-8-sig first, fallback to latin-1 if needed
+    non_ascii_removed = False
+    affected_sample_ids = []
+    try:
+        with open(filepath, 'r', newline='', encoding='utf-8-sig') as f:
+            lines = f.readlines()
+    except UnicodeDecodeError:
+        with open(filepath, 'r', newline='', encoding='latin-1') as f:
+            lines = f.readlines()
+        non_ascii_removed = True
 
     # First pass: locate section headers (order-independent —
     # [Global] and [Samples] can appear in any order in the file)
@@ -173,23 +210,32 @@ def parse_import_csv(filepath: str) -> Tuple[Dict[str, str], List[Dict[str, str]
             csv_headers = list(reader.fieldnames or [])
             extra_columns = [h for h in csv_headers if h not in base_columns]
 
+            affected_field_count = 0
             for row in reader:
-                sid = row.get(COL_SAMPLE_ID, '').strip()
-                if not sid:
+                ascii_row = {}
+                for k, v in row.items():
+                    v = v.strip() if isinstance(v, str) else v
+                    v_ascii = v.encode('ascii', errors='ignore').decode('ascii') if isinstance(v, str) else v
+                    ascii_row[k] = v_ascii
+                    if v != v_ascii:
+                        affected_field_count += 1
+                sid_ascii = ascii_row.get(COL_SAMPLE_ID, '')
+                if not sid_ascii:
                     continue
-                if not validate_sample_id(sid):
+                if not validate_sample_id(sid_ascii):
                     continue
 
                 sample = {
-                    COL_SAMPLE_ID: sid,
-                    COL_LIBRARY_NAME: row.get(COL_LIBRARY_NAME, '').strip(),
-                    COL_BARCODE_NUM: row.get(COL_BARCODE_NUM, '').strip(),
-                    COL_BARCODE_SEQ: row.get(COL_BARCODE_SEQ, '').strip(),
+                    COL_SAMPLE_ID: sid_ascii,
+                    COL_LIBRARY_NAME: ascii_row.get(COL_LIBRARY_NAME, ''),
+                    COL_BARCODE_NUM: ascii_row.get(COL_BARCODE_NUM, ''),
+                    COL_BARCODE_SEQ: ascii_row.get(COL_BARCODE_SEQ, ''),
                 }
                 for col in extra_columns:
-                    sample[col] = row.get(col, '').strip()
+                    sample[col] = ascii_row.get(col, '')
 
                 samples.append(sample)
+            affected_sample_ids = affected_field_count
 
     # Validate required columns exist
     if samples:
@@ -200,7 +246,7 @@ def parse_import_csv(filepath: str) -> Tuple[Dict[str, str], List[Dict[str, str]
 
     logger.info("Import complete: %d global fields, %d samples, %d extra columns",
                 len(global_data), len(samples), len(extra_columns))
-    return global_data, samples, extra_columns
+    return global_data, samples, extra_columns, non_ascii_removed, affected_sample_ids
 
 
 # ======================================================================

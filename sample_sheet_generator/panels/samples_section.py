@@ -457,9 +457,24 @@ class SamplesSection(ttk.LabelFrame):
         if not filename:
             return
 
+
         try:
             # Parse the CSV into global data, sample dicts, and extra columns
-            global_data, csv_samples, extra_cols = parse_import_csv(filename)
+            result = parse_import_csv(filename)
+            if len(result) == 5:
+                global_data, csv_samples, extra_cols, non_ascii_removed, affected_count = result
+            elif len(result) == 4:
+                global_data, csv_samples, extra_cols, non_ascii_removed = result
+                affected_count = 0
+            else:
+                global_data, csv_samples, extra_cols = result
+                non_ascii_removed = False
+                affected_count = 0
+            if non_ascii_removed:
+                msg = f"Some non-ASCII characters were found and removed from the imported file.\n\n{affected_count} field(s) had non-ASCII characters removed.\n\nPlease review your data for accuracy."
+                messagebox.showwarning(
+                    "Non-ASCII Characters Removed",
+                    msg)
 
             # If [Global] section was found, send it to the global panel
             if global_data and self._on_global_import:

@@ -117,8 +117,108 @@ class SampleSheetGenerator:
 
         # --- Help menu ---
         help_menu = tk.Menu(menubar, tearoff=0)
+        help_menu.add_command(label="Instructions", command=self._show_instructions)
+        help_menu.add_command(label="ReadMe File", command=self._show_readme)
         help_menu.add_command(label="About", command=self._show_about)
         menubar.add_cascade(label="Help", menu=help_menu)
+    def _show_instructions(self):
+        """Show user-friendly instructions in a scrollable window."""
+        import tkinter.scrolledtext as scrolledtext
+        
+        instructions = """SAMPLE SHEET GENERATOR - USER GUIDE
+
+=== GETTING STARTED ===
+
+1. GLOBAL SETTINGS (Top Section)
+   • Select your Application (e.g., WGS Native, 10x Flex)
+   • Choose a Destination from the dropdown
+   • Toggle optional fields (destinationTag, baseline_version, CR0ID) if needed
+   • Check "Generate MD5 checksum" if you want output_signature in your sample sheet
+
+2. OPTIONAL COLUMNS (Middle Section)
+   • Click "+ Add Column" to add custom fields like application_type or sample_by_barcode
+   • These columns will appear in your samples table
+   • Remove columns you don't need by clicking the X button
+
+3. ADDING SAMPLES (Bottom Section)
+   • Click "+ Add Sample" to add a new row
+   • Fill in Sample_ID, Library_Name, Barcode_Num
+   • Barcode sequences auto-fill when you enter a barcode number
+   • Double-click any cell to edit it directly
+   • Select multiple rows (Ctrl+Click or Shift+Click) to bulk-edit optional columns
+
+=== KEYBOARD SHORTCUTS ===
+
+Ctrl+Z       Undo (samples, edits, pastes, imports)
+Ctrl+Y       Redo
+Ctrl+V       Paste samples from clipboard (Excel/CSV compatible)
+Double-Click Edit any cell in the samples table
+Tab          Move to next cell when editing
+
+=== IMPORTING SAMPLES ===
+
+• Go to File → Import Sample Sheet
+• Select a CSV file with [Global] and/or [Samples] sections
+• Global settings will auto-populate if present in the file
+• Optional columns will be auto-created if found in the CSV
+• Non-ASCII characters will be removed automatically (you'll be notified)
+
+=== EXPORTING SAMPLE SHEETS ===
+
+• Click "Export Sample Sheet" button (or File → Export)
+• The app checks for duplicate Sample_IDs and Barcodes before export
+• Only ASCII characters are exported (required by UG100 platform)
+• Your sample sheet will be saved in UG100-compatible CSV format
+
+=== DUPLICATE DETECTION ===
+
+• Duplicate Sample_IDs or Barcodes are highlighted in red
+• A red error notice appears at the bottom when duplicates exist
+• You cannot export until all duplicates are resolved
+
+=== TIPS ===
+
+• Your settings (toggles, values, window size) are saved between sessions
+• Use paste (Ctrl+V) to quickly add multiple samples from Excel
+• Application types auto-populate based on your selected application
+• New samples remember the last barcode and application_type you used
+
+=== SMDB INTEGRATION ===
+
+• Enable SMDB to download application data from the UMA platform
+• Baseline versions become a dropdown when using SMDB data
+• Application descriptions show sequencing/analysis recipes and barcode schema
+
+=== NEED MORE HELP? ===
+
+Check Help → ReadMe File for detailed technical documentation.
+"""
+
+        win = tk.Toplevel(self.root)
+        win.title("Instructions")
+        win.geometry("800x600")
+        txt = scrolledtext.ScrolledText(win, wrap=tk.WORD, font=("Consolas", 10))
+        txt.insert(tk.END, instructions)
+        txt.config(state=tk.DISABLED)
+        txt.pack(expand=True, fill=tk.BOTH)
+
+    def _show_readme(self):
+        """Show full README.md in a scrollable window."""
+        import tkinter.scrolledtext as scrolledtext
+        readme_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "README.md")
+        try:
+            with open(readme_path, "r", encoding="utf-8") as f:
+                content = f.read()
+        except Exception as e:
+            content = f"Could not load README.md: {e}"
+
+        win = tk.Toplevel(self.root)
+        win.title("ReadMe File")
+        win.geometry("800x600")
+        txt = scrolledtext.ScrolledText(win, wrap=tk.WORD, font=("Consolas", 11))
+        txt.insert(tk.END, content)
+        txt.config(state=tk.DISABLED)
+        txt.pack(expand=True, fill=tk.BOTH)
 
     def _show_about(self):
         """Show application version and shortcut reference."""

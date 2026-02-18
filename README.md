@@ -121,7 +121,7 @@ sample-sheet-generator-app/
 │   └── test_services.py             # Unit tests for sample_service & io_service
 │
 └── sample_sheet_generator/          # Main package
-    ├── __init__.py                  # Package initialization (v1.3.2)
+    ├── __init__.py                  # Package initialization (v1.3.5)
     ├── constants.py                 # Centralised constants — column names, glyphs, defaults
     ├── __main__.py                  # Entry point for -m execution
     ├── app.py                       # Thin compositor — wires panels & callbacks
@@ -284,6 +284,13 @@ Nika Iremadze
 Date: February 15, 2026
 
 ## Version History
+
+### 1.3.5 (February 18, 2026)
+- **[Header] section in exports**: All exported sample sheets now include a [Header] section with Author (system username), Build Version, and Date (format: field in column 1, value in column 2)
+- **Help menu improvements**: Help menu now offers both "Instructions" (user-friendly step-by-step guide) and "ReadMe File" (full technical documentation)
+- **Import robustness**: Non-ASCII character handling improved — file read with latin-1 fallback, characters removed, and user notified of field count affected
+- **Export robustness**: [Samples] section enforces ASCII-only characters; all exported data sanitized before writing
+- **Custom instructions**: New in-app Instructions guide written in plain language for beginners
 
 ### 1.3.4 (February 17, 2026)
 
