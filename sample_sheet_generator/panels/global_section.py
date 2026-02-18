@@ -12,6 +12,7 @@ from ..widgets.autocomplete_combobox import AutocompleteCombobox
 from ..widgets.toggle_field import ToggleField
 from ..widgets.dialogs import SMDBDownloadDialog
 from ..smdb_downloader import download_applications
+from ..constants import DEFAULT_APPLICATION, CUSTOM_APPLICATION, CUSTOM_DESTINATION
 
 
 class GlobalSection(ttk.LabelFrame):
@@ -57,9 +58,9 @@ class GlobalSection(ttk.LabelFrame):
         app_frame.grid(row=0, column=1, sticky='we', pady=5, padx=(5, 0))
         app_frame.columnconfigure(1, weight=1)
 
-        default_app = ("WGS Native"
-                       if "WGS Native" in self.data_manager.applications
-                       else "")
+        default_app = (DEFAULT_APPLICATION
+                   if DEFAULT_APPLICATION in self.data_manager.applications
+                   else "")
         self.application_var = tk.StringVar(value=default_app)
         self.application_dropdown = AutocompleteCombobox(
             app_frame, values=self.data_manager.applications, width=30,
@@ -224,12 +225,12 @@ class GlobalSection(ttk.LabelFrame):
         """
         data = {}
         if self.destination_enabled_var.get():
-            if self.destination_var.get() == "Custom":
+            if self.destination_var.get() == CUSTOM_DESTINATION:
                 data['destinationTag'] = self.destination_custom.get().strip()
             else:
                 data['destinationTag'] = self.destination_var.get()
 
-        if self.application_var.get() == "Custom (Enter manually)":
+        if self.application_var.get() == CUSTOM_APPLICATION:
             data['application'] = self.application_custom.get().strip()
         else:
             data['application'] = self.application_var.get()
@@ -259,7 +260,7 @@ class GlobalSection(ttk.LabelFrame):
             if app_val in self.data_manager.applications:
                 self.application_var.set(app_val)
             else:
-                self.application_var.set("Custom (Enter manually)")
+                self.application_var.set(CUSTOM_APPLICATION)
                 self.application_custom.delete(0, tk.END)
                 self.application_custom.insert(0, app_val)
             self._on_application_change()
@@ -271,7 +272,7 @@ class GlobalSection(ttk.LabelFrame):
             if dest_val in self.data_manager.destinations:
                 self.destination_var.set(dest_val)
             else:
-                self.destination_var.set("Custom (Enter manually)")
+                self.destination_var.set(CUSTOM_DESTINATION)
                 self.destination_custom.delete(0, tk.END)
                 self.destination_custom.insert(0, dest_val)
             self._on_destination_change()
@@ -294,7 +295,7 @@ class GlobalSection(ttk.LabelFrame):
     def get_current_application(self):
         """Return the effective application name (handles Custom)."""
         app = self.application_var.get()
-        if app == "Custom (Enter manually)":
+        if app == CUSTOM_APPLICATION:
             app = self.application_custom.get().strip()
         return app
 

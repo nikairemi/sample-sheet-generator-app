@@ -12,12 +12,18 @@ Author: Nika Iremadze
 Date: February 15, 2026
 """
 
+import logging
 import os
 import platform
 import subprocess
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 
+from .constants import (
+    APP_TITLE, APP_GEOMETRY, APP_VERSION,
+    SETTINGS_FILENAME, LOG_FORMAT,
+    COL_APP_TYPE, COL_SAMPLE_BY_BARCODE,
+)
 from .data_manager import DataManager
 from .panels.global_section import GlobalSection
 from .panels.column_management import ColumnManagementSection
@@ -25,6 +31,16 @@ from .panels.samples_section import SamplesSection
 from .services.io_service import export_sample_sheet
 from .services.sample_service import find_duplicates
 from .services import settings_service
+
+# Configure logging once at startup
+logging.basicConfig(
+    level=logging.INFO,
+    format=LOG_FORMAT,
+    handlers=[
+        logging.StreamHandler(),
+    ],
+)
+logger = logging.getLogger(__name__)
 
 
 class SampleSheetGenerator:
@@ -38,13 +54,16 @@ class SampleSheetGenerator:
 
     def __init__(self, root):
         self.root = root
-        self.root.title("Ultima UG100 Sample Sheet Generator")
-        self.root.geometry("1200x800")
+        self.root.title(APP_TITLE)
+        self.root.geometry(APP_GEOMETRY)
+
+        logger.info("Application starting — v%s", APP_VERSION)
 
         # Data layer
         self.data_manager = DataManager()
 
         # Build UI
+        self._build_menu_bar()
         self._build_ui()
 
         # Load persisted settings
@@ -52,6 +71,67 @@ class SampleSheetGenerator:
 
         # Save settings on window close
         self.root.protocol("WM_DELETE_WINDOW", self._on_close)
+
+    # ==================================================================
+    # Menu bar
+    # ==================================================================
+
+    def _build_menu_bar(self):
+        """Create a menu bar with File, Edit, and Help menus."""
+        menubar = tk.Menu(self.root)
+        self.root.config(menu=menubar)
+
+        # --- File menu ---
+        file_menu = tk.Menu(menubar, tearoff=0)
+        file_menu.add_command(
+            label="Import CSV...",
+            command=lambda: self.samples_section.import_samples_csv(),
+        )
+        file_menu.add_command(
+            label="Export Sample Sheet...", command=self._export,
+        )
+        file_menu.add_separator()
+        file_menu.add_command(
+            label="Open Config Folder", command=self._open_config_folder,
+        )
+        file_menu.add_separator()
+        file_menu.add_command(label="Exit", command=self._on_close)
+        menubar.add_cascade(label="File", menu=file_menu)
+
+        # --- Edit menu ---
+        edit_menu = tk.Menu(menubar, tearoff=0)
+        edit_menu.add_command(
+            label="Undo        Ctrl+Z",
+            command=lambda: self.samples_section._on_undo(),
+        )
+        edit_menu.add_command(
+            label="Redo        Ctrl+Y",
+            command=lambda: self.samples_section._on_redo(),
+        )
+        edit_menu.add_separator()
+        edit_menu.add_command(
+            label="Paste Samples   Ctrl+V",
+            command=lambda: self.samples_section.paste_samples(None),
+        )
+        menubar.add_cascade(label="Edit", menu=edit_menu)
+
+        # --- Help menu ---
+        help_menu = tk.Menu(menubar, tearoff=0)
+        help_menu.add_command(label="About", command=self._show_about)
+        menubar.add_cascade(label="Help", menu=help_menu)
+
+    def _show_about(self):
+        """Show application version and shortcut reference."""
+        messagebox.showinfo("About", (
+            f"Ultima UG100 Sample Sheet Generator v{APP_VERSION}\n\n"
+            "Keyboard Shortcuts:\n"
+            "  Ctrl+Z  —  Undo\n"
+            "  Ctrl+Y  —  Redo\n"
+            "  Ctrl+V  —  Paste samples from clipboard\n"
+            "  Double-click  —  Inline edit cell\n"
+            "  Tab  —  Move to next cell while editing\n\n"
+            "Author: Nika Iremadze"
+        ))
 
     # ==================================================================
     # UI construction
@@ -123,15 +203,15 @@ class SampleSheetGenerator:
         for col_name in new_cols:
             if self.column_section._has_column(col_name):
                 continue
-            if col_name == 'application_type':
+            if col_name == COL_APP_TYPE:
                 self.column_section.optional_columns.append({
-                    'name': 'application_type',
+                    'name': COL_APP_TYPE,
                     'type': 'dropdown',
                     'options': self.data_manager.application_type_options,
                 })
-            elif col_name == 'sample_by_barcode':
+            elif col_name == COL_SAMPLE_BY_BARCODE:
                 self.column_section.optional_columns.append({
-                    'name': 'sample_by_barcode',
+                    'name': COL_SAMPLE_BY_BARCODE,
                     'type': 'checkbox',
                     'options': None,
                 })
@@ -155,6 +235,8 @@ class SampleSheetGenerator:
             messagebox.showwarning("No Samples",
                                    "Please add at least one sample before exporting.")
             return
+
+        logger.info("Export requested — %d samples", len(samples))
 
         # Block export if any Sample_IDs or Barcodes are duplicated
         dup_info = find_duplicates(samples)
@@ -187,9 +269,11 @@ class SampleSheetGenerator:
                 samples=samples,
                 optional_columns=self.column_section.optional_columns,
             )
+            logger.info("Exported %d samples to %s", len(samples), filename)
             messagebox.showinfo("Export Complete",
                                 f"Sample sheet saved to:\n{filename}")
         except Exception as e:
+            logger.error("Export failed: %s", e)
             messagebox.showerror("Export Error",
                                  f"Error exporting sample sheet: {str(e)}")
 
@@ -227,7 +311,7 @@ class SampleSheetGenerator:
 
     def _settings_path(self):
         """Return the path to config/settings.json."""
-        return os.path.join(self.data_manager.config_dir, "settings.json")
+        return os.path.join(self.data_manager.config_dir, SETTINGS_FILENAME)
 
     def _load_settings(self):
         """Restore UI state (toggles, field values, columns) from disk."""
@@ -248,6 +332,7 @@ class SampleSheetGenerator:
 
     def _on_close(self):
         """Save settings, then close the window."""
+        logger.info("Application closing")
         self._save_settings()
         self.root.destroy()
 

@@ -9,10 +9,12 @@ keeps the SamplesSection panel focused on layout.
 """
 
 import tkinter as tk
+from collections import deque
 from tkinter import ttk, messagebox
 
 from ..widgets.autocomplete_combobox import AutocompleteCombobox
 from ..services.sample_service import validate_sample_id
+from ..constants import MAX_UNDO_DEPTH, CHECK_ON, CHECK_OFF, COL_SELECT, COL_SAMPLE_ID, COL_BARCODE_NUM, COL_BARCODE_SEQ, CORE_COLUMNS
 
 
 class InlineEditManager:
@@ -41,8 +43,8 @@ class InlineEditManager:
         self._tree = None
         self._root = None
         self._inline_editor = None
-        self._undo_stack = []  # list of undo entries (dicts with 'type' key)
-        self._redo_stack = []  # mirror stack for redo
+        self._undo_stack = deque(maxlen=MAX_UNDO_DEPTH)
+        self._redo_stack = deque(maxlen=MAX_UNDO_DEPTH)
 
     def bind_tree(self, tree, root):
         """Wire up click, double-click, Escape, and dismiss bindings."""
@@ -66,27 +68,27 @@ class InlineEditManager:
 
     def toggle_check(self, item):
         values = list(self._tree.item(item)['values'])
-        values[0] = '\u2610' if str(values[0]) == '\u2611' else '\u2611'
+        values[0] = CHECK_OFF if str(values[0]) == CHECK_ON else CHECK_ON
         self._tree.item(item, values=tuple(values))
 
     def get_checked_items(self):
         checked = []
         for item in self._tree.get_children():
             vals = self._tree.item(item)['values']
-            if vals and str(vals[0]) == '\u2611':
+            if vals and str(vals[0]) == CHECK_ON:
                 checked.append(item)
         return checked
 
     def select_all(self):
         for item in self._tree.get_children():
             vals = list(self._tree.item(item)['values'])
-            vals[0] = '\u2611'
+            vals[0] = CHECK_ON
             self._tree.item(item, values=tuple(vals))
 
     def deselect_all(self):
         for item in self._tree.get_children():
             vals = list(self._tree.item(item)['values'])
-            vals[0] = '\u2610'
+            vals[0] = CHECK_OFF
             self._tree.item(item, values=tuple(vals))
 
     # ==================================================================
@@ -186,13 +188,11 @@ class InlineEditManager:
 
         col_name = columns[col_index]
         # Don't allow editing the checkbox column or the auto-filled sequence
-        if col_name in ('Select', 'Index_Barcode_Sequence'):
+        if col_name in (COL_SELECT, COL_BARCODE_SEQ):
             return
 
         # Base columns can't be bulk-edited (each row must be unique)
-        base_columns = ['Sample_ID', 'Library_name',
-                        'Index_Barcode_Num', 'Index_Barcode_Sequence']
-        is_base = col_name in base_columns
+        is_base = col_name in CORE_COLUMNS
 
         # If the clicked row is checked, edit ALL checked rows at once
         checked = self.get_checked_items()
@@ -222,7 +222,7 @@ class InlineEditManager:
         editor_type = 'entry'
         options = None
 
-        if col_name == 'Index_Barcode_Num':
+        if col_name == COL_BARCODE_NUM:
             # Barcode column always uses a dropdown of known barcodes
             editor_type = 'combobox'
             options = list(self.data_manager.barcodes.keys())
@@ -292,10 +292,10 @@ class InlineEditManager:
             for t in targets:
                 t_vals = list(self._tree.item(t)['values'])
                 # Auto-fill barcode sequence when barcode num changes
-                if (col_name == 'Index_Barcode_Num'
+                if (col_name == COL_BARCODE_NUM
                         and new_val in self.data_manager.barcodes):
-                    seq_idx = (columns.index('Index_Barcode_Sequence')
-                               if 'Index_Barcode_Sequence' in columns
+                    seq_idx = (columns.index(COL_BARCODE_SEQ)
+                               if COL_BARCODE_SEQ in columns
                                else -1)
                     if seq_idx >= 0:
                         t_vals[seq_idx] = self.data_manager.barcodes[new_val]
@@ -325,7 +325,7 @@ class InlineEditManager:
 
         def on_confirm(e=None):
             new_val = editor.get().strip()
-            if col_name == 'Sample_ID' and new_val:
+            if col_name == COL_SAMPLE_ID and new_val:
                 if not validate_sample_id(new_val):
                     messagebox.showwarning(
                         "Validation Error",

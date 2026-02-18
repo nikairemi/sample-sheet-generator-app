@@ -7,15 +7,28 @@ Pure functions — no tkinter widgets.
 
 import csv
 import io
+import logging
+from typing import Dict, List, Optional, Tuple
 
 from .sample_service import validate_sample_id
+from ..constants import (
+    COL_SAMPLE_ID, COL_LIBRARY_NAME, COL_BARCODE_NUM, COL_BARCODE_SEQ,
+    CORE_COLUMNS, COL_APP_TYPE,
+)
+
+logger = logging.getLogger(__name__)
 
 
 # ======================================================================
 # EXPORT
 # ======================================================================
 
-def export_sample_sheet(filepath, global_data, samples, optional_columns):
+def export_sample_sheet(
+    filepath: str,
+    global_data: Dict[str, str],
+    samples: List[Dict[str, str]],
+    optional_columns: List[Dict],
+) -> None:
     """
     Write a complete sample sheet CSV to *filepath*.
 
@@ -40,10 +53,7 @@ def export_sample_sheet(filepath, global_data, samples, optional_columns):
         writer.writerow(global_values + [""])
 
         # --- [Samples] section: column headers then one row per sample ---
-        sample_headers = [
-            "Sample_ID", "Library_name",
-            "Index_Barcode_Num", "Index_Barcode_Sequence",
-        ]
+        sample_headers = list(CORE_COLUMNS)
         for col in optional_columns:
             sample_headers.append(col['name'])
 
@@ -52,10 +62,10 @@ def export_sample_sheet(filepath, global_data, samples, optional_columns):
 
         for sample in samples:
             row = [
-                sample.get('Sample_ID', ''),
-                sample.get('Library_name', ''),
-                sample.get('Index_Barcode_Num', ''),
-                sample.get('Index_Barcode_Sequence', ''),
+                sample.get(COL_SAMPLE_ID, ''),
+                sample.get(COL_LIBRARY_NAME, ''),
+                sample.get(COL_BARCODE_NUM, ''),
+                sample.get(COL_BARCODE_SEQ, ''),
             ]
             for col in optional_columns:
                 row.append(sample.get(col['name'], ''))
@@ -66,7 +76,7 @@ def export_sample_sheet(filepath, global_data, samples, optional_columns):
 # IMPORT CSV
 # ======================================================================
 
-def parse_import_csv(filepath):
+def parse_import_csv(filepath: str) -> Tuple[Dict[str, str], List[Dict[str, str]], List[str]]:
     """
     Parse a UG-style sample sheet CSV.
 
@@ -113,8 +123,7 @@ def parse_import_csv(filepath):
 
     # --- Parse [Samples] ---
     # --- Parse [Samples]: uses csv.DictReader for flexible column mapping ---
-    base_columns = {'Sample_ID', 'Library_name', 'Index_Barcode_Num',
-                    'Index_Barcode_Sequence'}
+    base_columns = set(CORE_COLUMNS)
     samples = []
     extra_columns = []  # headers not in base_columns (auto-detect optional cols)
 
@@ -133,23 +142,32 @@ def parse_import_csv(filepath):
             extra_columns = [h for h in csv_headers if h not in base_columns]
 
             for row in reader:
-                sid = row.get('Sample_ID', '').strip()
+                sid = row.get(COL_SAMPLE_ID, '').strip()
                 if not sid:
                     continue
                 if not validate_sample_id(sid):
                     continue
 
                 sample = {
-                    'Sample_ID': sid,
-                    'Library_name': row.get('Library_name', '').strip(),
-                    'Index_Barcode_Num': row.get('Index_Barcode_Num', '').strip(),
-                    'Index_Barcode_Sequence': row.get('Index_Barcode_Sequence', '').strip(),
+                    COL_SAMPLE_ID: sid,
+                    COL_LIBRARY_NAME: row.get(COL_LIBRARY_NAME, '').strip(),
+                    COL_BARCODE_NUM: row.get(COL_BARCODE_NUM, '').strip(),
+                    COL_BARCODE_SEQ: row.get(COL_BARCODE_SEQ, '').strip(),
                 }
                 for col in extra_columns:
                     sample[col] = row.get(col, '').strip()
 
                 samples.append(sample)
 
+    # Validate required columns exist
+    if samples:
+        found = set(samples[0].keys())
+        missing = set(CORE_COLUMNS) - found
+        if missing:
+            logger.warning("Imported CSV missing columns: %s", ', '.join(sorted(missing)))
+
+    logger.info("Import complete: %d global fields, %d samples, %d extra columns",
+                len(global_data), len(samples), len(extra_columns))
     return global_data, samples, extra_columns
 
 
@@ -157,8 +175,13 @@ def parse_import_csv(filepath):
 # CLIPBOARD PASTE
 # ======================================================================
 
-def parse_clipboard(text, barcodes=None, optional_columns=None,
-                    application_types=None, current_app=''):
+def parse_clipboard(
+    text: str,
+    barcodes: Optional[Dict[str, str]] = None,
+    optional_columns: Optional[List[Dict]] = None,
+    application_types: Optional[Dict[str, str]] = None,
+    current_app: str = '',
+) -> Tuple[List[Dict[str, str]], int]:
     """
     Parse tab-or-comma-separated clipboard text into sample dicts.
 
@@ -207,17 +230,17 @@ def parse_clipboard(text, barcodes=None, optional_columns=None,
             barcode_seq = barcodes.get(barcode_num, '')
 
         sample = {
-            'Sample_ID': sample_id,
-            'Library_name': library_name,
-            'Index_Barcode_Num': barcode_num,
-            'Index_Barcode_Sequence': barcode_seq,
+            COL_SAMPLE_ID: sample_id,
+            COL_LIBRARY_NAME: library_name,
+            COL_BARCODE_NUM: barcode_num,
+            COL_BARCODE_SEQ: barcode_seq,
         }
 
         # Map remaining clipboard columns to optional column definitions
         for idx, col in enumerate(optional_columns):
             col_value = values[4 + idx] if (4 + idx) < len(values) else ''
             # Auto-fill application_type from current selection if missing
-            if col['name'] == 'application_type' and not col_value:
+            if col['name'] == COL_APP_TYPE and not col_value:
                 col_value = application_types.get(current_app, '')
             sample[col['name']] = col_value
 

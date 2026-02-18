@@ -9,8 +9,16 @@ Date: February 15, 2026
 """
 
 import csv
+import logging
 import os
 import re
+
+from .constants import (
+    CSV_BASELINE_APPS, CSV_SMDB_APPS, CSV_BARCODES, CSV_DESTINATIONS,
+    CUSTOM_APPLICATION,
+)
+
+logger = logging.getLogger(__name__)
 
 
 class DataManager:
@@ -46,9 +54,9 @@ class DataManager:
         # Create config directory if it doesn't exist
         if not os.path.exists(self.config_dir):
             os.makedirs(self.config_dir)
-            print(f"Created config directory at: {os.path.abspath(self.config_dir)}")
+            logger.info("Created config directory at: %s", os.path.abspath(self.config_dir))
         else:
-            print(f"Using config directory: {os.path.abspath(self.config_dir)}")
+            logger.info("Using config directory: %s", os.path.abspath(self.config_dir))
         
         # Load data from CSV files
         self.load_destinations()
@@ -86,7 +94,8 @@ class DataManager:
             except Exception as e:
                 if 'f' in locals():
                     f.close()
-                print(f"Error loading {os.path.basename(filepath)} with {encoding}: {e}")
+                logger.warning("Error loading %s with %s: %s",
+                               os.path.basename(filepath), encoding, e)
                 break
         
         return False, None, None
@@ -115,7 +124,7 @@ class DataManager:
     
     def load_destinations(self):
         """Load available destinations from CSV file."""
-        dest_file = os.path.join(self.config_dir, "destinations.csv")
+        dest_file = os.path.join(self.config_dir, CSV_DESTINATIONS)
         
         # Default values
         default_destinations = ["localNas", "customer", "ultima", "arc-customer", "Custom"]
@@ -158,13 +167,13 @@ class DataManager:
                     if file_handle:
                         file_handle.close()
             else:
-                print("Failed to load destinations, using defaults")
+                logger.warning("Failed to load destinations, using defaults")
                 self.destinations = default_destinations
                 self.destination_descriptions = default_descriptions
     
     def save_destinations(self):
         """Save destinations list to CSV file."""
-        dest_file = os.path.join(self.config_dir, "destinations.csv")
+        dest_file = os.path.join(self.config_dir, CSV_DESTINATIONS)
         try:
             with open(dest_file, 'w', newline='', encoding='utf-8') as f:
                 writer = csv.writer(f)
@@ -173,7 +182,7 @@ class DataManager:
                     desc = self.destination_descriptions.get(dest, "")
                     writer.writerow([dest, desc])
         except Exception as e:
-            print(f"Error saving destinations: {e}")
+            logger.error("Error saving destinations: %s", e)
     
     def load_applications(self, use_smdb=False):
         """
@@ -189,9 +198,9 @@ class DataManager:
         self.use_smdb_applications = use_smdb
 
         if use_smdb:
-            apps_file = os.path.join(self.config_dir, "applications.csv")
+            apps_file = os.path.join(self.config_dir, CSV_SMDB_APPS)
         else:
-            apps_file = os.path.join(self.config_dir, "baseline_applications.csv")
+            apps_file = os.path.join(self.config_dir, CSV_BASELINE_APPS)
 
         # Default values (used when no file is present)
         default_applications = [
@@ -210,7 +219,7 @@ class DataManager:
         if not os.path.exists(apps_file):
             if use_smdb:
                 # No SMDB file yet – tell the caller
-                print(f"SMDB applications file not found: {apps_file}")
+                logger.info("SMDB applications file not found: %s", apps_file)
                 self.applications = default_applications
                 self.application_descriptions = default_descriptions
                 self.application_types = {}
@@ -224,7 +233,7 @@ class DataManager:
         # Load from file
         success, reader, file_handle = self._load_csv_with_encoding(apps_file)
         if not (success and reader):
-            print("Failed to load applications, using defaults")
+            logger.warning("Failed to load applications, using defaults")
             self.applications = default_applications
             self.application_descriptions = default_descriptions
             return
@@ -319,19 +328,19 @@ class DataManager:
                     desc = self.application_descriptions.get(app, "")
                     writer.writerow([app, desc])
         except Exception as e:
-            print(f"Error saving applications: {e}")
+            logger.error("Error saving applications: %s", e)
 
     def has_smdb_applications(self):
         """Return True if the SMDB-format applications.csv exists."""
-        return os.path.exists(os.path.join(self.config_dir, "applications.csv"))
+        return os.path.exists(os.path.join(self.config_dir, CSV_SMDB_APPS))
 
     def get_smdb_csv_path(self):
         """Return the full path where the SMDB applications.csv should be written."""
-        return os.path.join(self.config_dir, "applications.csv")
+        return os.path.join(self.config_dir, CSV_SMDB_APPS)
     
     def load_barcodes(self):
         """Load barcode sequences from CSV file."""
-        barcodes_file = os.path.join(self.config_dir, "barcodes.csv")
+        barcodes_file = os.path.join(self.config_dir, CSV_BARCODES)
         
         # Default barcodes
         default_barcodes = {
@@ -358,14 +367,14 @@ class DataManager:
                     reader = csv.reader(f)
                     next(reader, None)  # Skip header
                     self.barcodes = {row[0]: row[1] for row in reader if len(row) >= 2}
-                    print(f"Loaded {len(self.barcodes)} barcodes from file")
+                    logger.info("Loaded %d barcodes from file", len(self.barcodes))
             except Exception as e:
-                print(f"Error loading barcodes: {e}. Using defaults.")
+                logger.warning("Error loading barcodes: %s. Using defaults.", e)
                 self.barcodes = default_barcodes
     
     def save_barcodes(self):
         """Save barcode sequences to CSV file."""
-        barcodes_file = os.path.join(self.config_dir, "barcodes.csv")
+        barcodes_file = os.path.join(self.config_dir, CSV_BARCODES)
         try:
             with open(barcodes_file, 'w', newline='', encoding='utf-8') as f:
                 writer = csv.writer(f)
@@ -373,4 +382,4 @@ class DataManager:
                 for barcode_num, sequence in self.barcodes.items():
                     writer.writerow([barcode_num, sequence])
         except Exception as e:
-            print(f"Error saving barcodes: {e}")
+            logger.error("Error saving barcodes: %s", e)

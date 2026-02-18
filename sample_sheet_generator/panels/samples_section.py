@@ -13,6 +13,11 @@ from ..services.sample_service import (
     validate_sample_id, build_sample_data, find_duplicates,
 )
 from ..services.io_service import parse_import_csv, parse_clipboard
+from ..constants import (
+    COL_SELECT, COL_SAMPLE_ID, COL_LIBRARY_NAME,
+    COL_BARCODE_NUM, COL_BARCODE_SEQ, CORE_COLUMNS,
+    COL_APP_TYPE, CHECK_OFF,
+)
 from .inline_edit import InlineEditManager
 
 
@@ -140,7 +145,7 @@ class SamplesSection(ttk.LabelFrame):
                     self.optional_widgets[oc['name']] = {
                         'widget': w, 'var': var, 'type': 'dropdown'}
                     # Pre-fill application_type
-                    if oc['name'] == 'application_type':
+                    if oc['name'] == COL_APP_TYPE:
                         app = self._get_current_application()
                         if app in self.data_manager.application_types:
                             var.set(self.data_manager.application_types[app])
@@ -171,15 +176,14 @@ class SamplesSection(ttk.LabelFrame):
         tree_frame.rowconfigure(0, weight=1)
 
         # Base columns — always present. Optional columns are added later via rebuild().
-        columns = ("Select", "Sample_ID", "Library_name",
-                   "Index_Barcode_Num", "Index_Barcode_Sequence")
+        columns = (COL_SELECT,) + CORE_COLUMNS
         self.samples_tree = ttk.Treeview(
             tree_frame, columns=columns, show='headings',
             height=15, selectmode='none')  # selectmode='none': we use checkboxes instead
 
         # Checkbox column  (✓)
-        self.samples_tree.heading("Select", text="\u2713")
-        self.samples_tree.column("Select", width=40, anchor=tk.CENTER,
+        self.samples_tree.heading(COL_SELECT, text="\u2713")
+        self.samples_tree.column(COL_SELECT, width=40, anchor=tk.CENTER,
                                  stretch=False)
         # Data columns
         for c in columns[1:]:
@@ -252,25 +256,24 @@ class SamplesSection(ttk.LabelFrame):
         current = list(self.samples)
         self.samples_tree.delete(*self.samples_tree.get_children())
 
-        base = ("Sample_ID", "Library_name",
-                "Index_Barcode_Num", "Index_Barcode_Sequence")
+        base = CORE_COLUMNS
         opt_names = tuple(c['name'] for c in self._get_optional_columns())
-        all_cols = ("Select",) + base + opt_names
+        all_cols = (COL_SELECT,) + base + opt_names
 
         self.samples_tree.configure(columns=all_cols)
-        self.samples_tree.heading("Select", text="\u2713")
-        self.samples_tree.column("Select", width=40, anchor=tk.CENTER,
+        self.samples_tree.heading(COL_SELECT, text="\u2713")
+        self.samples_tree.column(COL_SELECT, width=40, anchor=tk.CENTER,
                                  stretch=False)
         for c in all_cols[1:]:
             self.samples_tree.heading(c, text=c)
             self.samples_tree.column(c, width=150)
 
         for s in current:
-            vals = ['\u2610',
-                    s.get('Sample_ID', ''),
-                    s.get('Library_name', ''),
-                    s.get('Index_Barcode_Num', ''),
-                    s.get('Index_Barcode_Sequence', '')]
+            vals = [CHECK_OFF,
+                    s.get(COL_SAMPLE_ID, ''),
+                    s.get(COL_LIBRARY_NAME, ''),
+                    s.get(COL_BARCODE_NUM, ''),
+                    s.get(COL_BARCODE_SEQ, '')]
             for cn in opt_names:
                 vals.append(s.get(cn, ''))
             self.samples_tree.insert('', tk.END, values=tuple(vals))
@@ -279,9 +282,9 @@ class SamplesSection(ttk.LabelFrame):
 
     def update_application_type(self, app_name):
         """Called when the global application selection changes."""
-        if 'application_type' in self.optional_widgets:
+        if COL_APP_TYPE in self.optional_widgets:
             at = self.data_manager.application_types.get(app_name, '')
-            self.optional_widgets['application_type']['var'].set(at)
+            self.optional_widgets[COL_APP_TYPE]['var'].set(at)
 
     def on_columns_removed(self, removed_name):
         """Purge data for a removed optional column from all samples."""
@@ -353,7 +356,7 @@ class SamplesSection(ttk.LabelFrame):
         self.sample_id_entry.delete(0, tk.END)
         self.library_name_entry.delete(0, tk.END)
         for cn, wi in self.optional_widgets.items():
-            if cn == 'application_type':
+            if cn == COL_APP_TYPE:
                 continue
             if wi['type'] == 'dropdown':
                 wi['var'].set('')
@@ -422,10 +425,10 @@ class SamplesSection(ttk.LabelFrame):
             )
             added_items = []
             for s in added:
-                tree_vals = ['\u2610',
-                             s['Sample_ID'], s['Library_name'],
-                             s['Index_Barcode_Num'],
-                             s['Index_Barcode_Sequence']]
+                tree_vals = [CHECK_OFF,
+                             s[COL_SAMPLE_ID], s[COL_LIBRARY_NAME],
+                             s[COL_BARCODE_NUM],
+                             s[COL_BARCODE_SEQ]]
                 for col in self._get_optional_columns():
                     tree_vals.append(s.get(col['name'], ''))
                 item_id = self.samples_tree.insert('', tk.END, values=tuple(tree_vals))
@@ -477,16 +480,16 @@ class SamplesSection(ttk.LabelFrame):
             imported_items = []
             for s in csv_samples:
                 # Auto-fill application_type if missing
-                if ('application_type' in [c['name'] for c in self._get_optional_columns()]
-                        and not s.get('application_type')):
+                if (COL_APP_TYPE in [c['name'] for c in self._get_optional_columns()]
+                        and not s.get(COL_APP_TYPE)):
                     if app in self.data_manager.application_types:
-                        s['application_type'] = (
+                        s[COL_APP_TYPE] = (
                             self.data_manager.application_types[app])
 
-                tree_vals = ['\u2610',
-                             s['Sample_ID'], s['Library_name'],
-                             s['Index_Barcode_Num'],
-                             s['Index_Barcode_Sequence']]
+                tree_vals = [CHECK_OFF,
+                             s[COL_SAMPLE_ID], s[COL_LIBRARY_NAME],
+                             s[COL_BARCODE_NUM],
+                             s[COL_BARCODE_SEQ]]
                 for col in self._get_optional_columns():
                     tree_vals.append(s.get(col['name'], ''))
                 item_id = self.samples_tree.insert('', tk.END, values=tuple(tree_vals))

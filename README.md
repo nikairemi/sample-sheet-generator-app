@@ -350,3 +350,16 @@ Date: February 15, 2026
 - Import/export functionality
 - Duplicate detection
 - Optional column support
+
+## Changelog
+
+### v1.3.2 (2026-02-17)
+- Centralized all magic strings, column names, and glyphs in `constants.py`
+- Added logging to app, data_manager, settings_service, io_service
+- Menu bar with File/Edit/Help
+- Undo stack capped at 50 entries
+- Import validation for required columns
+- Type hints for service modules
+- Wired constants across panels and services
+- Unit tests for sample_service and io_service
+- Version bump to 1.3.2

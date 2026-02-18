@@ -6,9 +6,15 @@ duplicate detection.  No tkinter dependencies.
 """
 
 import re
+from typing import Dict, List, Optional, Tuple
+
+from ..constants import (
+    COL_SAMPLE_ID, COL_LIBRARY_NAME, COL_BARCODE_NUM, COL_BARCODE_SEQ,
+    CHECK_OFF,
+)
 
 
-def validate_sample_id(sample_id):
+def validate_sample_id(sample_id: str) -> bool:
     """
     Validate a Sample_ID string.
 
@@ -25,8 +31,14 @@ def validate_sample_id(sample_id):
     return bool(re.match(r'^[a-zA-Z0-9_-]+$', sample_id))
 
 
-def build_sample_data(sample_id, library_name, barcode_num, barcode_seq,
-                      optional_columns=None, optional_values=None):
+def build_sample_data(
+    sample_id: str,
+    library_name: str,
+    barcode_num: str,
+    barcode_seq: str,
+    optional_columns: Optional[List[Dict]] = None,
+    optional_values: Optional[Dict[str, str]] = None,
+) -> Tuple[Dict[str, str], list]:
     """
     Build a sample data dict and a treeview-ready values list.
 
@@ -39,12 +51,12 @@ def build_sample_data(sample_id, library_name, barcode_num, barcode_seq,
         ``(sample_data: dict, tree_values: list)``
     """
     sample_data = {
-        'Sample_ID': sample_id,
-        'Library_name': library_name,
-        'Index_Barcode_Num': barcode_num,
-        'Index_Barcode_Sequence': barcode_seq,
+        COL_SAMPLE_ID: sample_id,
+        COL_LIBRARY_NAME: library_name,
+        COL_BARCODE_NUM: barcode_num,
+        COL_BARCODE_SEQ: barcode_seq,
     }
-    tree_values = ['\u2610', sample_id, library_name, barcode_num, barcode_seq]
+    tree_values = [CHECK_OFF, sample_id, library_name, barcode_num, barcode_seq]
 
     for col in (optional_columns or []):
         val = (optional_values or {}).get(col['name'], '')
@@ -54,7 +66,7 @@ def build_sample_data(sample_id, library_name, barcode_num, barcode_seq,
     return sample_data, tree_values
 
 
-def find_duplicates(samples):
+def find_duplicates(samples: List[Dict[str, str]]) -> Dict[str, list]:
     """
     Detect duplicate Sample_IDs and Index_Barcode_Nums.
 
@@ -69,8 +81,8 @@ def find_duplicates(samples):
     barcodes = {}
 
     for s in samples:
-        sid = s.get('Sample_ID', '')
-        bc = s.get('Index_Barcode_Num', '')
+        sid = s.get(COL_SAMPLE_ID, '')
+        bc = s.get(COL_BARCODE_NUM, '')
         if sid:
             sample_ids[sid] = sample_ids.get(sid, 0) + 1
         if bc:
