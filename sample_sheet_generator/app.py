@@ -59,14 +59,14 @@ class SampleSheetGenerator:
 
         logger.info("Application starting — v%s", APP_VERSION)
 
-        # Data layer
+        # Data layer: handles config and barcode/application data
         self.data_manager = DataManager()
 
-        # Build UI
+        # Build menu bar and main UI panels
         self._build_menu_bar()
         self._build_ui()
 
-        # Load persisted settings
+        # Load persisted settings (toggles, columns, etc.)
         self._load_settings()
 
         # Save settings on window close
@@ -84,7 +84,7 @@ class SampleSheetGenerator:
         # --- File menu ---
         file_menu = tk.Menu(menubar, tearoff=0)
         file_menu.add_command(
-            label="Import CSV...",
+            label="Import Sample Sheet...",
             command=lambda: self.samples_section.import_samples_csv(),
         )
         file_menu.add_command(
@@ -179,8 +179,7 @@ class SampleSheetGenerator:
 
         ttk.Button(btn_frame, text="Export Sample Sheet",
                    command=self._export).pack(side=tk.RIGHT, padx=5)
-        ttk.Button(btn_frame, text="Manage Config Files",
-                   command=self._open_config_folder).pack(side=tk.RIGHT, padx=5)
+        # Removed Manage Config Files button
 
     # ==================================================================
     # Inter-panel callbacks

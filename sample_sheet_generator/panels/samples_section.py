@@ -218,12 +218,7 @@ class SamplesSection(ttk.LabelFrame):
         ttk.Button(mf, text="Clear All",
                    command=self.clear_all_samples).grid(
                        row=0, column=3, padx=5)
-        ttk.Button(mf, text="Import from UG Sample Sheet",
-                   command=self.import_samples_csv).grid(
-                       row=0, column=4, padx=5)
-        ttk.Button(mf, text="Paste Samples (Ctrl+V)",
-                   command=lambda: self.paste_samples(None)).grid(
-                       row=0, column=5, padx=5)
+        # Removed Import from UG Sample Sheet and Paste Samples buttons
 
     def _build_status_bar(self):
         """Status bar below the buttons: sample counter + duplicate notice."""

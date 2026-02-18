@@ -27,9 +27,20 @@ class CenteredDialog(tk.Toplevel):
         self.grab_set()
 
         self.update_idletasks()
-        x = (self.winfo_screenwidth() // 2) - (self.winfo_width() // 2)
-        y = (self.winfo_screenheight() // 2) - (self.winfo_height() // 2)
-        self.geometry(f"+{x}+{y}")
+        # Center relative to parent window, not primary screen
+        if master is not None:
+            parent_x = master.winfo_rootx()
+            parent_y = master.winfo_rooty()
+            parent_w = master.winfo_width()
+            parent_h = master.winfo_height()
+            x = parent_x + (parent_w // 2) - (self.winfo_width() // 2)
+            y = parent_y + (parent_h // 2) - (self.winfo_height() // 2)
+            self.geometry(f"+{x}+{y}")
+        else:
+            # Fallback to screen center
+            x = (self.winfo_screenwidth() // 2) - (self.winfo_width() // 2)
+            y = (self.winfo_screenheight() // 2) - (self.winfo_height() // 2)
+            self.geometry(f"+{x}+{y}")
 
         self.result = None
 
