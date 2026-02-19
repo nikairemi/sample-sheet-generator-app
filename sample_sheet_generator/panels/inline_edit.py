@@ -225,7 +225,7 @@ class InlineEditManager:
         if col_name == COL_BARCODE_NUM:
             # Barcode column always uses a dropdown of known barcodes
             editor_type = 'combobox'
-            options = list(self.data_manager.barcodes.keys())
+            options = list(self.data_manager.get_active_barcodes().keys())
         else:
             # Check if this optional column has a specific type
             for col in self._get_optional_columns():
@@ -292,14 +292,20 @@ class InlineEditManager:
             for t in targets:
                 t_vals = list(self._tree.item(t)['values'])
                 # Auto-fill barcode sequence when barcode num changes
-                if (col_name == COL_BARCODE_NUM
-                        and new_val in self.data_manager.barcodes):
-                    seq_idx = (columns.index(COL_BARCODE_SEQ)
-                               if COL_BARCODE_SEQ in columns
-                               else -1)
-                    if seq_idx >= 0:
-                        t_vals[seq_idx] = self.data_manager.barcodes[new_val]
-                        self._sync(t, seq_idx, t_vals[seq_idx])
+                if col_name == COL_BARCODE_NUM:
+                    seq = None
+                    if new_val in self.data_manager.barcodes:
+                        seq = self.data_manager.barcodes[new_val]
+                    elif new_val in self.data_manager.barcodes_internal:
+                        seq = self.data_manager.barcodes_internal[new_val]
+                    
+                    if seq is not None:
+                        seq_idx = (columns.index(COL_BARCODE_SEQ)
+                                   if COL_BARCODE_SEQ in columns
+                                   else -1)
+                        if seq_idx >= 0:
+                            t_vals[seq_idx] = seq
+                            self._sync(t, seq_idx, seq)
                 t_vals[col_index] = new_val
                 self._tree.item(t, values=tuple(t_vals))
                 self._sync(t, col_index, new_val)

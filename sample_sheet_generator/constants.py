@@ -6,7 +6,7 @@ Prevents magic-string typos and makes renaming trivial.
 """
 
 # ── App metadata ────────────────────────────────────────────────────
-APP_VERSION = "1.3.6"
+APP_VERSION = "1.4.0"
 APP_TITLE = f"Ultima UG100 Sample Sheet Generator v{APP_VERSION}"
 APP_GEOMETRY = "1200x800"
 
@@ -51,6 +51,7 @@ SETTINGS_FILENAME = "settings.json"
 CSV_BASELINE_APPS = "baseline_applications.csv"
 CSV_SMDB_APPS = "applications.csv"
 CSV_BARCODES = "barcodes.csv"
+CSV_INTERNAL_BARCODES = "internalbarcodes.csv"
 CSV_DESTINATIONS = "destinations.csv"
 
 # ── Logging ─────────────────────────────────────────────────────────

@@ -5,8 +5,11 @@ The [Samples] section — input fields for adding samples, the Treeview
 table, and management buttons (select/deselect/remove/clear/import/paste).
 """
 
+import logging
 import tkinter as tk
 from tkinter import ttk, messagebox, filedialog
+
+logger = logging.getLogger(__name__)
 
 from ..widgets.autocomplete_combobox import AutocompleteCombobox
 from ..services.sample_service import (
@@ -114,7 +117,8 @@ class SamplesSection(ttk.LabelFrame):
         ttk.Label(self._input_frame, text="Index_Barcode:").grid(
             row=row, column=col, sticky=tk.W, padx=(10, 5)); col += 1
         self.barcode_var = tk.StringVar()
-        barcode_opts = list(self.data_manager.barcodes.keys())
+        barcode_opts = list(self.data_manager.get_active_barcodes().keys())
+        logger.info(f"_build_input_fields: internal_mode={self.data_manager.internal_mode}, first 3 barcodes={barcode_opts[:3]}")
         self.barcode_dropdown = AutocompleteCombobox(
             self._input_frame, values=barcode_opts, width=18)
         self.barcode_dropdown.configure(textvariable=self.barcode_var)
@@ -607,10 +611,17 @@ class SamplesSection(ttk.LabelFrame):
     def _on_barcode_change(self, event=None):
         """Auto-fill barcode sequence when a barcode number is selected."""
         bc = self.barcode_var.get()
+        seq = None
+        
+        # Check both standard and internal barcode dictionaries
         if bc in self.data_manager.barcodes:
+            seq = self.data_manager.barcodes[bc]
+        elif bc in self.data_manager.barcodes_internal:
+            seq = self.data_manager.barcodes_internal[bc]
+        
+        if seq is not None:
             # Temporarily enable the entry to write the sequence, then lock it
             self.barcode_sequence_entry.config(state='normal')
             self.barcode_sequence_entry.delete(0, tk.END)
-            self.barcode_sequence_entry.insert(
-                0, self.data_manager.barcodes[bc])
+            self.barcode_sequence_entry.insert(0, seq)
             self.barcode_sequence_entry.config(state='readonly')

@@ -63,6 +63,55 @@ python3 -m sample_sheet_generator   # macOS / Linux
 5. The application dropdown and baseline version dropdown will update automatically
 6. The SMDB base URL is remembered for next time
 
+## Internal Barcode Mode (v1.4.0+)
+
+> **Note:** This feature is only available if `internalbarcodes.csv` exists in the `config/` folder.
+
+Internal Barcode Mode allows you to toggle between **external barcodes** (Z####) and **internal barcodes** (UG-###) identifiers. This is useful when you need to work with alternative barcode formats while maintaining bidirectional conversion.
+
+### How to Use
+
+1. **Launch the application**
+2. In the **Edit** menu, you'll see **"Internal Barcode Mode"** (if available)
+3. **Check the box** to switch to internal barcode mode:
+   - Sample barcodes will automatically convert from Z#### to UG-###
+   - All barcode dropdowns will show UG-### options
+   - Sequences will be looked up from the internal barcode database
+4. **Uncheck the box** to switch back to external barcode mode:
+   - Sample barcodes will convert back to Z#### format
+   - All barcode dropdowns will show Z#### options again
+   - A warning will appear if any samples cannot be converted (e.g., UG-7 has no Z equivalent)
+
+### Features
+
+- **Automatic conversion**: Bidirectional conversion between Z#### and UG-### barcodes
+- **Dropdown synchronization**: Both input row and inline editor dropdowns show the correct barcode set
+- **State persistence**: Your mode preference is saved and restored when you restart the app
+- **Sequence lookup**: Correct sequences are shown based on the active barcode format
+- **Unconvertible sample handling**: Samples without Z equivalents will remain unconverted with a warning popup
+
+### Example Workflow
+
+```
+1. Add 3 samples with Z barcode numbers (Z0008, Z0113, Z0150)
+2. Click Edit → Check "Internal Barcode Mode"
+3. Samples automatically convert: Z0008→UG-1, Z0113→UG-2, Z0150→UG-3
+4. Barcode dropdowns now show UG-### options
+5. Export sample sheet with internal barcode IDs
+6. Uncheck "Internal Barcode Mode"
+7. Barcode numbers convert back to Z0008, Z0113, Z0150
+```
+
+### Troubleshooting
+
+**Menu item is disabled or missing:**
+- Ensure `config/internalbarcodes.csv` exists in the application folder
+- The file should contain columns: `ug_id`, `z_id`, and `sequence`
+
+**"Unconvertible Samples" warning:**
+- Some UG IDs don't have Z equivalents (e.g., UG-7)
+- These samples will keep their original barcode ID with a warning
+
 ## Creating a Standalone Executable (.exe)
 
 **Easy way** - Just run this script:
@@ -116,7 +165,16 @@ pip3 install -e .      # macOS / Linux
 
 ---
 
-## What's New in v1.3.4
+## What's New
 
+### v1.4.0
+- **Internal Barcode Mode**: Toggle between external (Z####) and internal (UG-###) barcode identifiers
+  - Automatic bidirectional conversion between Z and UG barcode formats
+  - Synchronized dropdown updates for both input row and inline editor
+  - State persistence between sessions
+  - Warning popup for unconvertible samples
+  - Requires `internalbarcodes.csv` in the config/ folder
+
+### v1.3.4
 - Sample sheet expansion for lowpass_twist_v2 now triggers automatically if the selected application in the Global section has lowpass_twist_v2 as its default application_type, even if the optional column is not present.
 - Paste feature is compatible with Python 3.13 and newer.

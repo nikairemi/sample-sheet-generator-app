@@ -22,7 +22,8 @@ from tkinter import ttk, filedialog, messagebox
 from .constants import (
     APP_TITLE, APP_GEOMETRY, APP_VERSION,
     SETTINGS_FILENAME, LOG_FORMAT,
-    COL_APP_TYPE, COL_SAMPLE_BY_BARCODE,
+    COL_APP_TYPE, COL_SAMPLE_BY_BARCODE, COL_BARCODE_NUM, COL_BARCODE_SEQ,
+    COL_SAMPLE_ID,
 )
 from .data_manager import DataManager
 from .panels.global_section import GlobalSection
@@ -71,6 +72,36 @@ class SampleSheetGenerator:
 
         # Save settings on window close
         self.root.protocol("WM_DELETE_WINDOW", self._on_close)
+        
+        # Bring window to front on launch (after UI is built)
+        self.root.after(100, self._bring_to_front)
+
+    def _bring_to_front(self):
+        """Bring the application window to the front on launch."""
+        try:
+            # Use platform-specific approach
+            system = platform.system()
+            
+            if system == "Darwin":  # macOS
+                # Use osascript to activate the app (most reliable on macOS)
+                app_name = "Python"
+                try:
+                    subprocess.run(
+                        ["osascript", "-e", f'tell app "{app_name}" to activate'],
+                        check=False,
+                        timeout=1
+                    )
+                except Exception:
+                    pass  # Fall back to tkinter methods
+                
+            # Try tkinter methods as fallback
+            self.root.lift()
+            self.root.attributes('-topmost', True)
+            self.root.after(100, lambda: self.root.attributes('-topmost', False))
+            self.root.focus_force()
+            
+        except Exception as e:
+            logger.warning(f"Could not bring window to front: {e}")
 
     # ==================================================================
     # Menu bar
@@ -113,6 +144,17 @@ class SampleSheetGenerator:
             label="Paste Samples   Ctrl+V",
             command=lambda: self.samples_section.paste_samples(None),
         )
+        
+        # Internal Barcode Mode toggle
+        self.internal_mode_var = tk.BooleanVar(value=False)
+        edit_menu.add_separator()
+        edit_menu.add_checkbutton(
+            label="Internal Barcode Mode",
+            variable=self.internal_mode_var,
+            command=self._toggle_internal_barcode_mode,
+            state=tk.NORMAL if self.data_manager.internal_barcodes_available else tk.DISABLED
+        )
+        
         menubar.add_cascade(label="Edit", menu=edit_menu)
 
         # --- Help menu ---
@@ -127,6 +169,100 @@ class SampleSheetGenerator:
     def _confirm_restart(self):
         if messagebox.askyesno("Restart Application", "Are you sure you want to restart the app? Unsaved changes will be lost."):
             self._restart_app()
+    
+    def _toggle_internal_barcode_mode(self):
+        """Toggle between Z barcodes and internal UG barcodes."""
+        try:
+            if not self.data_manager.internal_barcodes_available:
+                logger.warning("Internal barcodes not available, skipping toggle")
+                return
+            
+            is_internal_mode = self.internal_mode_var.get()
+            logger.info(f"=== Toggle Internal Barcode Mode ===")
+            logger.info(f"Checkbox state (is_internal_mode): {is_internal_mode}")
+            logger.info(f"Previous data_manager.internal_mode: {self.data_manager.internal_mode}")
+            
+            # Set the mode flag FIRST to ensure dropdowns use correct barcodes
+            self.data_manager.internal_mode = is_internal_mode
+            logger.info(f"New data_manager.internal_mode: {self.data_manager.internal_mode}")
+            
+            if is_internal_mode:
+                # Switching to internal mode (Z → UG)
+                logger.info("Converting Z → UG")
+                self._convert_barcodes_z_to_ug()
+            else:
+                # Switching to external mode (UG → Z)
+                logger.info("Converting UG → Z")
+                self._convert_barcodes_ug_to_z()
+            
+            # Log final state
+            active_barcodes = list(self.data_manager.get_active_barcodes().keys())[:5]
+            logger.info(f"Active barcodes (first 5): {active_barcodes}")
+            logger.info(f"=== Toggle Complete ===")
+        except Exception as e:
+            logger.exception(f"ERROR in _toggle_internal_barcode_mode: {e}")
+            messagebox.showerror("Error", f"Error toggling internal barcode mode: {e}")
+    
+    def _convert_barcodes_z_to_ug(self):
+        """Convert all Z barcodes to UG IDs where mappings exist."""
+        for sample in self.samples_section.samples:
+            barcode = sample.get(COL_BARCODE_NUM, '')
+            if barcode in self.data_manager.z_to_ug:
+                ug_id = self.data_manager.z_to_ug[barcode]
+                sample[COL_BARCODE_NUM] = ug_id
+                # Update sequence from internal barcodes
+                if ug_id in self.data_manager.barcodes_internal:
+                    sample[COL_BARCODE_SEQ] = self.data_manager.barcodes_internal[ug_id]
+        
+        # Update barcode dropdown to show active barcodes (now UG IDs)
+        active_options = sorted(self.data_manager.get_active_barcodes().keys())
+        self.samples_section.barcode_dropdown.set_completion_list(active_options)
+        
+        # Rebuild tree display
+        self.samples_section.rebuild()
+        logger.info("Switched to internal barcode mode (UG IDs)")
+    
+    def _convert_barcodes_ug_to_z(self):
+        """Convert all UG IDs back to Z barcodes where possible, warn about failures."""
+        unconvertible_samples = []
+        
+        logger.info(f"Converting {len(self.samples_section.samples)} samples from UG → Z")
+        for sample in self.samples_section.samples:
+            barcode = sample.get(COL_BARCODE_NUM, '')
+            sample_id = sample.get(COL_SAMPLE_ID, 'Unknown')
+            logger.info(f"  Sample {sample_id}: barcode={barcode}")
+            if barcode.startswith('UG-'):
+                if barcode in self.data_manager.ug_to_z:
+                    z_barcode = self.data_manager.ug_to_z[barcode]
+                    sample[COL_BARCODE_NUM] = z_barcode
+                    logger.info(f"    → Converted to {z_barcode}")
+                    # Update sequence from standard barcodes
+                    if z_barcode in self.data_manager.barcodes:
+                        sample[COL_BARCODE_SEQ] = self.data_manager.barcodes[z_barcode]
+                else:
+                    # Cannot convert - keep UG ID and track sample
+                    logger.info(f"    → No Z equivalent, keeping {barcode}")
+                    unconvertible_samples.append(sample_id)
+            else:
+                logger.info(f"    → Not a UG barcode, skipping")
+        
+        # Show warning if any samples couldn't be converted
+        if unconvertible_samples:
+            sample_list = '\n'.join(f"  • {sid}" for sid in unconvertible_samples)
+            messagebox.showwarning(
+                "Cannot Convert All Barcodes",
+                f"The following samples use internal barcodes without Z equivalents:\n\n"
+                f"{sample_list}\n\n"
+                f"These samples will keep their UG IDs."
+            )
+        
+        # Update barcode dropdown to show active barcodes (now Z barcodes)
+        active_options = sorted(self.data_manager.get_active_barcodes().keys())
+        self.samples_section.barcode_dropdown.set_completion_list(active_options)
+        
+        # Rebuild tree display
+        self.samples_section.rebuild()
+        logger.info("Switched to external barcode mode (Z IDs)")
 
     def _restart_app(self):
         import sys
@@ -435,11 +571,18 @@ Check Help → ReadMe File for detailed technical documentation.
         # Restore optional columns (application_type, sample_by_barcode, etc.)
         if 'optional_columns' in s:
             self.column_section.set_state(s['optional_columns'])
+        # Restore internal barcode mode
+        if 'internal_barcode_mode' in s and self.data_manager.internal_barcodes_available:
+            self.internal_mode_var.set(s['internal_barcode_mode'])
+            if s['internal_barcode_mode']:
+                self.data_manager.internal_mode = True
+                self._convert_barcodes_z_to_ug()
 
     def _save_settings(self):
         """Persist current UI state to disk for next launch."""
         s = self.global_section.get_state()
         s['optional_columns'] = self.column_section.get_state()
+        s['internal_barcode_mode'] = self.internal_mode_var.get()
         settings_service.save_settings(self._settings_path(), s)
 
     def _on_close(self):

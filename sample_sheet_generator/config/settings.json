@@ -11,5 +11,6 @@
   "baseline_version": "0.0.0.0.1",
   "smdb_base_url": "",
   "cr0id": "CR0-787",
-  "optional_columns": []
+  "optional_columns": [],
+  "internal_barcode_mode": false
 }

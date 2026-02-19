@@ -14,8 +14,8 @@ import os
 import re
 
 from .constants import (
-    CSV_BASELINE_APPS, CSV_SMDB_APPS, CSV_BARCODES, CSV_DESTINATIONS,
-    CUSTOM_APPLICATION,
+    CSV_BASELINE_APPS, CSV_SMDB_APPS, CSV_BARCODES, CSV_INTERNAL_BARCODES,
+    CSV_DESTINATIONS, CUSTOM_APPLICATION,
 )
 
 logger = logging.getLogger(__name__)
@@ -51,6 +51,13 @@ class DataManager:
         self.destination_descriptions = {}  # Format: {destination: description}
         self.barcodes = {}  # Format: {barcode_num: sequence}
         
+        # Internal barcode mappings
+        self.barcodes_internal = {}  # Format: {UG_ID: sequence}
+        self.z_to_ug = {}  # Format: {Z_barcode: UG_ID}
+        self.ug_to_z = {}  # Format: {UG_ID: Z_barcode}
+        self.internal_barcodes_available = False
+        self.internal_mode = False  # Track if internal barcode mode is active
+        
         # Create config directory if it doesn't exist
         if not os.path.exists(self.config_dir):
             os.makedirs(self.config_dir)
@@ -62,6 +69,7 @@ class DataManager:
         self.load_destinations()
         self.load_applications()
         self.load_barcodes()
+        self.load_internal_barcodes()
     
     def _load_csv_with_encoding(self, filepath):
         """
@@ -383,3 +391,44 @@ class DataManager:
                     writer.writerow([barcode_num, sequence])
         except Exception as e:
             logger.error("Error saving barcodes: %s", e)
+    
+    def load_internal_barcodes(self):
+        """Load internal barcode mappings from CSV file if available."""
+        internal_barcodes_file = os.path.join(self.config_dir, CSV_INTERNAL_BARCODES)
+        
+        if not os.path.exists(internal_barcodes_file):
+            logger.info("Internal barcodes file not found. Internal barcode mode disabled.")
+            self.internal_barcodes_available = False
+            return
+        
+        try:
+            with open(internal_barcodes_file, 'r', newline='', encoding='utf-8') as f:
+                reader = csv.DictReader(f)
+                for row in reader:
+                    ug_id = row.get('UG', '').strip()
+                    z_barcode = row.get('Index_Barcode_Num', '').strip()
+                    sequence = row.get('Index_Barcode_Sequence', '').strip()
+                    
+                    if not ug_id or not sequence:
+                        continue
+                    
+                    # Store UG barcode and sequence
+                    self.barcodes_internal[ug_id] = sequence
+                    
+                    # Create bidirectional mapping if Z barcode exists
+                    if z_barcode:
+                        self.z_to_ug[z_barcode] = ug_id
+                        self.ug_to_z[ug_id] = z_barcode
+            
+            self.internal_barcodes_available = True
+            logger.info("Loaded %d internal barcodes (%d with Z mappings)", 
+                       len(self.barcodes_internal), len(self.z_to_ug))
+        except Exception as e:
+            logger.warning("Error loading internal barcodes: %s. Internal barcode mode disabled.", e)
+            self.internal_barcodes_available = False
+    
+    def get_active_barcodes(self):
+        """Return the currently active barcode dictionary based on mode."""
+        if self.internal_mode and self.internal_barcodes_available:
+            return self.barcodes_internal
+        return self.barcodes

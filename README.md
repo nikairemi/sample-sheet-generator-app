@@ -41,6 +41,13 @@ A robust, production-ready GUI application for generating sample sheets for sequ
 - **Professional Package Structure**: Proper Python package with installable setup
 - **Menu Bar**: File/Edit/Help menu bar with keyboard shortcut hints for Import, Export, Undo/Redo, and About
 - **Import Validation**: Warning shown when an imported CSV is missing required columns
+- **Internal Barcode Mode**: 
+  - Toggle between external (Z####) and internal (UG-###) barcode IDs via Edit menu
+  - Automatically available when `internalbarcodes.csv` is present in the config folder
+  - Smart bidirectional conversion with validation for barcodes without external equivalents
+  - When converting from internal to external, samples with no Z equivalent are preserved with a warning popup
+  - Dropdown menus instantly update to show the appropriate barcode set for the current mode
+  - Mode state is persisted between sessions
 - **Undo Stack Cap**: Undo/redo history capped at 50 steps to prevent unbounded memory use
 
 ## Requirements
@@ -121,7 +128,7 @@ sample-sheet-generator-app/
 │   └── test_services.py             # Unit tests for sample_service & io_service
 │
 └── sample_sheet_generator/          # Main package
-    ├── __init__.py                  # Package initialization (v1.3.6)
+    ├── __init__.py                  # Package initialization (v1.4.0)
     ├── constants.py                 # Centralised constants — column names, glyphs, defaults
     ├── __main__.py                  # Entry point for -m execution
     ├── app.py                       # Thin compositor — wires panels & callbacks
@@ -284,6 +291,16 @@ Nika Iremadze
 Date: February 15, 2026
 
 ## Version History
+
+### 1.4.0 (February 19, 2026)
+- **Internal Barcode Mode**: New Edit menu toggle to switch between external (Z####) and internal (UG-###) barcode identifiers
+  - Feature only available when `internalbarcodes.csv` is present in the config folder
+  - Bidirectional conversion with smart validation — samples with no Z equivalent are preserved during conversion
+  - All dropdown menus (input row and inline editor) instantly reflect the current barcode mode
+  - Conversion warning popup lists any samples that cannot be converted due to missing equivalents
+  - Mode state is persisted in settings and restored on app launch
+- **Window positioning**: Application window now reliably opens on top of other windows on macOS using platform-specific activation
+- **Debug logging**: Enhanced logging for internal barcode mode toggle and conversion operations
 
 ### 1.3.6 (February 18, 2026)
 - **Autocomplete popup focus fix**: Fixed macOS issue where UI froze after selecting from the barcode autocomplete dropdown — now properly returns focus to the main window
