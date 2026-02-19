@@ -298,6 +298,10 @@ class SamplesSection(ttk.LabelFrame):
 
     def add_sample(self):
         """Validate inputs, build a sample dict, and add it to the tree."""
+        # Sync barcode sequence from the lookup table before reading values,
+        # in case <<ComboboxSelected>> didn't fire (e.g. autocomplete popup).
+        self._on_barcode_change()
+
         # Read base field values from the input row
         sid = self.sample_id_entry.get().strip()
         lib = self.library_name_entry.get().strip()
@@ -326,6 +330,21 @@ class SamplesSection(ttk.LabelFrame):
             messagebox.showwarning("Validation Error",
                                    "Index_Barcode_Sequence is required.")
             return
+
+        # --- Cross-check barcode number against the known sequence ---
+        # The sequence field can lag behind when the user types and selects
+        # from the autocomplete popup without the <<ComboboxSelected>> event
+        # firing reliably.  Re-derive the sequence here as the authoritative
+        # source of truth.
+        if bc_num in self.data_manager.barcodes:
+            expected_seq = self.data_manager.barcodes[bc_num]
+            if bc_seq != expected_seq:
+                # Auto-correct the stale sequence silently and continue
+                bc_seq = expected_seq
+                self.barcode_sequence_entry.config(state='normal')
+                self.barcode_sequence_entry.delete(0, tk.END)
+                self.barcode_sequence_entry.insert(0, bc_seq)
+                self.barcode_sequence_entry.config(state='readonly')
 
         # --- Gather optional column values from input widgets ---
         opt_vals = {}

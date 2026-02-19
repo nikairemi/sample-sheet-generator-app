@@ -308,7 +308,14 @@ class InlineEditManager:
                 self._on_edit_complete()
 
         def on_return(e):
-            if var.get().strip() in options:
+            new_val = var.get().strip()
+            if new_val in options:
+                on_select(e)
+            elif col_name == COL_BARCODE_NUM and new_val in self.data_manager.barcodes:
+                # Typed value matches a known barcode but wasn't selected via
+                # the dropdown — treat it as a valid selection so the sequence
+                # is still auto-filled correctly.
+                var.set(new_val)
                 on_select(e)
 
         editor.bind('<<ComboboxSelected>>', on_select)

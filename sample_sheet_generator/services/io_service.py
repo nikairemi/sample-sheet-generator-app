@@ -37,7 +37,6 @@ def _write_header_section(writer):
     build_version = APP_VERSION
     
     writer.writerow(["[Header]"])
-    writer.writerow(["Field", "Value"])
     writer.writerow(["Author", author])
     writer.writerow(["Build Version", build_version])
     writer.writerow(["Date", date])

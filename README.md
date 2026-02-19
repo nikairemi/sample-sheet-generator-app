@@ -121,7 +121,7 @@ sample-sheet-generator-app/
 │   └── test_services.py             # Unit tests for sample_service & io_service
 │
 └── sample_sheet_generator/          # Main package
-    ├── __init__.py                  # Package initialization (v1.3.5)
+    ├── __init__.py                  # Package initialization (v1.3.6)
     ├── constants.py                 # Centralised constants — column names, glyphs, defaults
     ├── __main__.py                  # Entry point for -m execution
     ├── app.py                       # Thin compositor — wires panels & callbacks
@@ -284,6 +284,11 @@ Nika Iremadze
 Date: February 15, 2026
 
 ## Version History
+
+### 1.3.6 (February 18, 2026)
+- **Autocomplete popup focus fix**: Fixed macOS issue where UI froze after selecting from the barcode autocomplete dropdown — now properly returns focus to the main window
+- **Barcode validation**: Added double-check when adding samples to ensure Index_Barcode_Num matches Index_Barcode_Sequence from the lookup table, auto-correcting if out of sync
+- **Inline editor robustness**: Barcode selection in inline editor now correctly auto-fills sequence even when typed directly without dropdown selection
 
 ### 1.3.5 (February 18, 2026)
 - **[Header] section in exports**: All exported sample sheets now include a [Header] section with Author (system username), Build Version, and Date (format: field in column 1, value in column 2)

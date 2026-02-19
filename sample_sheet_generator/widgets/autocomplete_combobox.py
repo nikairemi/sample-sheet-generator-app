@@ -91,7 +91,12 @@ class AutocompleteCombobox(ttk.Combobox):
                 self.event_generate('<<ComboboxSelected>>')
                 self._hide_popup()
                 self.icursor(tk.END)
-                self.focus_set()
+                # On macOS, destroying an overrideredirect Toplevel doesn't
+                # automatically return focus to the parent window, causing the
+                # UI to appear frozen. Force focus back to the main window first,
+                # then move it to this widget.
+                self.winfo_toplevel().focus_force()
+                self.after(10, self.focus_set)
 
         lb.bind('<ButtonRelease-1>', _on_lb_click)
 
@@ -147,6 +152,8 @@ class AutocompleteCombobox(ttk.Combobox):
                     self.set(lb.get(sel[0]))
                     self.event_generate('<<ComboboxSelected>>')
                 self._hide_popup()
+                self.winfo_toplevel().focus_force()
+                self.after(10, self.focus_set)
             return
 
         # Down arrow moves selection down in popup (or opens it)
