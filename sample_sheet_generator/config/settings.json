@@ -12,5 +12,5 @@
   "smdb_base_url": "",
   "cr0id": "CR0-787",
   "optional_columns": [],
-  "internal_barcode_mode": false
+  "internal_barcode_mode": true
 }

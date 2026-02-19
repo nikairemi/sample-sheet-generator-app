@@ -23,14 +23,14 @@ from .constants import (
     APP_TITLE, APP_GEOMETRY, APP_VERSION,
     SETTINGS_FILENAME, LOG_FORMAT,
     COL_APP_TYPE, COL_SAMPLE_BY_BARCODE, COL_BARCODE_NUM, COL_BARCODE_SEQ,
-    COL_SAMPLE_ID,
+    COL_SAMPLE_ID, COL_LIBRARY_NAME,
 )
 from .data_manager import DataManager
 from .panels.global_section import GlobalSection
 from .panels.column_management import ColumnManagementSection
 from .panels.samples_section import SamplesSection
 from .services.io_service import export_sample_sheet
-from .services.sample_service import find_duplicates
+from .services.sample_service import find_duplicates, find_invalid_characters, clean_special_characters
 from .services import settings_service
 
 # Configure logging once at startup
@@ -202,6 +202,32 @@ class SampleSheetGenerator:
         except Exception as e:
             logger.exception(f"ERROR in _toggle_internal_barcode_mode: {e}")
             messagebox.showerror("Error", f"Error toggling internal barcode mode: {e}")
+    
+    def _enable_internal_barcode_mode(self):
+        """
+        Enable internal barcode mode programmatically.
+        Called when internal barcodes are detected during paste/import.
+        """
+        try:
+            if not self.data_manager.internal_barcodes_available:
+                logger.warning("Internal barcodes not available")
+                return
+            
+            logger.info("=== Enabling Internal Barcode Mode ===")
+            
+            # Set the checkbox state
+            self.internal_mode_var.set(True)
+            
+            # Set the mode flag
+            self.data_manager.internal_mode = True
+            
+            # Convert existing Z barcodes to UG
+            self._convert_barcodes_z_to_ug()
+            
+            logger.info("=== Internal Barcode Mode Enabled ===")
+        except Exception as e:
+            logger.exception(f"ERROR in _enable_internal_barcode_mode: {e}")
+            messagebox.showerror("Error", f"Error enabling internal barcode mode: {e}")
     
     def _convert_barcodes_z_to_ug(self):
         """Convert all Z barcodes to UG IDs where mappings exist."""
@@ -417,6 +443,7 @@ Check Help → ReadMe File for detailed technical documentation.
             get_current_application=self.global_section.get_current_application,
             on_global_import=self._on_global_import,
             on_columns_detected=self._on_columns_detected,
+            on_enable_internal_mode=self._enable_internal_barcode_mode,
         )
         self.samples_section.grid(row=2, column=0, sticky='nsew', pady=(0, 10))
         self.samples_section.bind_root(self.root)
@@ -498,6 +525,55 @@ Check Help → ReadMe File for detailed technical documentation.
                 for bc in dup_info['barcode_duplicates']:
                     msg += f"  - {bc}\n"
             msg += "\nPlease fix duplicates before exporting."
+            messagebox.showerror("Export Error", msg)
+            return
+        
+        # Check for special characters and offer to auto-fix
+        invalid_info = find_invalid_characters(samples)
+        if invalid_info['invalid_sample_ids'] or invalid_info['invalid_library_names']:
+            msg = "Special characters detected!\n\n"
+            msg += "Only letters, numbers, hyphens (-), underscores (_), and periods (.) are allowed.\n\n"
+            if invalid_info['invalid_sample_ids']:
+                msg += f"Invalid Sample_IDs ({len(invalid_info['invalid_sample_ids'])}):\n"
+                for sid in invalid_info['invalid_sample_ids'][:10]:  # Show first 10
+                    msg += f"  - {sid}\n"
+                if len(invalid_info['invalid_sample_ids']) > 10:
+                    msg += f"  ... and {len(invalid_info['invalid_sample_ids']) - 10} more\n"
+            if invalid_info['invalid_library_names']:
+                msg += f"\nInvalid Library_names ({len(invalid_info['invalid_library_names'])}):\n"
+                for lib in invalid_info['invalid_library_names'][:10]:  # Show first 10
+                    msg += f"  - {lib}\n"
+                if len(invalid_info['invalid_library_names']) > 10:
+                    msg += f"  ... and {len(invalid_info['invalid_library_names']) - 10} more\n"
+            msg += "\nWould you like to automatically remove special characters and export?"
+            
+            response = messagebox.askyesno("Special Characters Detected", msg, icon='warning')
+            if not response:
+                return
+            
+            # Auto-fix: remove special characters from invalid fields
+            for sample in samples:
+                if sample.get(COL_SAMPLE_ID) in invalid_info['invalid_sample_ids']:
+                    sample[COL_SAMPLE_ID] = clean_special_characters(sample[COL_SAMPLE_ID])
+                if sample.get(COL_LIBRARY_NAME) in invalid_info['invalid_library_names']:
+                    sample[COL_LIBRARY_NAME] = clean_special_characters(sample[COL_LIBRARY_NAME])
+
+        # Block export if any Index_Barcode_Num is missing
+        empty_barcodes = []
+        for idx, sample in enumerate(samples):
+            barcode = sample.get(COL_BARCODE_NUM, '').strip()
+            if not barcode:
+                sample_id = sample.get(COL_SAMPLE_ID, f'Row {idx + 1}')
+                empty_barcodes.append(sample_id)
+        
+        if empty_barcodes:
+            msg = "Cannot export: Missing Index_Barcode_Num!\n\n"
+            msg += f"The following {len(empty_barcodes)} sample(s) have no barcode:\n"
+            for sid in empty_barcodes[:10]:  # Show first 10
+                msg += f"  - {sid}\n"
+            if len(empty_barcodes) > 10:
+                msg += f"  ... and {len(empty_barcodes) - 10} more\n"
+            msg += "\nPlease assign barcodes to all samples before exporting."
             messagebox.showerror("Export Error", msg)
             return
 

@@ -13,9 +13,10 @@ logger = logging.getLogger(__name__)
 
 from ..widgets.autocomplete_combobox import AutocompleteCombobox
 from ..services.sample_service import (
-    validate_sample_id, build_sample_data, find_duplicates,
+    validate_sample_id, validate_library_name, build_sample_data, find_duplicates,
+    find_invalid_characters,
 )
-from ..services.io_service import parse_import_csv, parse_clipboard
+from ..services.io_service import parse_import_csv, parse_clipboard, normalize_barcode_num
 from ..constants import (
     COL_SELECT, COL_SAMPLE_ID, COL_LIBRARY_NAME,
     COL_BARCODE_NUM, COL_BARCODE_SEQ, CORE_COLUMNS,
@@ -39,6 +40,9 @@ class SamplesSection(ttk.LabelFrame):
         on_columns_detected: ``callable(extra_columns: list[str])`` —
             invoked when an import CSV contains optional column headers
             not yet added.
+        on_enable_internal_mode: ``callable()`` — invoked when internal
+            barcode mode should be enabled (e.g., when internal barcodes
+            are detected during paste/import).
     """
 
     def __init__(self, master, data_manager, *,
@@ -46,6 +50,7 @@ class SamplesSection(ttk.LabelFrame):
                  get_current_application,
                  on_global_import=None,
                  on_columns_detected=None,
+                 on_enable_internal_mode=None,
                  **kwargs):
         super().__init__(master, text="[Samples] Section - Sample Data",
                          padding="10", **kwargs)
@@ -54,6 +59,7 @@ class SamplesSection(ttk.LabelFrame):
         self._get_current_application = get_current_application
         self._on_global_import = on_global_import
         self._on_columns_detected = on_columns_detected
+        self._on_enable_internal_mode = on_enable_internal_mode
 
         self.samples = []  # backing list of sample dicts
 
@@ -203,6 +209,9 @@ class SamplesSection(ttk.LabelFrame):
         # Duplicate rows get a red background
         self.samples_tree.tag_configure(
             'duplicate', background='#ffcccc', foreground='#cc0000')
+        # Invalid character rows get an orange background
+        self.samples_tree.tag_configure(
+            'invalid', background='#ffe6cc')
 
         sb = ttk.Scrollbar(tree_frame, orient=tk.VERTICAL,
                            command=self.samples_tree.yview)
@@ -239,7 +248,7 @@ class SamplesSection(ttk.LabelFrame):
         # Sample counter (left-aligned)
         self._sample_count_var = tk.StringVar(value="Samples: 0")
         ttk.Label(sf, textvariable=self._sample_count_var,
-                  font=('TkDefaultFont', 9, 'bold')).grid(
+                  font=('TkDefaultFont', 12, 'bold')).grid(
                       row=0, column=0, sticky=tk.W)
 
         # Duplicate error notice (right-aligned, red)
@@ -320,11 +329,17 @@ class SamplesSection(ttk.LabelFrame):
             messagebox.showwarning(
                 "Validation Error",
                 "Sample_ID can only contain letters, numbers, "
-                "hyphens (-), and underscores (_).")
+                "hyphens (-), underscores (_), and periods (.).")
             return
         if not lib:
             messagebox.showwarning("Validation Error",
                                    "Library_name is required.")
+            return
+        if not validate_library_name(lib):
+            messagebox.showwarning(
+                "Validation Error",
+                "Library_name can only contain letters, numbers, "
+                "hyphens (-), underscores (_), and periods (.).")
             return
         if not bc_num:
             messagebox.showwarning("Validation Error",
@@ -424,6 +439,57 @@ class SamplesSection(ttk.LabelFrame):
             self._update_status()
 
     # ==================================================================
+    # Internal Barcode Detection and Conversion
+    # ==================================================================
+
+    def _has_internal_barcodes(self, samples):
+        """
+        Check if any samples contain internal barcodes (UG-### format).
+        
+        Args:
+            samples: List of sample dictionaries
+            
+        Returns:
+            bool: True if any sample has a UG-### barcode
+        """
+        for sample in samples:
+            barcode_num = sample.get(COL_BARCODE_NUM, '')
+            if barcode_num.startswith('UG-'):
+                return True
+        return False
+    
+    def _convert_internal_to_z_barcodes(self, samples):
+        """
+        Convert internal barcodes (UG-###) to Z#### format using ug_to_z mapping.
+        Updates both barcode number and sequence in place.
+        
+        Args:
+            samples: List of sample dictionaries to modify in place
+            
+        Returns:
+            tuple: (converted_count, unconvertible_count)
+        """
+        converted = 0
+        unconvertible = 0
+        
+        for sample in samples:
+            barcode_num = sample.get(COL_BARCODE_NUM, '')
+            if barcode_num.startswith('UG-'):
+                # Try to convert using ug_to_z mapping
+                z_barcode = self.data_manager.ug_to_z.get(barcode_num)
+                if z_barcode:
+                    # Update barcode number
+                    sample[COL_BARCODE_NUM] = z_barcode
+                    # Update sequence from Z barcodes dictionary
+                    sample[COL_BARCODE_SEQ] = self.data_manager.barcodes.get(z_barcode, '')
+                    converted += 1
+                else:
+                    # Barcode cannot be converted (no mapping exists)
+                    unconvertible += 1
+        
+        return converted, unconvertible
+
+    # ==================================================================
     # Paste / Import
     # ==================================================================
 
@@ -444,10 +510,50 @@ class SamplesSection(ttk.LabelFrame):
             added, skipped = parse_clipboard(
                 text,
                 barcodes=self.data_manager.barcodes,
+                barcodes_internal=self.data_manager.barcodes_internal,
                 optional_columns=self._get_optional_columns(),
                 application_types=self.data_manager.application_types,
                 current_app=app,
             )
+            
+            # Check for internal barcodes when internal mode is OFF
+            if added and not self.data_manager.internal_mode and self._has_internal_barcodes(added):
+                if self.data_manager.internal_barcodes_available:
+                    response = messagebox.askyesno(
+                        "Internal Barcodes Detected",
+                        "Internal barcodes (UG-###) were detected in the pasted data.\n\n"
+                        "Would you like to use internal barcode mode?\n\n"
+                        "• Yes: Enable internal barcode mode and keep UG-### IDs\n"
+                        "• No: Convert to Z#### barcode IDs",
+                        icon='question'
+                    )
+                    
+                    if response:  # User chose Yes - enable internal mode
+                        if self._on_enable_internal_mode:
+                            self._on_enable_internal_mode()
+                    else:  # User chose No - convert to Z barcodes
+                        converted, unconvertible = self._convert_internal_to_z_barcodes(added)
+                        if unconvertible > 0:
+                            messagebox.showwarning(
+                                "Conversion Warning",
+                                f"{unconvertible} internal barcode(s) could not be converted "
+                                f"(no Z#### mapping exists).\n\n"
+                                f"Successfully converted: {converted}"
+                            )
+                else:
+                    # Internal barcodes not available - must convert
+                    messagebox.showinfo(
+                        "Internal Barcodes Detected",
+                        "Internal barcodes (UG-###) were detected, but internal barcode data is not available.\n\n"
+                        "Converting to Z#### barcode IDs..."
+                    )
+                    converted, unconvertible = self._convert_internal_to_z_barcodes(added)
+                    if unconvertible > 0:
+                        messagebox.showwarning(
+                            "Conversion Warning",
+                            f"{unconvertible} internal barcode(s) could not be converted."
+                        )
+            
             added_items = []
             for s in added:
                 tree_vals = [CHECK_OFF,
@@ -468,12 +574,18 @@ class SamplesSection(ttk.LabelFrame):
             if added:
                 msg = f"Successfully pasted {len(added)} sample(s)."
                 if skipped:
-                    msg += f"\n{skipped} row(s) skipped due to validation errors."
+                    msg += f"\n{skipped} row(s) skipped (empty or invalid format)."
+                # Check for validation issues after paste
+                invalid_info = find_invalid_characters(self.samples)
+                if invalid_info['invalid_sample_ids'] or invalid_info['invalid_library_names']:
+                    invalid_count = len(invalid_info['invalid_sample_ids']) + len(invalid_info['invalid_library_names'])
+                    msg += f"\n\nWarning: {invalid_count} entries contain special characters."
+                    msg += "\nThey are highlighted in orange. Check the status bar for details."
                 messagebox.showinfo("Paste Complete", msg)
             elif skipped:
                 messagebox.showwarning(
                     "Paste Failed",
-                    f"All {skipped} row(s) were skipped due to validation errors.")
+                    f"All {skipped} row(s) were skipped (empty or invalid format).")
         except Exception as e:
             messagebox.showerror("Paste Error",
                                  f"Error pasting data: {str(e)}")
@@ -514,6 +626,61 @@ class SamplesSection(ttk.LabelFrame):
             new_cols = [c for c in extra_cols if c not in existing]
             if new_cols and self._on_columns_detected:
                 self._on_columns_detected(new_cols)
+
+            # Auto-fill barcode sequences for any missing sequences
+            for s in csv_samples:
+                barcode_num = s.get(COL_BARCODE_NUM, '')
+                barcode_seq = s.get(COL_BARCODE_SEQ, '')
+                
+                # Normalize barcode number (convert bare numbers like "121" to "UG-121")
+                if barcode_num:
+                    barcode_num = normalize_barcode_num(barcode_num)
+                    s[COL_BARCODE_NUM] = barcode_num
+                
+                if barcode_num and not barcode_seq:
+                    # Check standard barcodes first, then internal
+                    barcode_seq = self.data_manager.barcodes.get(barcode_num, '')
+                    if not barcode_seq:
+                        barcode_seq = self.data_manager.barcodes_internal.get(barcode_num, '')
+                    s[COL_BARCODE_SEQ] = barcode_seq
+
+            # Check for internal barcodes when internal mode is OFF
+            if csv_samples and not self.data_manager.internal_mode and self._has_internal_barcodes(csv_samples):
+                if self.data_manager.internal_barcodes_available:
+                    response = messagebox.askyesno(
+                        "Internal Barcodes Detected",
+                        "Internal barcodes (UG-###) were detected in the imported file.\n\n"
+                        "Would you like to use internal barcode mode?\n\n"
+                        "• Yes: Enable internal barcode mode and keep UG-### IDs\n"
+                        "• No: Convert to Z#### barcode IDs",
+                        icon='question'
+                    )
+                    
+                    if response:  # User chose Yes - enable internal mode
+                        if self._on_enable_internal_mode:
+                            self._on_enable_internal_mode()
+                    else:  # User chose No - convert to Z barcodes
+                        converted, unconvertible = self._convert_internal_to_z_barcodes(csv_samples)
+                        if unconvertible > 0:
+                            messagebox.showwarning(
+                                "Conversion Warning",
+                                f"{unconvertible} internal barcode(s) could not be converted "
+                                f"(no Z#### mapping exists).\n\n"
+                                f"Successfully converted: {converted}"
+                            )
+                else:
+                    # Internal barcodes not available - must convert
+                    messagebox.showinfo(
+                        "Internal Barcodes Detected",
+                        "Internal barcodes (UG-###) were detected, but internal barcode data is not available.\n\n"
+                        "Converting to Z#### barcode IDs..."
+                    )
+                    converted, unconvertible = self._convert_internal_to_z_barcodes(csv_samples)
+                    if unconvertible > 0:
+                        messagebox.showwarning(
+                            "Conversion Warning",
+                            f"{unconvertible} internal barcode(s) could not be converted."
+                        )
 
             # Insert each sample row into the tree
             app = self._get_current_application()
@@ -556,44 +723,70 @@ class SamplesSection(ttk.LabelFrame):
     # ==================================================================
 
     def check_duplicates(self):
-        """Scan all samples for duplicate IDs/barcodes, highlight rows,
-        and update the status-bar error text."""
+        """Scan all samples for duplicate IDs/barcodes and invalid characters,
+        highlight rows, and update the status-bar error text."""
         dup_info = find_duplicates(self.samples)
+        invalid_info = find_invalid_characters(self.samples)
 
         # Clear all existing tags first
         for item in self.samples_tree.get_children():
             self.samples_tree.item(item, tags=())
 
-        # Apply 'duplicate' tag to rows with duplicate Sample_ID or Barcode
+        # Apply tags to rows with issues
         for item in self.samples_tree.get_children():
             vals = self.samples_tree.item(item)['values']
             sid = vals[1]
+            lib = vals[2]
             bc = vals[3]
+            tags = []
+            
+            # Check for duplicates (higher priority - red)
             if (sid in dup_info['sample_id_duplicates']
                     or bc in dup_info['barcode_duplicates']):
-                self.samples_tree.item(item, tags=('duplicate',))
+                tags.append('duplicate')
+            # Check for invalid characters (orange)
+            elif (sid in invalid_info['invalid_sample_ids']
+                    or lib in invalid_info['invalid_library_names']):
+                tags.append('invalid')
+            
+            if tags:
+                self.samples_tree.item(item, tags=tuple(tags))
 
-        # Update the duplicate error notice in the status bar
-        self._update_status(dup_info)
+        # Update the status bar with both duplicate and validation errors
+        self._update_status(dup_info, invalid_info)
 
-        return dup_info
+        return dup_info, invalid_info
 
-    def _update_status(self, dup_info=None):
-        """Refresh the sample counter and duplicate error text."""
+    def _update_status(self, dup_info=None, invalid_info=None):
+        """Refresh the sample counter and error text (duplicates + invalid characters)."""
         # Sample counter
         count = len(self.samples)
         self._sample_count_var.set(f"Samples: {count}")
 
-        # Duplicate error notice
+        # Gather validation errors
         if dup_info is None:
             dup_info = find_duplicates(self.samples)
+        if invalid_info is None:
+            invalid_info = find_invalid_characters(self.samples)
+            
         parts = []
+        
+        # Duplicate errors
         if dup_info['sample_id_duplicates']:
             ids = ', '.join(str(s) for s in dup_info['sample_id_duplicates'])
             parts.append(f"Duplicate Sample IDs: {ids}")
         if dup_info['barcode_duplicates']:
             bcs = ', '.join(str(b) for b in dup_info['barcode_duplicates'])
             parts.append(f"Duplicate Barcodes: {bcs}")
+            
+        # Invalid character errors
+        if invalid_info['invalid_sample_ids']:
+            count_invalid_ids = len(invalid_info['invalid_sample_ids'])
+            parts.append(f"Invalid Sample IDs ({count_invalid_ids} with special characters)")
+        if invalid_info['invalid_library_names']:
+            count_invalid_libs = len(invalid_info['invalid_library_names'])
+            parts.append(f"Invalid Library Names ({count_invalid_libs} with special characters)")
+            
         self._dup_error_var.set('  |  '.join(parts) if parts else '')
 
     # ==================================================================

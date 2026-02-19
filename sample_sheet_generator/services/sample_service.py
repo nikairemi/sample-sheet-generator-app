@@ -18,7 +18,7 @@ def validate_sample_id(sample_id: str) -> bool:
     """
     Validate a Sample_ID string.
 
-    Rules: only letters, numbers, hyphens (``-``), and underscores (``_``).
+    Rules: only letters, numbers, hyphens (``-``), underscores (``_``), and periods (``.``).
 
     Args:
         sample_id: The string to validate.
@@ -28,7 +28,24 @@ def validate_sample_id(sample_id: str) -> bool:
     """
     if not sample_id:
         return False
-    return bool(re.match(r'^[a-zA-Z0-9_-]+$', sample_id))
+    return bool(re.match(r'^[a-zA-Z0-9_.-]+$', sample_id))
+
+
+def validate_library_name(library_name: str) -> bool:
+    """
+    Validate a Library_name string.
+
+    Rules: only letters, numbers, hyphens (``-``), underscores (``_``), and periods (``.``).
+
+    Args:
+        library_name: The string to validate.
+
+    Returns:
+        ``True`` if valid, ``False`` otherwise.
+    """
+    if not library_name:
+        return False
+    return bool(re.match(r'^[a-zA-Z0-9_.-]+$', library_name))
 
 
 def build_sample_data(
@@ -92,3 +109,47 @@ def find_duplicates(samples: List[Dict[str, str]]) -> Dict[str, list]:
         'sample_id_duplicates': [k for k, v in sample_ids.items() if v > 1],
         'barcode_duplicates': [k for k, v in barcodes.items() if v > 1],
     }
+
+
+def find_invalid_characters(samples: List[Dict[str, str]]) -> Dict[str, list]:
+    """
+    Detect Sample_IDs and Library_names with special characters.
+
+    Args:
+        samples: Iterable of dicts with ``Sample_ID`` and ``Library_name`` keys.
+
+    Returns:
+        ``{'invalid_sample_ids': [str, …], 'invalid_library_names': [str, …]}``
+    """
+    invalid_sample_ids = []
+    invalid_library_names = []
+
+    for s in samples:
+        sid = s.get(COL_SAMPLE_ID, '')
+        lib = s.get(COL_LIBRARY_NAME, '')
+        
+        if sid and not validate_sample_id(sid):
+            invalid_sample_ids.append(sid)
+        if lib and not validate_library_name(lib):
+            invalid_library_names.append(lib)
+
+    return {
+        'invalid_sample_ids': invalid_sample_ids,
+        'invalid_library_names': invalid_library_names,
+    }
+
+
+def clean_special_characters(text: str) -> str:
+    """
+    Remove all special characters from a string, keeping only letters,
+    numbers, hyphens, underscores, and periods.
+
+    Args:
+        text: String to clean.
+
+    Returns:
+        Cleaned string with only allowed characters.
+    """
+    if not text:
+        return text
+    return re.sub(r'[^a-zA-Z0-9_.-]', '', text)

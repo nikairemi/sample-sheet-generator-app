@@ -13,8 +13,8 @@ from collections import deque
 from tkinter import ttk, messagebox
 
 from ..widgets.autocomplete_combobox import AutocompleteCombobox
-from ..services.sample_service import validate_sample_id
-from ..constants import MAX_UNDO_DEPTH, CHECK_ON, CHECK_OFF, COL_SELECT, COL_SAMPLE_ID, COL_BARCODE_NUM, COL_BARCODE_SEQ, CORE_COLUMNS
+from ..services.sample_service import validate_sample_id, validate_library_name
+from ..constants import MAX_UNDO_DEPTH, CHECK_ON, CHECK_OFF, COL_SELECT, COL_SAMPLE_ID, COL_LIBRARY_NAME, COL_BARCODE_NUM, COL_BARCODE_SEQ, CORE_COLUMNS
 
 
 class InlineEditManager:
@@ -343,7 +343,14 @@ class InlineEditManager:
                     messagebox.showwarning(
                         "Validation Error",
                         "Sample_ID can only contain letters, numbers, "
-                        "hyphens (-), and underscores (_).")
+                        "hyphens (-), underscores (_), and periods (.).")
+                    return
+            elif col_name == COL_LIBRARY_NAME and new_val:
+                if not validate_library_name(new_val):
+                    messagebox.showwarning(
+                        "Validation Error",
+                        "Library_name can only contain letters, numbers, "
+                        "hyphens (-), underscores (_), and periods (.).")
                     return
             targets = (selected_items if is_multi and not is_base
                        else [item])

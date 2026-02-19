@@ -38,7 +38,7 @@ def _write_header_section(writer):
     
     writer.writerow(["[Header]"])
     writer.writerow(["Author", author])
-    writer.writerow(["Build Version", build_version])
+    writer.writerow(["SSGen Build Version", build_version])
     writer.writerow(["Date", date])
     writer.writerow([])  # Blank line after header
 
@@ -221,8 +221,7 @@ def parse_import_csv(filepath: str) -> Tuple[Dict[str, str], List[Dict[str, str]
                 sid_ascii = ascii_row.get(COL_SAMPLE_ID, '')
                 if not sid_ascii:
                     continue
-                if not validate_sample_id(sid_ascii):
-                    continue
+                # Allow all rows - validation highlighting will show issues
 
                 sample = {
                     COL_SAMPLE_ID: sid_ascii,
@@ -249,12 +248,44 @@ def parse_import_csv(filepath: str) -> Tuple[Dict[str, str], List[Dict[str, str]
 
 
 # ======================================================================
+# HELPER FUNCTIONS
+# ======================================================================
+
+def normalize_barcode_num(barcode_num: str) -> str:
+    """
+    Normalize barcode number - convert bare numbers to UG-### format.
+    
+    Args:
+        barcode_num: Raw barcode number from input (e.g., "121", "UG-121", "Z0001")
+    
+    Returns:
+        Normalized barcode number (e.g., "121" -> "UG-121")
+    
+    Examples:
+        - "121" -> "UG-121"
+        - "UG-121" -> "UG-121" (unchanged)
+        - "Z0001" -> "Z0001" (unchanged)
+        - "" -> "" (unchanged)
+    """
+    if not barcode_num:
+        return barcode_num
+    
+    # If it's just digits, convert to UG-### format
+    if barcode_num.isdigit():
+        return f"UG-{barcode_num}"
+    
+    # Otherwise return as-is (already has prefix or is invalid)
+    return barcode_num
+
+
+# ======================================================================
 # CLIPBOARD PASTE
 # ======================================================================
 
 def parse_clipboard(
     text: str,
     barcodes: Optional[Dict[str, str]] = None,
+    barcodes_internal: Optional[Dict[str, str]] = None,
     optional_columns: Optional[List[Dict]] = None,
     application_types: Optional[Dict[str, str]] = None,
     current_app: str = '',
@@ -264,7 +295,8 @@ def parse_clipboard(
 
     Args:
         text: Raw clipboard string.
-        barcodes: ``{barcode_num: sequence}`` mapping for auto-fill.
+        barcodes: ``{barcode_num: sequence}`` mapping for auto-fill (Z#### barcodes).
+        barcodes_internal: ``{barcode_num: sequence}`` mapping for internal barcodes (UG-### barcodes).
         optional_columns: List of optional column defs.
         application_types: ``{app_name: type}`` mapping.
         current_app: Currently selected application name.
@@ -273,6 +305,7 @@ def parse_clipboard(
         ``(added: list[dict], skipped: int)``
     """
     barcodes = barcodes or {}
+    barcodes_internal = barcodes_internal or {}
     optional_columns = optional_columns or []
     application_types = application_types or {}
 
@@ -295,16 +328,22 @@ def parse_clipboard(
         barcode_num = values[2] if len(values) > 2 else ''
         barcode_seq = values[3] if len(values) > 3 else ''
 
+        # Require at least a sample_id (even if invalid - highlighting will show issues)
         if not sample_id:
             skipped += 1
             continue
-        if not validate_sample_id(sample_id):
-            skipped += 1
-            continue
+        # Allow all rows - validation highlighting will show issues
+
+        # Normalize barcode number (convert bare numbers like "121" to "UG-121")
+        if barcode_num:
+            barcode_num = normalize_barcode_num(barcode_num)
 
         # Auto-fill barcode sequence from lookup table if not provided
+        # Check both standard and internal barcode dictionaries
         if barcode_num and not barcode_seq:
             barcode_seq = barcodes.get(barcode_num, '')
+            if not barcode_seq:
+                barcode_seq = barcodes_internal.get(barcode_num, '')
 
         sample = {
             COL_SAMPLE_ID: sample_id,

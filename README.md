@@ -292,6 +292,26 @@ Date: February 15, 2026
 
 ## Version History
 
+### 1.4.1 (February 19, 2026)
+- **Numeric Barcode Auto-Conversion**: Bare numbers (e.g., "121") are now automatically converted to internal barcode format ("UG-121") when pasting or importing samples
+  - Works in both paste operations and CSV file imports
+  - Properly formatted barcodes (UG-###, Z####) are left unchanged
+  - Sequences auto-fill from the internal barcode database after conversion
+  - Eliminates the need for manual barcode ID reformatting
+- **Smart Internal Barcode Detection**: When internal barcodes (UG-###) are detected during paste/import while internal mode is OFF:
+  - User is prompted to either enable internal barcode mode or convert to Z#### format
+  - Selecting "Yes" automatically enables internal mode and preserves the UG-### identifiers
+  - Selecting "No" attempts bidirectional conversion to Z#### with warnings for unconvertible barcodes
+  - Shows helpful dialog messages explaining what will happen
+- **Enhanced Clipboard/Import Logic**:
+  - `parse_clipboard()` now accepts `barcodes_internal` dictionary for dual-format support
+  - Import logic normalizes all barcode numbers before sequence auto-fill
+  - Bidirectional barcode conversion with comprehensive validation
+- **Documentation Updates**:
+  - QUICKSTART.md expanded with numeric barcode conversion examples
+  - Enhanced internal barcode mode section with practical workflows
+  - Added new section on automatic barcode format normalization
+
 ### 1.4.0 (February 19, 2026)
 - **Internal Barcode Mode**: New Edit menu toggle to switch between external (Z####) and internal (UG-###) barcode identifiers
   - Feature only available when `internalbarcodes.csv` is present in the config folder
