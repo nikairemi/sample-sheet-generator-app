@@ -123,17 +123,20 @@ sample-sheet-generator-app/
 │   ├── build_exe.py                 # PyInstaller build script
 │   └── Start Sample Sheet Generator.bat  # Windows double-click launcher
 │
-├── tests/                           # Test suite
-│   ├── test_app.py                  # Stress tests & validation
-│   └── test_services.py             # Unit tests for sample_service & io_service
+├── tests/                           # Test suite (v1.5: unified unittest-based)
+│   ├── test_app.py                  # Integration & stress tests
+│   ├── test_barcode.py              # Barcode conversion & detection tests
+│   ├── test_validation.py           # Sample ID & library name validation tests
+│   ├── test_ui.py                   # Dropdown consistency & mode switching tests
+│   └── test_services.py             # Unit tests for services (sample, io, undo, etc.)
 │
 └── sample_sheet_generator/          # Main package
-    ├── __init__.py                  # Package initialization (v1.4.0)
+    ├── __init__.py                  # Package initialization
     ├── constants.py                 # Centralised constants — column names, glyphs, defaults
     ├── __main__.py                  # Entry point for -m execution
     ├── app.py                       # Thin compositor — wires panels & callbacks
-    ├── data_manager.py              # CSV config loading (apps, barcodes, destinations)
-    ├── smdb_downloader.py           # SMDB application downloader
+    ├── data_manager.py              # Facade for CSV config loading (via loader services)
+    ├── smdb_downloader.py           # SMDB application downloader with error logging
     │
     ├── widgets/                     # Reusable UI components
     │   ├── __init__.py
@@ -148,16 +151,21 @@ sample-sheet-generator-app/
     │   ├── samples_section.py       # [Samples] table & input row
     │   └── inline_edit.py           # Double-click cell editing engine
     │
-    ├── services/                    # Pure business-logic helpers
+    ├── services/                    # Pure business-logic services (v1.5: expanded)
     │   ├── __init__.py
-    │   ├── io_service.py            # CSV import/export & clipboard parsing
-    │   ├── sample_service.py        # Sample building & duplicate detection
-    │   └── settings_service.py      # Settings load/save (JSON)
+    │   ├── barcode_conversion_service.py  # Z↔UG barcode conversion & detection
+    │   ├── barcode_loader.py             # Barcode CSV loading with bidirectional mapping
+    │   ├── application_loader.py         # Application CSV loading (multi-encoding & SMDB)
+    │   ├── undo_service.py               # UndoRedoStack class for undo/redo
+    │   ├── io_service.py                 # CSV import/export & clipboard parsing
+    │   ├── sample_service.py             # Sample building & duplicate detection
+    │   └── settings_service.py           # Settings load/save (JSON)
     │
     └── config/                      # Configuration files
         ├── baseline_applications.csv # Default application definitions
         ├── applications.csv         # SMDB-downloaded applications (created on demand)
-        ├── barcodes.csv             # Barcode sequences
+        ├── barcodes.csv             # External barcode sequences
+        ├── internalbarcodes.csv     # Internal barcode sequences (optional)
         ├── destinations.csv         # Destination options
         └── settings.json            # Auto-saved user preferences
 ```
@@ -244,22 +252,26 @@ See [QUICKSTART.md](QUICKSTART.md) for more detailed instructions.
 ### Running Tests
 
 ```bash
-# Install development dependencies
-pip install -e .[dev]      # Windows
-pip3 install -e .[dev]     # macOS / Linux
+# Install development dependencies (if not already installed)
+pip install -e .           # Windows
+pip3 install -e .          # macOS / Linux
 
-# Run tests
-python -m pytest tests/    # Windows
-python3 -m pytest tests/   # macOS / Linux
+# Run tests (uses unittest)
+python -m unittest discover tests/ -v    # Windows
+python3 -m unittest discover tests/ -v   # macOS / Linux
+
+# Or run a specific test file
+python -m unittest tests.test_barcode    # Windows
+python3 -m unittest tests.test_barcode   # macOS / Linux
 ```
 
 ### Code Structure
 
-The application uses a modular architecture with three subpackages:
+The application uses a modular, service-oriented architecture with separated concerns:
 
 - **`app.py`**: Thin compositor — creates panels, wires callbacks, handles export
-- **`data_manager.py`**: Loads configuration CSVs (applications, barcodes, destinations)
-- **`smdb_downloader.py`**: Downloads application data from UMA/SMDB platform
+- **`data_manager.py`**: Facade for loading configuration CSVs (applications, barcodes, destinations) via specialized loader services
+- **`smdb_downloader.py`**: Downloads application data from UMA/SMDB platform with error logging
 - **`__main__.py`**: Entry point for `python -m` execution
 - **`__init__.py`**: Package metadata and exports
 
@@ -275,6 +287,10 @@ The application uses a modular architecture with three subpackages:
 - `inline_edit.py`: Double-click cell editing engine with multi-select support
 
 **`services/`** — Pure business logic (no UI):
+- `barcode_conversion_service.py`: Z↔UG barcode conversion and internal barcode detection
+- `barcode_loader.py`: External and internal barcode CSV loading with bidirectional mapping
+- `application_loader.py`: Application CSV loading with multi-encoding support and SMDB parsing
+- `undo_service.py`: Reusable UndoRedoStack class for undo/redo functionality
 - `io_service.py`: CSV import/export and clipboard paste parsing (with import validation)
 - `sample_service.py`: Sample dict building and duplicate detection
 - `settings_service.py`: JSON settings load/save
@@ -288,7 +304,7 @@ MIT License - See LICENSE file for details
 ## Author
 
 Nika Iremadze
-Date: February 15, 2026
+Date: February 20, 2026
 
 ## Version History
 
