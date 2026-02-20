@@ -9,11 +9,11 @@ keeps the SamplesSection panel focused on layout.
 """
 
 import tkinter as tk
-from collections import deque
 from tkinter import ttk, messagebox
 
 from ..widgets.autocomplete_combobox import AutocompleteCombobox
 from ..services.sample_service import validate_sample_id, validate_library_name
+from ..services.undo_service import UndoRedoStack
 from ..constants import MAX_UNDO_DEPTH, CHECK_ON, CHECK_OFF, COL_SELECT, COL_SAMPLE_ID, COL_LIBRARY_NAME, COL_BARCODE_NUM, COL_BARCODE_SEQ, CORE_COLUMNS
 
 
@@ -43,8 +43,7 @@ class InlineEditManager:
         self._tree = None
         self._root = None
         self._inline_editor = None
-        self._undo_stack = deque(maxlen=MAX_UNDO_DEPTH)
-        self._redo_stack = deque(maxlen=MAX_UNDO_DEPTH)
+        self._undo_redo = UndoRedoStack(max_depth=MAX_UNDO_DEPTH)
 
     def bind_tree(self, tree, root):
         """Wire up click, double-click, Escape, and dismiss bindings."""
@@ -386,14 +385,12 @@ class InlineEditManager:
             tree_vals = tuple(self._tree.item(t)['values'])
             sample_copy = dict(samples[idx]) if idx < len(samples) else {}
             snapshots.append((t, idx, tree_vals, sample_copy))
-        self._undo_stack.append({'type': 'edit', 'snapshots': snapshots})
-        self._redo_stack.clear()  # new action invalidates redo history
+        self._undo_redo.push({'type': 'edit', 'snapshots': snapshots})
 
     def push_add_undo(self, items):
         """Record that *items* (tree item IDs) were just inserted,
         so ``undo()`` can remove them."""
-        self._undo_stack.append({'type': 'add', 'items': list(items)})
-        self._redo_stack.clear()  # new action invalidates redo history
+        self._undo_redo.push({'type': 'add', 'items': list(items)})
 
     def push_remove_undo(self, removed_rows):
         """Record that rows were just removed so ``undo()`` can re-insert them.
@@ -402,14 +399,13 @@ class InlineEditManager:
             removed_rows: list of (index, tree_values_tuple, sample_dict_copy)
                           in ascending index order.
         """
-        self._undo_stack.append({'type': 'remove', 'rows': list(removed_rows)})
-        self._redo_stack.clear()
+        self._undo_redo.push({'type': 'remove', 'rows': list(removed_rows)})
 
     def undo(self):
         """Revert the most recent action. Returns True if undone."""
-        if not self._undo_stack:
+        if not self._undo_redo.can_undo:
             return False
-        entry = self._undo_stack.pop()
+        entry = self._undo_redo.pop_undo()
 
         if entry['type'] == 'add':
             # Snapshot the rows being removed so redo can re-insert them
@@ -432,7 +428,7 @@ class InlineEditManager:
                         samples.pop(idx)
                 except Exception:
                     continue
-            self._redo_stack.append({'type': 'add', 'rows': redo_rows})
+            self._undo_redo.push_redo({'type': 'add', 'rows': redo_rows})
         elif entry['type'] == 'remove':
             # Re-insert the rows that were removed
             samples = self._get_samples()
@@ -441,7 +437,7 @@ class InlineEditManager:
                 item_id = self._tree.insert('', idx, values=tree_vals)
                 samples.insert(idx, dict(sample_copy))
                 new_items.append(item_id)
-            self._redo_stack.append({'type': 'remove', 'items': new_items})
+            self._undo_redo.push_redo({'type': 'remove', 'items': new_items})
         else:
             # Snapshot current state for redo before restoring
             redo_snapshots = []
@@ -462,7 +458,7 @@ class InlineEditManager:
                 if idx < len(samples):
                     samples[idx].clear()
                     samples[idx].update(old_sample)
-            self._redo_stack.append({'type': 'edit', 'snapshots': redo_snapshots})
+            self._undo_redo.push_redo({'type': 'edit', 'snapshots': redo_snapshots})
 
         if self._on_edit_complete:
             self._on_edit_complete()
@@ -470,9 +466,9 @@ class InlineEditManager:
 
     def redo(self):
         """Re-apply the most recently undone action. Returns True if redone."""
-        if not self._redo_stack:
+        if not self._undo_redo.can_redo:
             return False
-        entry = self._redo_stack.pop()
+        entry = self._undo_redo.pop_redo()
 
         if entry['type'] == 'add':
             # Re-insert the rows that were removed by undo
@@ -483,7 +479,7 @@ class InlineEditManager:
                 samples.insert(idx, dict(sample_copy))
                 new_items.append(item_id)
             # Push back onto undo stack so it can be undone again
-            self._undo_stack.append({'type': 'add', 'items': new_items})
+            self._undo_redo.push_undo_for_redo({'type': 'add', 'items': new_items})
         elif entry['type'] == 'remove':
             # Redo a removal: snapshot rows then delete them
             samples = self._get_samples()
@@ -504,7 +500,7 @@ class InlineEditManager:
                         samples.pop(idx)
                 except Exception:
                     continue
-            self._undo_stack.append({'type': 'remove', 'rows': undo_rows})
+            self._undo_redo.push_undo_for_redo({'type': 'remove', 'rows': undo_rows})
         else:
             # Snapshot current state for undo before applying redo
             undo_snapshots = []
@@ -525,7 +521,7 @@ class InlineEditManager:
                 if idx < len(samples):
                     samples[idx].clear()
                     samples[idx].update(new_sample)
-            self._undo_stack.append({'type': 'edit', 'snapshots': undo_snapshots})
+            self._undo_redo.push_undo_for_redo({'type': 'edit', 'snapshots': undo_snapshots})
 
         if self._on_edit_complete:
             self._on_edit_complete()
@@ -533,7 +529,7 @@ class InlineEditManager:
 
     @property
     def can_undo(self):
-        return bool(self._undo_stack)
+        return self._undo_redo.can_undo
 
     def _sync(self, item, col_index, new_value):
         """Write a cell change back to the backing samples list."""

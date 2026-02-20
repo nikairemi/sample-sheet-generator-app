@@ -31,6 +31,7 @@ from .panels.column_management import ColumnManagementSection
 from .panels.samples_section import SamplesSection
 from .services.io_service import export_sample_sheet
 from .services.sample_service import find_duplicates, find_invalid_characters, clean_special_characters
+from .services.barcode_conversion_service import convert_z_to_ug, convert_ug_to_z
 from .services import settings_service
 
 # Configure logging once at startup
@@ -231,47 +232,22 @@ class SampleSheetGenerator:
     
     def _convert_barcodes_z_to_ug(self):
         """Convert all Z barcodes to UG IDs where mappings exist."""
-        for sample in self.samples_section.samples:
-            barcode = sample.get(COL_BARCODE_NUM, '')
-            if barcode in self.data_manager.z_to_ug:
-                ug_id = self.data_manager.z_to_ug[barcode]
-                sample[COL_BARCODE_NUM] = ug_id
-                # Update sequence from internal barcodes
-                if ug_id in self.data_manager.barcodes_internal:
-                    sample[COL_BARCODE_SEQ] = self.data_manager.barcodes_internal[ug_id]
-        
-        # Update barcode dropdown to show active barcodes (now UG IDs)
-        active_options = sorted(self.data_manager.get_active_barcodes().keys())
-        self.samples_section.barcode_dropdown.set_completion_list(active_options)
-        
-        # Rebuild tree display
-        self.samples_section.rebuild()
+        convert_z_to_ug(
+            self.samples_section.samples,
+            self.data_manager.z_to_ug,
+            self.data_manager.barcodes_internal,
+        )
+        self._refresh_barcode_ui()
         logger.info("Switched to internal barcode mode (UG IDs)")
-    
+
     def _convert_barcodes_ug_to_z(self):
         """Convert all UG IDs back to Z barcodes where possible, warn about failures."""
-        unconvertible_samples = []
-        
-        logger.info(f"Converting {len(self.samples_section.samples)} samples from UG → Z")
-        for sample in self.samples_section.samples:
-            barcode = sample.get(COL_BARCODE_NUM, '')
-            sample_id = sample.get(COL_SAMPLE_ID, 'Unknown')
-            logger.info(f"  Sample {sample_id}: barcode={barcode}")
-            if barcode.startswith('UG-'):
-                if barcode in self.data_manager.ug_to_z:
-                    z_barcode = self.data_manager.ug_to_z[barcode]
-                    sample[COL_BARCODE_NUM] = z_barcode
-                    logger.info(f"    → Converted to {z_barcode}")
-                    # Update sequence from standard barcodes
-                    if z_barcode in self.data_manager.barcodes:
-                        sample[COL_BARCODE_SEQ] = self.data_manager.barcodes[z_barcode]
-                else:
-                    # Cannot convert - keep UG ID and track sample
-                    logger.info(f"    → No Z equivalent, keeping {barcode}")
-                    unconvertible_samples.append(sample_id)
-            else:
-                logger.info(f"    → Not a UG barcode, skipping")
-        
+        _, unconvertible_samples = convert_ug_to_z(
+            self.samples_section.samples,
+            self.data_manager.ug_to_z,
+            self.data_manager.barcodes,
+        )
+
         # Show warning if any samples couldn't be converted
         if unconvertible_samples:
             sample_list = '\n'.join(f"  • {sid}" for sid in unconvertible_samples)
@@ -281,14 +257,15 @@ class SampleSheetGenerator:
                 f"{sample_list}\n\n"
                 f"These samples will keep their UG IDs."
             )
-        
-        # Update barcode dropdown to show active barcodes (now Z barcodes)
+
+        self._refresh_barcode_ui()
+        logger.info("Switched to external barcode mode (Z IDs)")
+
+    def _refresh_barcode_ui(self):
+        """Update barcode dropdown and rebuild tree after conversion."""
         active_options = sorted(self.data_manager.get_active_barcodes().keys())
         self.samples_section.barcode_dropdown.set_completion_list(active_options)
-        
-        # Rebuild tree display
         self.samples_section.rebuild()
-        logger.info("Switched to external barcode mode (Z IDs)")
 
     def _restart_app(self):
         import sys
@@ -350,6 +327,15 @@ Tab          Move to next cell when editing
 • A red error notice appears at the bottom when duplicates exist
 • You cannot export until all duplicates are resolved
 
+=== INTERNAL BARCODE MODE ===
+
+• Available in Edit menu when internal barcodes are configured
+• Toggle between external (Z####) and internal (UG-###) barcode IDs
+• When enabled, the barcode dropdown shows UG IDs instead of Z barcodes
+• Automatically suggested when you import/paste samples with UG IDs
+• Converts all existing samples' barcodes when toggled
+• Samples with no Z equivalent are preserved with a warning when switching to external mode
+
 === TIPS ===
 
 • Your settings (toggles, values, window size) are saved between sessions
@@ -362,6 +348,13 @@ Tab          Move to next cell when editing
 • Enable SMDB to download application data from the UMA platform
 • Baseline versions become a dropdown when using SMDB data
 • Application descriptions show sequencing/analysis recipes and barcode schema
+
+=== HELP MENU ===
+
+• Instructions  —  This user-friendly guide (you're reading it now)
+• ReadMe File   —  Full technical documentation
+• About         —  Application version and keyboard shortcut reference
+• Restart App   —  Restart the application (useful if it freezes)
 
 === NEED MORE HELP? ===
 

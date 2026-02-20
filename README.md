@@ -292,6 +292,22 @@ Date: February 15, 2026
 
 ## Version History
 
+### 1.5.0 (February 20, 2026)
+- **Architectural Refactoring**: Major code cleanup and service layer extraction for improved maintainability
+  - **New barcode_conversion_service.py**: Pure functions for Z↔UG barcode conversion (`convert_z_to_ug()`, `convert_ug_to_z()`, `detect_internal_barcodes()`, `count_internal_barcodes()`)
+  - **New undo_service.py**: Reusable `UndoRedoStack` class with automatic pruning (maxlen=50), replacing inline deque code
+  - **New application_loader.py**: Application CSV loading with multi-encoding support and SMDB format parsing
+  - **New barcode_loader.py**: External and internal barcode CSV loading with bidirectional mapping
+  - **DataManager refactored**: Now a lean facade delegating to specialized loader services
+- **Improved Error Handling**: SMDB downloader now logs warnings instead of silently swallowing exceptions
+- **Test Consolidation**: Reorganized 9 test files into 5 focused test modules:
+  - `test_barcode.py`: All barcode conversion and detection tests
+  - `test_validation.py`: Sample ID and library name validation tests
+  - `test_ui.py`: Dropdown consistency and mode switching tests
+  - `test_services.py`: Service layer unit tests including new UndoRedoStack tests
+  - `test_app.py`: Integration and stress tests
+- **Code Documentation**: Comprehensive inline comments added to all new service modules with usage examples
+
 ### 1.4.2 (February 19, 2026)
 - **Bug Fix: Baseline Version Application Type Update**: Fixed issue where changing baseline version in SMDB mode did not dynamically update the application_type field in the samples input area
   - Added version-specific application type storage: `application_version_types` dictionary maps (app_name, version) → application_type

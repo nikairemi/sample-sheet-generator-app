@@ -2,11 +2,11 @@
   "destination_enabled": true,
   "baseline_enabled": true,
   "cr0id_enabled": true,
-  "md5_enabled": true,
+  "md5_enabled": false,
   "smdb_enabled": true,
   "destination": "customer",
   "destination_custom": "",
-  "application": "10x VisiumHD Test",
+  "application": "Genentech Polishing",
   "application_custom": "",
   "baseline_version": "0.0.0.0.2",
   "smdb_base_url": "",
@@ -40,6 +40,7 @@
         "scRNA_GEX_10x_5prime_v2",
         "scRNA_GEX_10x_5prime_v3",
         "scRNA_GEX_10x_flex",
+        "scRNA_GEX_10x_flex_v2",
         "scRNA_GEX_scale_quantum",
         "scRNA_PLEX_scale_quantum",
         "scRNA_Parse_v3",
@@ -52,5 +53,5 @@
       ]
     }
   ],
-  "internal_barcode_mode": true
+  "internal_barcode_mode": false
 }

@@ -17,9 +17,13 @@ Author: Nika Iremadze
 
 import csv
 import json
+import logging
 import os
 import requests
 import urllib3
+
+# Configure module logger
+logger = logging.getLogger(__name__)
 
 # Suppress InsecureRequestWarning for self-signed certs
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
@@ -176,8 +180,17 @@ def download_applications(email, password, output_path, progress_callback=None,
                                     value = json.dumps(value)
                                 row[key] = value
                                 extra_fields.add(key)
-                    except Exception:
-                        pass  # skip detail errors silently
+                        else:
+                            logger.warning(
+                                "Failed to fetch details for app %s (HTTP %d)",
+                                app_id, detail_resp.status_code
+                            )
+                    except requests.exceptions.Timeout:
+                        logger.warning("Timeout fetching details for app %s", app_id)
+                    except requests.exceptions.RequestException as e:
+                        logger.warning("Request error fetching details for app %s: %s", app_id, e)
+                    except Exception as e:
+                        logger.warning("Unexpected error fetching details for app %s: %s", app_id, e)
 
                 rows.append(row)
                 processed += 1
