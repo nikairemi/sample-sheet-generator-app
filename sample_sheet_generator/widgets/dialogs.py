@@ -64,7 +64,7 @@ class SMDBDownloadDialog(CenteredDialog):
     """
 
     def __init__(self, master, *, initial_url='',
-                 download_callback=None, on_success=None):
+                 download_callback, on_success=None):
         super().__init__(master, title="Download Applications from SMDB",
                          width=480, height=260)
         self._download_callback = download_callback
