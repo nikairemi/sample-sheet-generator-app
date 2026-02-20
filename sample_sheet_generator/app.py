@@ -276,10 +276,12 @@ class SampleSheetGenerator:
 
     def _restart_app(self):
         """Restart the application by re-executing the Python script."""
+        # Persist current UI state (toggles, columns, field values) before restarting
+        self._save_settings()
         import sys
         import os
         python = sys.executable
-        os.execl(python, python, *sys.argv)
+        os.execl(python, python, *sys.argv)  # Replace current process with fresh instance
 
     def _show_instructions(self):
         """Show user-friendly instructions in a scrollable window."""
@@ -415,14 +417,45 @@ Check Help → ReadMe File for detailed technical documentation.
 
     def _build_ui(self):
         """Create the main layout: Global → Columns → Samples → Buttons."""
-        main_frame = ttk.Frame(self.root, padding="10")
-        main_frame.grid(row=0, column=0, sticky='nsew')
-
-        # Allow the window and main frame to stretch with resizing
+        # Container frame holds the canvas and vertical scrollbar with proper layout
+        container = ttk.Frame(self.root)
+        container.grid(row=0, column=0, sticky='nsew')
+        
+        # Configure grid weights for proper resizing behavior
         self.root.columnconfigure(0, weight=1)
         self.root.rowconfigure(0, weight=1)
+        container.columnconfigure(0, weight=1)  # Canvas expands horizontally
+        container.rowconfigure(0, weight=1)    # Canvas expands vertically
+        
+        # Canvas widget enables vertical scrolling of content
+        self.canvas = tk.Canvas(container, highlightthickness=0)
+        self.canvas.grid(row=0, column=0, sticky='nsew')
+        
+        # Vertical scrollbar integrated with canvas
+        v_scrollbar = ttk.Scrollbar(container, orient=tk.VERTICAL, command=self.canvas.yview)
+        v_scrollbar.grid(row=0, column=1, sticky='ns')
+        self.canvas.configure(yscrollcommand=v_scrollbar.set)
+        
+        # Interior frame holds all UI panels (Global, Columns, Samples, Buttons)
+        main_frame = ttk.Frame(self.canvas, padding="10")
+        self.canvas_window = self.canvas.create_window((0, 0), window=main_frame, anchor='nw')
+        
+        # Configure layout: row 2 (samples) gets expandable space
         main_frame.columnconfigure(0, weight=1)
-        main_frame.rowconfigure(2, weight=1)  # Samples section gets extra space
+        main_frame.rowconfigure(2, weight=1)
+        
+        # Dynamically update canvas scroll region when content size changes
+        def _on_frame_configure(event=None):
+            self.canvas.configure(scrollregion=self.canvas.bbox('all'))
+        
+        main_frame.bind('<Configure>', _on_frame_configure)
+        
+        # Stretch interior frame to match canvas width for consistent layout
+        def _on_canvas_configure(event):
+            canvas_width = event.width
+            self.canvas.itemconfig(self.canvas_window, width=canvas_width)
+        
+        self.canvas.bind('<Configure>', _on_canvas_configure)
 
         # --- [Global] section ---
         self.global_section = GlobalSection(
@@ -456,7 +489,32 @@ Check Help → ReadMe File for detailed technical documentation.
 
         ttk.Button(btn_frame, text="Export Sample Sheet",
                    command=self._export).pack(side=tk.RIGHT, padx=5)
-        # Removed Manage Config Files button
+        
+        # Enable mousewheel scrolling AFTER all widgets are created
+        self._bind_mousewheel()
+
+    def _bind_mousewheel(self):
+        """Bind mousewheel/trackpad scrolling to canvas for all platforms."""
+        def _on_mousewheel(event):
+            # Scroll canvas vertically based on wheel/trackpad movement
+            self.canvas.yview_scroll(int(-1 * (event.delta / 120)), "units")
+        
+        def _on_linux_scroll_up(event):
+            self.canvas.yview_scroll(-1, "units")
+        
+        def _on_linux_scroll_down(event):
+            self.canvas.yview_scroll(1, "units")
+        
+        # Bind to canvas itself
+        self.canvas.bind("<MouseWheel>", _on_mousewheel)
+        self.canvas.bind("<Button-4>", _on_linux_scroll_up)
+        self.canvas.bind("<Button-5>", _on_linux_scroll_down)
+        
+        # Also bind at root level with bind_all for global coverage
+        # This ensures scrolling works when mouse is over any child widget
+        self.root.bind_all("<MouseWheel>", _on_mousewheel)
+        self.root.bind_all("<Button-4>", _on_linux_scroll_up)
+        self.root.bind_all("<Button-5>", _on_linux_scroll_down)
 
     # ==================================================================
     # Inter-panel callbacks
@@ -621,11 +679,11 @@ Check Help → ReadMe File for detailed technical documentation.
         try:
             system = platform.system()
             if system == "Windows":
-                os.startfile(config_path)
-            elif system == "Darwin":
-                subprocess.run(["open", config_path])
-            else:
-                subprocess.run(["xdg-open", config_path])
+                os.startfile(config_path)  # type: ignore  # Windows-only method
+            elif system == "Darwin":  # macOS
+                subprocess.run(["open", config_path], check=False)
+            else:  # Linux
+                subprocess.run(["xdg-open", config_path], check=False)
         except Exception as e:
             messagebox.showinfo(
                 "Config Location",
@@ -645,23 +703,33 @@ Check Help → ReadMe File for detailed technical documentation.
         s = settings_service.load_settings(self._settings_path())
         if not s:
             return
-        # Restore global panel toggles and field values
+        # Restore global section state (application, destination, toggles, etc.)
         self.global_section.set_state(s)
-        # Restore optional columns (application_type, sample_by_barcode, etc.)
+        # Restore optional columns list (application_type, sample_by_barcode, custom columns)
         if 'optional_columns' in s:
             self.column_section.set_state(s['optional_columns'])
-        # Restore internal barcode mode
+        # Restore internal barcode mode if available
         if 'internal_barcode_mode' in s and self.data_manager.internal_barcodes_available:
             self.internal_mode_var.set(s['internal_barcode_mode'])
             if s['internal_barcode_mode']:
                 self.data_manager.internal_mode = True
                 self._convert_barcodes_z_to_ug()
+        
+        # Restore samples tree height
+        if 'samples_tree_height' in s:
+            self.samples_section.set_tree_height(s['samples_tree_height'])
+        
+        # Force layout update to ensure all restored widgets are properly rendered
+        self.root.update_idletasks()
+        # Recalculate canvas scroll region after widgets are laid out
+        self.canvas.configure(scrollregion=self.canvas.bbox('all'))
 
     def _save_settings(self):
         """Persist current UI state to disk for next launch."""
         s = self.global_section.get_state()
         s['optional_columns'] = self.column_section.get_state()
         s['internal_barcode_mode'] = self.internal_mode_var.get()
+        s['samples_tree_height'] = self.samples_section.get_tree_height()
         settings_service.save_settings(self._settings_path(), s)
 
     def _on_close(self):

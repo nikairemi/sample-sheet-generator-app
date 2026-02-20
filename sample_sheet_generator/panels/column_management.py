@@ -152,8 +152,10 @@ class ColumnManagementSection(ttk.LabelFrame):
         return any(c['name'] == name for c in self.optional_columns)
 
     def _notify(self):
-        """Refresh display and inform the parent that columns changed."""
-        self._refresh_display()
+        """Refresh display and notify parent callback when columns change."""
+        self._refresh_display()  # Update the "Active columns" label display
+        self.update_idletasks()  # Force tkinter to render layout changes
+        # Trigger parent callback to rebuild samples tree with new columns
         if self._on_columns_changed:
             self._on_columns_changed()
 

@@ -1,0 +1,250 @@
+# Changelog
+
+All notable changes to the Ultima UG100 Sample Sheet Generator will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.5.1] - 2026-02-20
+
+### Added
+- Vertical scrollbar to main GUI window for improved navigation on smaller screens
+- Scrollable canvas wrapper around all main sections (Global, Column Management, Samples)
+- Dynamic scroll region that automatically adjusts when content changes
+- **Resizable samples table**: Drag the resize grip below the samples treeview to expand/collapse the table vertically
+- Mousewheel support for scrolling (works with scrollbar interaction)
+- Settings persistence now saves before app restart via menu
+- Samples table height is persisted across app restarts
+
+### Fixed
+- Settings now properly persist when using "Restart App" from Help menu
+- Canvas scroll region now updates correctly when loading saved settings
+- Optional columns now display immediately on app launch (no interaction needed)
+- Improved UI refresh mechanism for better widget rendering after settings load
+
+### Changed
+- Cleaned up code with comprehensive inline comments
+- Improved error handling for platform-specific operations (config folder opening)
+- Simplified mousewheel binding implementation for better cross-platform compatibility
+
+## [1.5.0] - 2026-02-20
+
+### Changed
+- **Architectural Refactoring**: Major code cleanup and service layer extraction for improved maintainability
+  - **New barcode_conversion_service.py**: Pure functions for Z↔UG barcode conversion (`convert_z_to_ug()`, `convert_ug_to_z()`, `detect_internal_barcodes()`, `count_internal_barcodes()`)
+  - **New undo_service.py**: Reusable `UndoRedoStack` class with automatic pruning (maxlen=50), replacing inline deque code
+  - **New application_loader.py**: Application CSV loading with multi-encoding support and SMDB format parsing
+  - **New barcode_loader.py**: External and internal barcode CSV loading with bidirectional mapping
+  - **DataManager refactored**: Now a lean facade delegating to specialized loader services
+- **Improved Error Handling**: SMDB downloader now logs warnings instead of silently swallowing exceptions
+- **Test Consolidation**: Reorganized 9 test files into 5 focused test modules:
+  - `test_barcode.py`: All barcode conversion and detection tests
+  - `test_validation.py`: Sample ID and library name validation tests
+  - `test_ui.py`: Dropdown consistency and mode switching tests
+  - `test_services.py`: Service layer unit tests including new UndoRedoStack tests
+  - `test_app.py`: Integration and stress tests
+- **Code Documentation**: Comprehensive inline comments added to all new service modules with usage examples
+
+## [1.4.2] - 2026-02-19
+
+### Fixed
+- **Baseline Version Application Type Update**: Fixed issue where changing baseline version in SMDB mode did not dynamically update the application_type field in the samples input area
+  - Added version-specific application type storage: `application_version_types` dictionary maps (app_name, version) → application_type
+  - GlobalSection now has `get_baseline_version()` method
+  - SamplesSection.update_application_type() now accepts optional version parameter and checks version-specific types first
+  - Application type now updates immediately when users change baseline version
+- **SMDB v1.9.0.0 Sequencing Recipe**: Applications with version 1.9.0.0 now display the actual value from the "Param - Seq - V - Recipe" column when "Param - Seq - V - Customrecipe" is blank
+  - DataManager now checks both Customrecipe and Recipe columns for sequencing recipe values
+  - Version 1.9.0.0 applications display the Recipe field value instead of showing nothing
+
+## [1.4.1] - 2026-02-19
+
+### Added
+- **Numeric Barcode Auto-Conversion**: Bare numbers (e.g., "121") are now automatically converted to internal barcode format ("UG-121") when pasting or importing samples
+  - Works in both paste operations and CSV file imports
+  - Properly formatted barcodes (UG-###, Z####) are left unchanged
+  - Sequences auto-fill from the internal barcode database after conversion
+  - Eliminates the need for manual barcode ID reformatting
+- **Smart Internal Barcode Detection**: When internal barcodes (UG-###) are detected during paste/import while internal mode is OFF:
+  - User is prompted to either enable internal barcode mode or convert to Z#### format
+  - Selecting "Yes" automatically enables internal mode and preserves the UG-### identifiers
+  - Selecting "No" attempts bidirectional conversion to Z#### with warnings for unconvertible barcodes
+  - Shows helpful dialog messages explaining what will happen
+
+### Changed
+- **Enhanced Clipboard/Import Logic**:
+  - `parse_clipboard()` now accepts `barcodes_internal` dictionary for dual-format support
+  - Import logic normalizes all barcode numbers before sequence auto-fill
+  - Bidirectional barcode conversion with comprehensive validation
+- **Documentation Updates**:
+  - QUICKSTART.md expanded with numeric barcode conversion examples
+  - Enhanced internal barcode mode section with practical workflows
+  - Added new section on automatic barcode format normalization
+
+## [1.4.0] - 2026-02-19
+
+### Added
+- **Internal Barcode Mode**: New Edit menu toggle to switch between external (Z####) and internal (UG-###) barcode identifiers
+  - Feature only available when `internalbarcodes.csv` is present in the config folder
+  - Bidirectional conversion with smart validation — samples with no Z equivalent are preserved during conversion
+  - All dropdown menus (input row and inline editor) instantly reflect the current barcode mode
+  - Conversion warning popup lists any samples that cannot be converted due to missing equivalents
+  - Mode state is persisted in settings and restored on app launch
+- **Window positioning**: Application window now reliably opens on top of other windows on macOS using platform-specific activation
+- **Debug logging**: Enhanced logging for internal barcode mode toggle and conversion operations
+
+## [1.3.6] - 2026-02-18
+
+### Fixed
+- **Autocomplete popup focus fix**: Fixed macOS issue where UI froze after selecting from the barcode autocomplete dropdown — now properly returns focus to the main window
+- **Barcode validation**: Added double-check when adding samples to ensure Index_Barcode_Num matches Index_Barcode_Sequence from the lookup table, auto-correcting if out of sync
+- **Inline editor robustness**: Barcode selection in inline editor now correctly auto-fills sequence even when typed directly without dropdown selection
+
+## [1.3.5] - 2026-02-18
+
+### Added
+- **[Header] section in exports**: All exported sample sheets now include a [Header] section with Author (system username), Build Version, and Date (format: field in column 1, value in column 2)
+- **Help menu improvements**: Help menu now offers "Instructions" (user-friendly step-by-step guide), "ReadMe File" (full technical documentation), and "Restart App" (recovery option for freezes with confirmation dialog)
+- **Custom instructions**: New in-app Instructions guide written in plain language for beginners
+
+### Fixed
+- **Import robustness**: Non-ASCII character handling improved — file read with latin-1 fallback, characters removed, and user notified of field count affected
+- **Export robustness**: [Samples] section enforces ASCII-only characters; all exported data sanitized before writing
+
+### Changed
+- **UI enhancements**: 
+  - Global section description text increased to font size 12 for better readability
+  - Treeview row height slightly increased (24px) for improved appearance
+
+## [1.3.4] - 2026-02-17
+
+### Changed
+- **Lowpass Twist Expansion Improved**: Sample sheet expansion for lowpass_twist_v2 now triggers automatically if the selected application in the Global section has lowpass_twist_v2 as its default application_type, even if the optional column is not present
+
+### Fixed
+- **Clipboard Compatibility**: Paste feature now works reliably with Python 3.13 and newer, using a robust clipboard access method
+- **Bug Fixes & UI Improvements**: Undo/Redo and Paste menu actions are fully functional regardless of button visibility
+
+## [1.3.3] - 2026-02-17
+
+### Changed
+- **UI cleanup**: Removed Import UG Sample Sheet, Paste Samples, and Manage Config Files buttons from the GUI for a cleaner interface
+
+### Fixed
+- **Mac multi-monitor fix**: Dialogs (e.g., Download Applications from SMDB) now open centered relative to the main window, not the primary screen, preventing off-screen issues and window-following bugs on macOS
+
+## [1.3.2] - 2026-02-17
+
+### Added
+- **Centralised constants** (`constants.py`): All column names, checkbox glyphs, default values, and limits extracted into a single module — eliminates magic-string typos across the codebase
+- **Application-wide logging**: `logging` module wired into `app.py`, `data_manager.py`, `settings_service.py`, and `io_service.py`; replace all `print()` debug statements
+- **Menu bar**: File (Import CSV, Export, Open Config, Exit), Edit (Undo Ctrl+Z, Redo Ctrl+Y, Paste Ctrl+V), and Help (About) menus added to the main window
+- **Undo stack cap**: Undo/redo history capped at 50 entries using `collections.deque(maxlen=50)` to prevent unbounded memory growth
+- **Import column validation**: CSV import now warns when required columns (`Sample_ID`, `Library_name`, `Index_Barcode_Num`, `Index_Barcode_Sequence`) are missing, logging the issue rather than silently failing
+- **Type hints**: Full `typing` annotations added to all functions in `sample_service.py` and `io_service.py`
+- **Unit tests** (`tests/test_services.py`): New test suite covering `validate_sample_id`, `build_sample_data`, `find_duplicates`, and `parse_clipboard`
+
+### Changed
+- **Error handling improvements** in `settings_service.py`: Specific exception types (`json.JSONDecodeError`, `PermissionError`, `OSError`) replace bare `except` blocks; validates loaded data is a dict before use
+- **Constants wired across all panels**: `inline_edit.py`, `samples_section.py`, and `global_section.py` now import and use constants throughout — no more raw column-name strings in UI code
+
+## [1.3.1.1] - 2026-02-17
+
+### Changed
+- **Bold description labels**: SMDB application description labels (Sequencing Recipe, Analysis Recipe, Barcode Schema) are now rendered in bold for better readability
+
+## [1.3.1] - 2026-02-17
+
+### Added
+- **Duplicate error notice**: Red status text at the bottom of the GUI displays which Sample IDs and Barcodes are duplicated — no more guessing from row highlights alone
+- **Sample counter**: Dynamic "Samples: N" counter in the status bar shows the current number of samples in the table
+- **Undo / Redo (Ctrl+Z / Ctrl+Y)**: Full undo and redo support for inline cell edits, sample additions, pastes, imports, and row removals — replaces the old undo button with standard keyboard shortcuts
+- **SMDB application descriptions**: When using SMDB applications, the description label shows Sequencing Recipe, Analysis Recipe, and Barcode Schema sourced from SMDB fields
+- **Version-aware descriptions**: Selecting a different baseline version updates the application description to reflect that version's specific recipe and barcode schema attributes
+
+## [1.3.0] - 2026-02-17
+
+### Changed
+- **Modular architecture**: Refactored monolithic `app.py` (~2,100 lines) into a clean multi-module structure with `widgets/`, `panels/`, and `services/` subpackages — `app.py` is now a slim ~200-line compositor
+- **Read-only barcode sequence**: The Index_Barcode_Sequence field is now read-only — it auto-fills from the selected barcode and cannot be manually edited (input row or inline editor)
+
+### Fixed
+- **BOM-safe CSV import**: Importing Excel-exported CSV files with a UTF-8 BOM no longer silently skips the [Global] section
+- **Import column sync fix**: Custom optional columns found during CSV import now immediately appear in the Active Columns display (previously required toggling a column to refresh)
+
+### Added
+- **Comprehensive code documentation**: Added clear docstrings and inline comments across all modules
+
+## [1.2.1] - 2026-02-17
+
+### Added
+- **Checkbox-based sample selection**: Replaced Ctrl+Click/Shift+Click multi-select with a dedicated checkbox column (☐/☑) for easier row selection
+- **Select All / Deselect All buttons**: Quickly check or uncheck all samples in the table
+- **Searchable dropdowns**: All dropdown fields now support typing to filter options with a custom autocomplete popup that doesn't steal focus
+
+### Changed
+- **Improved inline editing stability**: Inline editors now dismiss via click-outside detection instead of unreliable FocusOut events
+- **Unicode sanitization**: Corrupted characters (U+FFFD) from SMDB-sourced CSV data are automatically cleaned at load time
+
+## [1.2.0] - 2026-02-17
+
+### Added
+- **SMDB Application Integration**: Download enriched application data directly from UMA/SMDB
+  - New "Download Applications from SMDB" button in the [Global] section
+  - Credential dialog with email/password authentication
+  - Background download with real-time progress updates
+- **Use SMDB Applications toggle**: Switch between baseline (local CSV) and SMDB-sourced application lists
+  - When enabled, application names come from SMDB's `Application Name` column
+  - `application_type` maps to `Param - Analysis - Applicationtype`
+  - `description` column is not available in SMDB mode
+- **Baseline version dropdown**: When SMDB mode is active, baseline_version becomes a dropdown of available versions per application (instead of free-text)
+- **Configurable SMDB base URL**: The API URL can be set in the download dialog and is persisted in settings
+- **Renamed baseline CSV**: Original `applications.csv` is now `baseline_applications.csv`; `applications.csv` is reserved for SMDB-downloaded data
+- **New dependency**: `requests` and `urllib3` added to requirements.txt
+
+## [1.1.1] - 2026-02-17
+
+### Added
+- **Generate MD5 checksum**: New checkbox in [Global] section — when enabled, adds `output_signature: enable` column to exported sample sheet
+- **Import support for output_signature**: Importing a sample sheet with `output_signature: enable` auto-checks the MD5 checkbox
+- **Cross-platform build**: `build_exe.py` now supports macOS (.app bundle) in addition to Windows (.exe)
+- **Project reorganization**: Tests moved to `tests/`, build scripts moved to `scripts/` for a cleaner root folder
+
+### Changed
+- **Improved description layout**: All field descriptions are now right-aligned at a consistent vertical line for a cleaner look
+- **Persistent descriptions**: Descriptive help text remains visible even when fields are toggled off
+
+### Fixed
+- **Multi-select double-click fix**: Selecting multiple rows and double-clicking an optional column no longer deselects everything
+
+## [1.1.0] - 2026-02-17
+
+### Added
+- **Inline cell editing**: Double-click any cell in the samples table to edit directly — no more popup dialogs
+- **Multi-select bulk editing**: Select multiple rows and change optional column values for all at once
+- **Toggleable fields**: destinationTag, baseline_version, and CR0ID can be toggled on/off with checkboxes
+- **Descriptive help text**: Inline descriptions appear next to baseline_version and CR0ID fields
+- **Settings persistence**: Toggle states, field values, and optional columns are saved and restored between sessions
+- **Default application**: App starts with "WGS Native" pre-selected
+- **Application moved to top**: Application field is now the first row in the [Global] section
+- **Smart field retention**: application_type and barcode values persist between sample entries
+- **Order-independent CSV import**: [Global] and [Samples] sections can appear in any order
+
+### Changed
+- **Import button renamed**: "Import from CSV" → "Import from UG Sample Sheet"
+
+## [1.0.1] - 2026-02-16
+
+### Added
+- Enhanced CSV import to support UG100 sample sheet format with [Global] and [Samples] sections
+- Auto-populate Global section fields (application, destinationTag, CR0ID) from imported CSV
+- Auto-detect and create optional columns from imported CSV files
+- Improved error reporting for CSV import failures
+
+## [1.0.0] - 2026-02-15
+
+### Added
+- Initial release with proper package structure
+- Full GUI application for UG100 sample sheet generation
+- Configurable via CSV files
+- Import/export functionality

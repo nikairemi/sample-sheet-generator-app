@@ -184,18 +184,21 @@ class SamplesSection(ttk.LabelFrame):
                        sticky=tk.W)
 
     def _build_tree(self):
-        """Create the Treeview table with scrollbar (called once at init)."""
+        """Create the Treeview table with scrollbar and resize grip."""
         self._set_treeview_rowheight()
-        tree_frame = ttk.Frame(self)
-        tree_frame.grid(row=1, column=0, sticky='nsew')
-        tree_frame.columnconfigure(0, weight=1)
-        tree_frame.rowconfigure(0, weight=1)
+        
+        # Container frame for tree + scrollbar
+        self._tree_frame = ttk.Frame(self)
+        self._tree_frame.grid(row=1, column=0, sticky='nsew')
+        self._tree_frame.columnconfigure(0, weight=1)
+        self._tree_frame.rowconfigure(0, weight=1)
 
         # Base columns — always present. Optional columns are added later via rebuild().
         columns = (COL_SELECT,) + CORE_COLUMNS
+        self._tree_height = 15  # Default number of visible rows
         self.samples_tree = ttk.Treeview(
-            tree_frame, columns=columns, show='headings',
-            height=15, selectmode='none')  # selectmode='none': we use checkboxes instead
+            self._tree_frame, columns=columns, show='headings',
+            height=self._tree_height, selectmode='none')  # selectmode='none': we use checkboxes instead
 
         # Checkbox column  (✓)
         self.samples_tree.heading(COL_SELECT, text="\u2713")
@@ -213,17 +216,74 @@ class SamplesSection(ttk.LabelFrame):
         self.samples_tree.tag_configure(
             'invalid', background='#ffe6cc')
 
-        sb = ttk.Scrollbar(tree_frame, orient=tk.VERTICAL,
+        sb = ttk.Scrollbar(self._tree_frame, orient=tk.VERTICAL,
                            command=self.samples_tree.yview)
         self.samples_tree.configure(yscroll=sb.set)
 
         self.samples_tree.grid(row=0, column=0, sticky='nsew')
         sb.grid(row=0, column=1, sticky='ns')
+        
+        # Resize grip at the bottom of the tree
+        self._build_resize_grip()
+    
+    def _build_resize_grip(self):
+        """Create a resize grip below the treeview for vertical resizing."""
+        grip_frame = tk.Frame(self, height=8, bg='#cccccc', cursor='sb_v_double_arrow')
+        grip_frame.grid(row=2, column=0, sticky='ew')
+        
+        # Add visual indicator - horizontal line with dots
+        grip_label = tk.Label(grip_frame, text='⋯ ⋯ ⋯', bg='#cccccc', fg='#666666', 
+                              font=('Arial', 6), cursor='sb_v_double_arrow')
+        grip_label.pack(expand=True)
+        
+        # Bind resize events
+        self._resize_start_y = None
+        self._resize_start_height = None
+        
+        for widget in (grip_frame, grip_label):
+            widget.bind('<ButtonPress-1>', self._start_tree_resize)
+            widget.bind('<B1-Motion>', self._do_tree_resize)
+            widget.bind('<ButtonRelease-1>', self._end_tree_resize)
+        
+        # Store reference
+        self._resize_grip_frame = grip_frame
+    
+    def _start_tree_resize(self, event):
+        """Begin resizing - record starting position and height."""
+        self._resize_start_y = event.y_root
+        self._resize_start_height = self._tree_height
+    
+    def _do_tree_resize(self, event):
+        """Handle drag motion - update treeview row count."""
+        if self._resize_start_y is not None:
+            delta_y = event.y_root - self._resize_start_y
+            # Each row is approximately 24px (rowheight)
+            row_delta = delta_y // 24
+            new_height = max(5, self._resize_start_height + row_delta)  # Minimum 5 rows
+            if new_height != self._tree_height:
+                self._tree_height = new_height
+                self.samples_tree.configure(height=self._tree_height)
+    
+    def _end_tree_resize(self, event):
+        """Finish resizing - notify for settings save."""
+        self._resize_start_y = None
+        self._resize_start_height = None
+        # Settings will be saved when app closes
+    
+    def get_tree_height(self):
+        """Return current treeview height (number of visible rows)."""
+        return self._tree_height
+    
+    def set_tree_height(self, height):
+        """Set treeview height (number of visible rows)."""
+        if height and height >= 5:
+            self._tree_height = height
+            self.samples_tree.configure(height=self._tree_height)
 
     def _build_manage_buttons(self):
         """Row of management buttons below the tree."""
         mf = ttk.Frame(self)
-        mf.grid(row=2, column=0, sticky='ew', pady=(10, 0))
+        mf.grid(row=3, column=0, sticky='ew', pady=(10, 0))
 
         ttk.Button(mf, text="Select All",
                    command=lambda: self._inline_mgr.select_all()).grid(
@@ -242,7 +302,7 @@ class SamplesSection(ttk.LabelFrame):
     def _build_status_bar(self):
         """Status bar below the buttons: sample counter + duplicate notice."""
         sf = ttk.Frame(self)
-        sf.grid(row=3, column=0, sticky='ew', pady=(5, 0))
+        sf.grid(row=4, column=0, sticky='ew', pady=(5, 0))
         sf.columnconfigure(1, weight=1)  # push error text to the right
 
         # Sample counter (left-aligned)
@@ -293,6 +353,8 @@ class SamplesSection(ttk.LabelFrame):
             self.samples_tree.insert('', tk.END, values=tuple(vals))
 
         self.check_duplicates()
+        # Force tkinter to render all geometry changes immediately
+        self.update_idletasks()
 
     def update_application_type(self, app_name, version=""):
         """Called when the global application selection or baseline version changes."""
