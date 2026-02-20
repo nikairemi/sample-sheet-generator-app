@@ -33,6 +33,7 @@ import csv
 import logging
 import os
 import re
+import io
 from typing import Dict, List, Optional, Set, Tuple
 
 from ..constants import CSV_BASELINE_APPS, CSV_SMDB_APPS, CUSTOM_APPLICATION
@@ -125,32 +126,22 @@ def _load_csv_with_encoding(filepath: str) -> Tuple[bool, Optional[csv.DictReade
     encodings = ['utf-8-sig', 'utf-8', 'latin-1', 'cp1252', 'iso-8859-1']
 
     for encoding in encodings:
+        f = None
         try:
             f = open(filepath, 'r', newline='', encoding=encoding)
             reader = csv.DictReader(f)
-            
-            # Test read first row to validate encoding works
             _ = next(reader, None)
-            
-            # Reset file pointer to beginning for actual parsing
             f.seek(0)
-            
-            # Re-create reader after seek (DictReader doesn't support rewind)
             reader = csv.DictReader(f)
-            
             logger.debug("Successfully loaded %s using %s encoding",
                         os.path.basename(filepath), encoding)
             return True, reader, f
-            
         except (UnicodeDecodeError, UnicodeError):
-            # This encoding failed, try next one
-            if 'f' in locals():
+            if f is not None:
                 f.close()
             continue
-            
         except Exception as e:
-            # Non-encoding error, stop trying
-            if 'f' in locals():
+            if f is not None:
                 f.close()
             logger.warning("Error loading %s with %s: %s",
                           os.path.basename(filepath), encoding, e)
@@ -262,9 +253,8 @@ def load_applications(config_dir: str, use_smdb: bool = False) -> ApplicationDat
 
     finally:
         # Always close file handle
-        if file_handle:
+        if file_handle and isinstance(file_handle, io.IOBase):
             file_handle.close()
-
     return data
 
 
