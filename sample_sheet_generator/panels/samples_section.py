@@ -294,10 +294,16 @@ class SamplesSection(ttk.LabelFrame):
 
         self.check_duplicates()
 
-    def update_application_type(self, app_name):
-        """Called when the global application selection changes."""
+    def update_application_type(self, app_name, version=""):
+        """Called when the global application selection or baseline version changes."""
         if COL_APP_TYPE in self.optional_widgets:
-            at = self.data_manager.application_types.get(app_name, '')
+            # Try version-specific application_type first (SMDB mode)
+            at = ""
+            if version:
+                at = self.data_manager.application_version_types.get((app_name, version), '')
+            # Fall back to default application_type
+            if not at:
+                at = self.data_manager.application_types.get(app_name, '')
             self.optional_widgets[COL_APP_TYPE]['var'].set(at)
 
     def on_columns_removed(self, removed_name):

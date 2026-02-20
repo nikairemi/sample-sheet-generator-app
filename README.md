@@ -292,6 +292,16 @@ Date: February 15, 2026
 
 ## Version History
 
+### 1.4.2 (February 19, 2026)
+- **Bug Fix: Baseline Version Application Type Update**: Fixed issue where changing baseline version in SMDB mode did not dynamically update the application_type field in the samples input area
+  - Added version-specific application type storage: `application_version_types` dictionary maps (app_name, version) → application_type
+  - GlobalSection now has `get_baseline_version()` method
+  - SamplesSection.update_application_type() now accepts optional version parameter and checks version-specific types first
+  - Application type now updates immediately when users change baseline version
+- **Bug Fix: SMDB v1.9.0.0 Sequencing Recipe**: Applications with version 1.9.0.0 now display the actual value from the "Param - Seq - V - Recipe" column when "Param - Seq - V - Customrecipe" is blank
+  - DataManager now checks both Customrecipe and Recipe columns for sequencing recipe values
+  - Version 1.9.0.0 applications display the Recipe field value instead of showing nothing
+
 ### 1.4.1 (February 19, 2026)
 - **Numeric Barcode Auto-Conversion**: Bare numbers (e.g., "121") are now automatically converted to internal barcode format ("UG-121") when pasting or importing samples
   - Works in both paste operations and CSV file imports

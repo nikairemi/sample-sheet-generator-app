@@ -462,7 +462,8 @@ Check Help → ReadMe File for detailed technical documentation.
 
     def _on_application_change(self, app_name):
         """Global application changed → update samples input."""
-        self.samples_section.update_application_type(app_name)
+        version = self.global_section.get_baseline_version()
+        self.samples_section.update_application_type(app_name, version)
 
     def _on_columns_changed(self):
         """Column list changed → rebuild samples tree + inputs."""

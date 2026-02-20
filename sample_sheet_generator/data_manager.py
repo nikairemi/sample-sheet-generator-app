@@ -47,6 +47,7 @@ class DataManager:
         self.application_type_options = []  # List of all unique application_type values
         self.application_versions = {}  # Format: {application_name: [version, ...]}  (SMDB only)
         self.application_version_descriptions = {}  # Format: {(app_name, version): description}  (SMDB only)
+        self.application_version_types = {}  # Format: {(app_name, version): application_type}  (SMDB only)
         self.destinations = []  # List of destination options
         self.destination_descriptions = {}  # Format: {destination: description}
         self.barcodes = {}  # Format: {barcode_num: sequence}
@@ -252,6 +253,7 @@ class DataManager:
             self.application_types = {}
             self.application_versions = {}
             self.application_version_descriptions = {}
+            self.application_version_types = {}
             application_type_set = set()
 
             if use_smdb:
@@ -276,14 +278,27 @@ class DataManager:
                     barcode_schema = self._sanitize_text(
                         row.get('Param - Analysis - Barcodeschema', '').strip())
                     desc_parts = []
+                    
+                    # For version 1.9.0.0, if Customrecipe is blank, use Recipe field instead
+                    if not seq_recipe and version == "1.9.0.0":
+                        seq_recipe = self._sanitize_text(
+                            row.get('Param - Seq - V - Recipe', '').strip())
+                    
                     if seq_recipe:
                         desc_parts.append(f"Sequencing Recipe: {seq_recipe}")
+                    
                     if analysis_recipe:
                         desc_parts.append(f"Analysis Recipe: {analysis_recipe}")
                     if barcode_schema:
                         desc_parts.append(f"Barcode Schema: {barcode_schema}")
                     if desc_parts and version:
                         self.application_version_descriptions[(app_name, version)] = '. '.join(desc_parts)
+
+                    # Store version-specific application_type
+                    app_type = self._sanitize_text(row.get('Param - Analysis - Applicationtype', '').strip())
+                    if app_type and version:
+                        self.application_version_types[(app_name, version)] = app_type
+                        application_type_set.add(app_type)
 
                     if app_name in seen_names:
                         continue
@@ -294,10 +309,9 @@ class DataManager:
                     if desc_parts:
                         self.application_descriptions[app_name] = '. '.join(desc_parts)
 
-                    app_type = self._sanitize_text(row.get('Param - Analysis - Applicationtype', '').strip())
+                    # Set default application_type (first/newest version)
                     if app_type:
                         self.application_types[app_name] = app_type
-                        application_type_set.add(app_type)
             else:
                 # Baseline format: application_name, description, application_type
                 for row in reader:

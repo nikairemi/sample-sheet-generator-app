@@ -171,6 +171,9 @@ UG200 Early Access,0.0.0.0.2,354,False,,flex,U Series Anti-Vibration Reduced 500
 UG200 Early Access,0.0.0.0.1,324,False,,flex,U Series Anti-Vibration Reduced 500 rpm Incubation,30,,native,,WGS1
 UG200 Early Access Long T Dwell,0.0.0.0.2,355,False,,flex,UG200 Early Access Long T Dwell,30,,native,,Other
 UG200 Early Access Long T Dwell,0.0.0.0.1,325,False,,flex,UG200 Early Access Long T Dwell,30,,native,,WGS1
+UG200 Early Access UGSB4 116cycles Native,0.0.0.0.1,368,False,,free,U Series Anti-Vibration Reduced 500 rpm Incubation,22,,native,,Other
+UG200 Early Access UGSB4 116cycles ppmSeq,0.0.0.0.1,367,False,,free,U Series Anti-Vibration Reduced 500 rpm Incubation,22,,ppmSeq,,Other
+UG200 Early Access UGSB4 90cycles Native,0.0.0.0.1,366,False,,free,UG200 Early Access_90cycles,22,,native,,Other
 UG200 Early Access UGSB5 116 cycles Native,0.0.0.0.1,363,False,,free,U Series Anti-Vibration Reduced 500 rpm Incubation,32,,native,,UGRnD_Other_ugsb5
 UG200 Early Access UGSB5 116cycles ppmSeq,0.0.0.0.1,364,False,,free,U Series Anti-Vibration Reduced 500 rpm Incubation,32,,ppmSeq,,UGRnD_Other_ugsb5
 UG200 Early Access_UGSB5_10s T Cleave,0.0.0.0.1,352,False,,flex,U Series Anti-Vibration 10s T Cleave_90cycles,32,,native,,UGRnD_Other_ugsb5

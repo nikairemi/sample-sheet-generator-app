@@ -298,6 +298,12 @@ class GlobalSection(ttk.LabelFrame):
         if app == CUSTOM_APPLICATION:
             app = self.application_custom.get().strip()
         return app
+    
+    def get_baseline_version(self):
+        """Return the current baseline version."""
+        if hasattr(self, 'baseline_version_var'):
+            return self.baseline_version_var.get().strip()
+        return ""
 
     def get_state(self):
         """Serialise toggle/field states for settings persistence."""
@@ -424,8 +430,13 @@ class GlobalSection(ttk.LabelFrame):
             self._on_application_change_cb(self.get_current_application())
 
     def _on_baseline_version_change(self, event=None):
-        """Update application description when a different version is selected."""
+        """Update application description and application_type when a different version is selected."""
         self._update_application_description()
+        
+        # Notify the compositor (app.py) so samples panel updates application_type
+        # based on the new baseline version's application_type values
+        if self._on_application_change_cb:
+            self._on_application_change_cb(self.get_current_application())
 
     def _update_application_description(self):
         app_name = self.application_var.get()
