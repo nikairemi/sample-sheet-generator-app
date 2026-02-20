@@ -9,7 +9,7 @@ together via callbacks, and delegates business logic to the services
 layer.
 
 Author: Nika Iremadze
-Date: February 15, 2026
+Date: February 20, 2026
 """
 
 import logging
@@ -55,6 +55,12 @@ class SampleSheetGenerator:
     """
 
     def __init__(self, root):
+        """
+        Initialize the main application window.
+        
+        Args:
+            root: The Tk root window instance.
+        """
         self.root = root
         self.root.title(APP_TITLE)
         self.root.geometry(APP_GEOMETRY)
@@ -168,6 +174,7 @@ class SampleSheetGenerator:
         menubar.add_cascade(label="Help", menu=help_menu)
 
     def _confirm_restart(self):
+        """Prompt user to confirm restart, then restart if confirmed."""
         if messagebox.askyesno("Restart Application", "Are you sure you want to restart the app? Unsaved changes will be lost."):
             self._restart_app()
     
@@ -268,10 +275,12 @@ class SampleSheetGenerator:
         self.samples_section.rebuild()
 
     def _restart_app(self):
+        """Restart the application by re-executing the Python script."""
         import sys
         import os
         python = sys.executable
         os.execl(python, python, *sys.argv)
+
     def _show_instructions(self):
         """Show user-friendly instructions in a scrollable window."""
         import tkinter.scrolledtext as scrolledtext
