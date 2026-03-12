@@ -96,7 +96,7 @@ def download_applications(email, password, output_path, progress_callback=None,
     # ------------------------------------------------------------------
     # Step 1 – Authenticate
     # ------------------------------------------------------------------
-    signin_url = "https://uma.app.ultimagen.com/api/signin"
+    signin_url = "https://uma.app.ultimagen.com/api/auth/signin"
     signin_payload = json.dumps({
         "email": email,
         "password": password,
@@ -109,6 +109,7 @@ def download_applications(email, password, output_path, progress_callback=None,
             signin_url,
             headers={'Content-Type': 'application/json'},
             data=signin_payload,
+            verify=False,
             timeout=30,
         )
         if resp.status_code != 200:

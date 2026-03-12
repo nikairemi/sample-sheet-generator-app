@@ -1,277 +1,287 @@
-Application Name,Version,ID,Is Archived,Multiplier Name,Param - Preamp - Workflow,Param - Seq - V - Customrecipe,Param - Seq - V - Maxnumbeadsbillion,Param - Seq - V - Recipe,Param - Analysis - Applicationtype,Param - Analysis - Barcodeschema,Param - Analysis - Customrecipe
-10x 3' scRNA ATACseq Multiome,0.0.0.0.1,278,False,Boost,flex,UG_116cycles_Baseline_1.8.5.2,18,,scRNA_ATAC_10x_multiome,,Other
-10x 3' scRNA GEX Multiome,0.0.0.0.1,269,False,,flex,UG_diffPolish_3scRNA_Baseline_Test,18,,scRNA_GEX_10x_3prime_multiome,,Other
-10x 3' scRNA v3,0.0.0.0.1,176,False,Boost,flex,UG_diffPolish_3scRNA_Baseline_Test,17,,scRNA_GEX_10x_3prime_v3,,
-10x 3' scRNA v4,1.9.0.0,7,False,Boost,flex,,17,3scRNA,scRNA_GEX_10x_3prime_v4,,
-10x 3' scRNA v4 diffpolish,0.0.0.0.1,66,False,,flex,UG_diffPolish_3scRNA_Baseline_Test,18,,scRNA_GEX_10x_3prime_v4,,Other
-10x 5' scRNA v2,0.0.0.0.1,345,False,,flex,UG_116cycles_Baseline_1.8.5.2,18,,scRNA_GEX_10x_5prime_v2,,Other
-10x 5' scRNA v3,1.9.0.0,9,False,Boost,flex,,18,116cycles,scRNA_GEX_10x_5prime_v3,,
-10x 5' scRNA v3 CRISPR,1.9.0.0,11,False,Boost,flex,,18,116cycles,scRNA_CRISPR_10x_5prime_v3,,
-10x Flex,1.9.0.0,13,False,Boost,flex,,18,75cycles,scRNA_GEX_10x_flex,,
-10x Flex BDB,1.9.0.0,15,False,Boost,flex,,18,10xFlex,scRNA_GEX_10x_flex,ug_efficient_tt,
-10x Flex BDB CRISPR,0.0.0.0.1,77,False,Boost,flex,TT_darkskip_5B_19D_60B,18,,scRNA_CRISPR_10x_flex,ug_efficient_tt,
-10x Flex BDB tRNA,0.0.0.0.1,75,False,Boost,flex,TT_darkskip_5B_19D_60B,18,,scRNA_tRNA_10x_flex,ug_efficient_tt,
-10x Flex CRISPR,1.9.0.0,17,False,Boost,flex,,18,75cycles,scRNA_GEX_10x_flex,,
-10x Flex V2 Testing,0.0.0.0.3,349,False,Boost,flex,TT_darkskip_5B_19D_70B,18,,scRNA_FeatureBarcode_10x_flex_v2,ug_5cycles,Other
-10x Flex V2 Testing,0.0.0.0.2,348,False,Boost,flex,TT_darkskip_5B_19D_70B,18,,scRNA_GEX_10x_flex_v2,ug_5cycles,Other
-10x Flex V2 Testing,0.0.0.0.1,313,False,Boost,flex,TT_darkskip_5B_19D_70B,18,,test,ug_5cycles,Other
-10x Visium HD Generic,1.9.0.0,19,False,Boost,flex,,18,VisiumHD,scRNA_visiumHD_10x_generic,,
-10x Visium HD Human,1.9.0.0,21,False,Boost,flex,,18,VisiumHD,scRNA_visiumHD_10x_human_probeset_v2,,
-10x Visium HD Mouse,1.9.0.0,23,False,Boost,flex,,18,VisiumHD,scRNA_visiumHD_10x_mouse_probeset_v2,,
-10x VisiumHD Test,0.0.0.0.2,326,False,Boost,flex,UG_diffPolish_VisiumHD_3scRNA_Baseline_Test,18,,scRNA_visiumHD_10x_3prime,,Other
-10x VisiumHD Test,0.0.0.0.1,158,False,Boost,flex,UG_diffPolish_VisiumHD_3scRNA_Baseline_Test,18,,test,,Other
-160 Cycle BDB,0.0.0.0.1,169,False,Boost,flex,TT_darkskip_8B_19D_152B,18,,test,,Other
-AbuGoots scRNA,0.0.0.0.1,260,False,Boost,flex,UG_diffPolish_AbuGoots_3scRNA_Test,18,,other,,Other
-aDNA_ds_75cycle,0.0.0.0.1,155,False,,flex,UG_75cycles_Baseline_1.8.3.0,18,,aDNA-ds,,
-aDNA_ss_75cycle,0.0.0.0.1,156,False,,flex,UG_75cycles_Baseline_1.8.3.0,18,,aDNA-ss,,
-AZ FlashSeq (Test),0.0.0.0.1,69,False,Boost,flex,UG_75cycles_Baseline_1.8.5.2,18,,test,,
-BD WTA Polishing,0.0.0.0.1,283,False,Boost,flex,UG_diffPolish_BD_WTA_3scRNA_Baseline_Test,18,,test,,Other
-Bioskryb scWGS,1.9.0.0,42,False,,flex,,18,116cycles,converted-truseq,,
-Converted TruSeq,1.9.0.0,41,False,Boost,flex,,18,116cycles,converted-truseq,,
-Das Lab 116 cycles,0.0.0.0.1,322,False,Boost,flex,UG_116cycles_Baseline_1.8.5.2,18,,test,ug_5cycles,
-Das Lab 90 cycles,0.0.0.0.1,273,False,Boost,flex,UG_90cycles_Baseline_1.8.3.0,18,,test,ug_5cycles,
-Das Lab 90 cycles v2,0.0.0.0.1,275,False,Boost,flex,UG_90cycles_Baseline_1.8.3.0,20,,test,ug_5cycles,Other
-Das Lab Short,0.0.0.0.1,145,False,Boost,flex,UG_75cycles_Baseline_1.8.5.2,18,,test,ug_5cycles,Other
-Das N100,0.0.0.0.1,141,False,Boost,flex,UG_75cycles_Baseline_1.8.5.2,18,,test,ug_5cycles,Other
-Delta_75 Cycles,0.0.0.0.1,111,False,,flex,UG_75cycles_Baseline_1.8.3.0,18,,test,,Other
-Delta_V9_75 Cycles,0.0.0.0.1,125,False,,flex,UG_75cycles_Baseline_1.8.3.0,18,,test,no_barcode,Other
-Genentech Polishing,0.0.0.0.2,166,False,Boost,flex,UG_diffPolish_shortBC_GenenTech_Test,18,,test,ug_efficient_tt,Other
-Genentech Polishing,0.0.0.0.1,164,False,Boost,flex,UG_diffPolish_GenenTech_Test,18,,test,,Other
-IDT xGen FFPE cfDNA,1.9.0.0,39,False,Boost,flex,,18,116cycles,UG_xgen,,
-IDT xGen Methyl-Seq,1.9.0.0,37,False,Boost,flex,,18,116cycles,converted_IDT_methylation,,
-IDT xGen Tumor Normal (UT),0.0.0.0.5,298,False,,free,UG_Rapid-AMP_95cycles_Baseline_1.10.0.0,18,,UG_xgen,,Other
-IDT xGen Tumor Normal (UT),0.0.0.0.4,290,False,,free,UG_Rapid-AMP_95cycles_Baseline_1.10.0.0,18,,UG_xgen,,UGRnD_Other_FLOW0
-IDT xGen Tumor Normal (UT),0.0.0.0.3,262,False,,free,UT_95cycles_Flow0_10sT,18,,UG_xgen,,Other
-IDT xGen Tumor Normal (UT),0.0.0.0.2,214,False,,free,UT_95cycles_Flow0,18,,UG_xgen,,Other
-IDT xGen Tumor Normal (UT),0.0.0.0.1,139,False,,free,UT_95cycles_Flow0,18,,UG_xgen,,UGRnD_Other_FLOW0
-IDT_xGen FFPE cfDNA USeries APL5.4,0.0.0.0.2,301,False,,flex,USeries_UT_116cyc_Baseline,30,,UG_xgen,,UGRnD_Other_ugsb5
-IDT_xGen FFPE cfDNA USeries APL5.4,0.0.0.0.1,300,False,,flex,USeries_UT_116cyc_Baseline,22,,UG_xgen,,Other
-JumboSci 3scRNA,0.0.0.0.1,189,False,Boost,flex,UG_diffPolish_Shendure_3scRNA_Baseline_Test,18,,test,,
-Kraken LowPass Test,0.0.0.0.2,213,False,,flex,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,,lowpass_twist_v2,ug_twist,Other
-Kraken LowPass Test,0.0.0.0.1,211,False,,flex,UT_116cycles_Flow0_1.8.3.0,18,,lowpass_twist_v2,ug_twist,
-Kraken LowPass Test APL5.3,0.0.0.0.1,306,False,,flex,UT_116cycles_Flow0_1.8.3.0,18,,lowpass_twist_v2,ug_twist,UGRnD_Other_FLOW0
-Kraken WGS 5.3,0.0.0.0.1,233,False,,free,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,,native,,UGRnD_Other_FLOW0
-Kraken WGS 5.4,0.0.0.0.1,234,False,,free,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,,native,,WGS1
-Kraken WGS Ampd Test,0.0.0.0.1,212,False,,flex,UT_116cycles_Flow0_1.8.3.0,18,,native,,
-MOCK Solaris FLEX,0.0.0.0.1,47,False,Boost,flex,UG_116cycles_Baseline_1.8.3.0,18,,test,,Other
-MOCK Solaris FREE,0.0.0.0.1,48,False,Boost,free,UG_116cycles_Baseline_1.8.3.0,18,,test,,Other
-NEB EM-seq,0.0.0.0.1,116,False,Boost,flex,UG_116cycles_Baseline_1.8.5.2,18,,converted_methylation,,Other
-Nextera Conv WGS (test),0.0.0.0.1,87,False,Boost,flex,UG_116cycles_Baseline_1.8.5.2,18,,test,,Other
-Old Scale,0.0.0.0.1,149,False,Boost,flex,UG_diffPolish_ScaleV1_Test,18,,test,,Other
-Olink Explore HT,1.9.0.0,33,False,Boost,flex,,18,54cycles,olink_explore_HT,,
-OTFv2 + UGSB5 + Flex + WGS + 116 cycles + U,0.0.0.0.1,376,False,,flex,USeries_UT_90cyc_Baseline,30,,native,,
-OTFv2 + UGSB5 + Flex + WGS + 116 cycles + V,0.0.0.0.1,375,False,,flex,UG_116cycles_Baseline_1.8.3.0,22,,native,,
-OTFv2 + UGSB5 + IDT xGen + 116 cycles + V,0.0.0.0.1,377,False,,flex,UG_116cycles_Baseline_1.8.3.0,18,,UG_xgen,,
-OTFv2 + UGSB5 + IDT xGen + 90 cycles + V,0.0.0.0.1,378,False,,flex,UG_90cycles_with10sT,18,,UG_xgen,,
-Parse BDB and Polish tsR2,0.0.0.0.1,268,False,Boost,flex,Parse_tsR2_BDB_Polish_Testv2_std,18,,test,,
-Parse BDB trR2,0.0.0.0.3,196,False,Boost,flex,Parse_tsR2_BDB_Testv2_std,18,,test,,
-Parse BDB trR2,0.0.0.0.2,183,False,Boost,flex,Parse_tsR2_BDB_DiffPolish_Testv1,18,,test,,
-Parse BDB trR2,0.0.0.0.1,181,False,Boost,flex,Parse_tsR2_BDB_Testv1,18,,test,,
-Parse scRNA v3,1.9.0.0,31,False,Boost,flex,,18,ParseV3,scRNA_Parse_v3,,
-Parse scRNA v3 Long,0.0.0.0.1,257,False,Boost,flex,UG_diffPolish_ParseV3_116cycle_Test,18,,scRNA_Parse_v3,,
-Parse scRNA v3 Native tsR1,0.0.0.0.1,72,False,Boost,flex,UG_diffPolish_ParseV3_plus5cycles_Test,18,,scRNA_Parse_v3,,
-ppbSeq,0.0.0.0.1,99,False,,free,UG_116cycles_Baseline_1.8.5.2,18,,other,,Other
-ppbSeq_UT,0.0.0.0.2,323,False,,free,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,,other,,UGRnD_Other_FLOW0
-ppbSeq_UT,0.0.0.0.1,100,False,,free,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,,other,,Other
-ppbSeq_UT resampling,0.0.0.0.1,226,False,,free,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,,other,,UGRnD_Other_random_sampling
-ppbSeq_UT_116cyc_MR_75cyc,0.0.0.0.1,198,False,,free,UT_MR_116Cycles_SH_75cyc,18,,other,,UGRnD_Other_FLOW0
-ppbSeq_UT_75cyc_MR_75cyc,0.0.0.0.1,195,False,,free,UT_MR_75cycles_SH_75cycles,18,,other,,UGRnD_Other_FLOW0
-ppmSeq,1.9.0.0.1,95,False,,free,UG_116cycles_Baseline_1.8.5.2,18,,ppmSeq,,Other
-ppmSeq,1.9.0.0,25,False,Boost,free,,18,116cycles,ppmSeq,,
-ppmSeq 1.8.0.0seq,0.0.0.0.2,74,False,Boost,free,UG_90cycles_Baseline_1.8.0.0,18,,ppmSeq,,Other
-ppmSeq 1.8.0.0seq,0.0.0.0.1,64,False,Boost,free,UG_116cycles_Baseline_1.8.0.0,18,,ppmSeq,,Other
-ppmSeq 90cycles_12s A/T,0.0.0.0.1,54,False,,free,UG_90cycles_Baseline_1.7.0.0_12sbrightAT,18,,ppmSeq,,Other
-ppmSeq v1.9.0.0,0.0.0.0.1,94,False,,free,UG_116cycles_Baseline_1.8.5.2,18,,ppmSeq,,Other
-ppmSeq v1.9.0.0  U series,0.0.0.0.1,81,False,Boost,free,USeries_116_Baseline,18,,ppmSeq,,Other
-ppmSeq_RapidAmp_1.10.0.0,0.0.0.0.3,240,False,,free,UG_Rapid-AMP_90cycles_Baseline_1.10.0.0,18,,ppmSeq,,UGRnD_Other_FLOW0
-ppmSeq_RapidAmp_1.10.0.0,0.0.0.0.2,236,False,,free,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,,ppmSeq,,Other
-ppmSeq_RapidAmp_1.10.0.0,0.0.0.0.1,235,False,,free,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,,ppmSeq,,UGRnD_Other_FLOW0
-ppmSeq_UT_1.8.3.0_Seq,0.0.0.0.2,130,False,,free,UT_90cycles_Flow0_1.8.3.0,18,,ppmSeq,,Other
-ppmSeq_UT_1.8.3.0_Seq,0.0.0.0.1,55,False,,free,UT_116cycles_Flow0_1.8.3.0,18,,ppmSeq,,UGRnD_Other_FLOW0
-ppmSeq_UT_1.8.3.0_Seq 50cycles,0.0.0.0.1,151,False,,free,UT_54cycles_Flow0_1.8.3.0,18,,ppmSeq,,UGRnD_Other_FLOW0
-R-AMP Unprocessed CRAM,0.0.0.0.3,342,False,,flex,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,,test,,Other
-R-AMP Unprocessed CRAM,0.0.0.0.2,334,False,,flex,UT_116cycles_Flow0_1.8.3.0,18,,test,,UGRnD_Other_FLOW0
-R-AMP Unprocessed CRAM,0.0.0.0.1,256,False,,flex,UT_116cycles_Flow0_1.8.3.0,18,,test,,
-Resampling Run,0.0.0.0.1,206,False,,free,UT_116cycles_Flow0_1.8.3.0,18,,native,,UGRnD_Test_Random_Sampling
-Scale QuantumScale,1.9.0.0,29,False,Boost,flex,,17,Scale,scRNA_GEX_scale_quantum,ug_scale,
-Scale ScalePlex,1.9.0.0,27,False,Boost,flex,,17,Scale,scRNA_PLEX_scale_quantum,ug_scale,
-sciMET,0.0.0.0.1,112,False,Boost,flex,UG_116cycles_Baseline_1.8.5.2,18,,scMethyl_v1.1,,Other
-Solaris Flex Test 200bp,0.0.0.0.1,247,False,Boost,flex,UG_75cycles_Baseline_1.8.5.2,18,,test,,Other
-Solaris Flex Test 250bp,0.0.0.0.1,132,False,Boost,flex,UG_90cycles_Baseline_1.8.3.0,18,,test,,Other
-Solaris Flex Test 300bp,0.0.0.0.1,88,False,Boost,flex,UG_116cycles_Baseline_1.8.5.2,18,,test,,Other
-Twist FlexPrep UHT,1.9.0.0.2,218,False,Boost,flex,UT_116cycles_Flow0_1.8.3.0,18,,lowpass_twist_v2,ug_twist,
-Twist FlexPrep UHT,1.9.0.0.1,216,False,Boost,flex,UT_116cycles_Flow0_1.8.3.0,18,,lowpass_twist_v2,ug_twist,Test
-Twist FlexPrep UHT,1.9.0.0,35,False,Boost,flex,,18,116cycles,lowpass_twist_v2,ug_twist,
-U 75cyc_MR_50cyc (VDJ PE on TC22),0.0.0.0.1,264,False,,flex,USeries_UT_75cyc_MR_50cyc,18,,10x_vdj_beta,,Other
-U Milestone Qual TEST,0.0.0.0.1,343,False,,free,U Series Anti-Vibration Reduced 500 rpm Incubation,30,,native,,Other
-U Paired End 15/15 testing,0.0.0.0.1,173,False,,flex,USeries_15cyc_PE_15cyc,18,,other,,Other
-U Paired end 50/50,0.0.0.0.1,51,False,,flex,,18,,native,,Test
-U Paired End PCRf 116/116,0.0.0.0.1,147,False,,flex,USeries_UT_116cyc_PE_116cyc,22,,other,,Other
-U Paired End VDJ 0/15,0.0.0.0.2,129,False,,flex,USeries_wash4cyc_MR_15cyc,22,,other,,Other
-U Paired End VDJ 0/15,0.0.0.0.1,118,False,,flex,USeries_wash_MR_15cyc,22,,other,,Other
-U Paired End VDJ 1/15,0.0.0.0.1,119,False,,flex,USeries_1cyc_MR_15cyc,20,,other,,UGRnD_Test_Random_Sampling
-U Paired End VDJ 15_MR_washimage,0.0.0.0.1,146,False,,flex,USeries_15cyc_MR_1cycwash,18,,other,,UGRnD_Test_Random_Sampling
-U Paired End VDJ 15/15,0.0.0.0.1,110,False,,flex,USeries_15cyc_MR_15cyc,18,,other,,UGRnD_Test_Random_Sampling
-U Paired End VDJ 75/50,0.0.0.0.1,79,False,,flex,USeries_75cyc_MR_50cyc,18,,other,,UGRnD_Test_Random_Sampling
-U Paired End VDJ 75/50 with dark flows (P1(A)),0.0.0.0.1,159,False,,flex,Useries_75cyc_MR_4D_50cyc,18,,other,,UGRnD_Test_Random_Sampling
-U Paired End VDJ 75/50 with dark flows (trtrP1),0.0.0.0.2,162,False,,flex,Useries_75cyc_MR_11D_50cyc,18,,other,,Other
-U Paired End VDJ 75/50 with dark flows (trtrP1),0.0.0.0.1,154,False,,flex,Useries_75cyc_MR_11D_50cyc,18,,other,,UGRnD_Test_Random_Sampling
-U Paired End VDJ long,0.0.0.0.1,172,False,,flex,USeries_75cyc_PE_50cyc,18,,other,,Other
-U Paired End VDJ Split Flow Analysis Only,0.0.0.0.2,117,False,,flex,USeries_75cyc_MR_50cyc,22,,other,,Other
-U Paired End VDJ Split Flow Analysis Only,0.0.0.0.1,80,False,,flex,USeries_75cyc_MR_50cyc,18,,other,,Other
-U Paired End VDJ Split Flow Analysis Only 15/15,0.0.0.0.1,128,False,,flex,USeries_15cyc_MR_15cyc,18,,other,,Other
-U Paired End VDJ v8 75_50,0.0.0.0.1,186,False,,flex,USeries_UT_75cyc_PE_1D_3B_50cyc,18,,other,,Other
-U Paired end_UT_20/20,0.0.0.0.2,307,False,,flex,USeries_UT_20cyc_PE_20cyc,18,,other,,Other
-U Paired-end dark flow test,0.0.0.0.1,328,False,,flex,USeries_UT_1B_89D_MR_30cyc,18,,other,,Other
-U Series 300bp Test,0.0.0.0.1,346,False,,flex,USeries_UT_116cyc_Baseline,22,,test,,Other
-U Series Anti-Vibration No puddle,0.0.0.0.1,369,False,,flex,U Series Anti-Vibration No Puddle,22,,native,,WGS1
-U Series Anti-Vibration Reduced 500 rpm Incubation,0.0.0.0.1,305,False,,flex,U Series Anti-Vibration Reduced 500 rpm Incubation,22,,native,,WGS1
-U Series APL5.4 Native UT,0.0.0.0.4,302,False,,flex,USeries_UT_90cyc_Baseline,22,,native,,WGS1
-U Series APL5.4 Native UT,0.0.0.0.3,281,False,,flex,USeries_UT_116cyc_Baseline,22,,native,,WGS1
-U Series APL5.4 Native UT,0.0.0.0.2,241,False,,flex,USeries_UT_116cyc_Baseline,18,,native,,WGS1
-U Series APL5.4 Native UT,0.0.0.0.1,194,False,,flex,USeries_UT_116cyc_Baseline,18,,native,,Other
-U series Multiread 116_MR_116,0.0.0.0.1,242,False,,flex,USeries_UT_116cyc_MR_116cyc,18,,other,,Other
-U series Multiread 116_MR_75,0.0.0.0.2,311,False,,flex,USeries_UT_116cyc_MR_75cyc,22,,other,,Other
-U series Multiread 116_MR_75,0.0.0.0.1,272,False,,flex,USeries_UT_116cyc_MR_75cyc,18,,other,,Other
-U series Multiread 90 2x image_MR_30,0.0.0.0.1,383,False,,flex,USeries_UT_90cyc double imaging_MR_30cyc,18,,other,,Other
-U series Multiread 90_MR_30,0.0.0.0.1,319,False,,flex,USeries_UT_90cyc_MR_30cyc,18,,other,,Other
-U Series No Puddle 480 rpm Chemistry,0.0.0.0.1,249,False,,flex,USeries_116cyc_Baseline_no_puddle_480rpm,22,,native,,
-U Series No Puddle 520 rpm Chemistry,0.0.0.0.1,250,False,,flex,USeries_116cyc_Baseline_no_puddle_520rpm,22,,native,,
-U Series PCR-amplified 116 cycle,0.0.0.0.1,59,False,,flex,USeries_116_Baseline,22,,native,,
-U Series PCR-amplified 15 cycle,0.0.0.0.1,114,False,,flex,USeries_15cycles,22,,other,,Other
-U Series PCR-amplified 75 cycle,0.0.0.0.2,84,False,,flex,USeries_75_Baseline,15,,native,,
-U Series PCR-amplified 75 cycle,0.0.0.0.1,61,False,,flex,USeries_75_Baseline,22,,native,,
-U Series PCR-free 116 cycle,0.0.0.0.1,58,False,,free,USeries_116_Baseline,22,,native,,
-U Series PCR-free 75 cycle,0.0.0.0.3,207,False,,free,USeries_75_Baseline,22,,native,,
-U Series PCR-free 75 cycle,0.0.0.0.2,85,False,,free,USeries_75_Baseline,15,,native,,
-U Series PCR-free 75 cycle,0.0.0.0.1,60,False,,free,USeries_75_Baseline,22,,native,,
-U Series ppmSeq kraken 116 cycle,0.0.0.0.1,163,False,,free,USeries_116_Baseline,18,,ppmSeq,,Other
-U Series ppmSeq kraken 116 cycle v0.0.0.0.1,0.0.0.0.1,83,False,,free,USeries_116_Baseline,22,,ppmSeq,,
-U series recipes,0.0.0.0.3,107,False,,flex,USeries_50_Baseline,22,,native,,Other
-U series recipes,0.0.0.0.2,53,False,,flex,USeries_75_Baseline,18,,other,,Other
-U series recipes,0.0.0.0.1,52,False,,flex,USeries_116_Baseline,18,,other,,Other
-U Series UT Converted TruSeq,0.0.0.0.1,174,False,,flex,USeries_UT_116cyc_Baseline,18,,converted-truseq,,Other
-U Series Wash and Image Stress Test,0.0.0.0.1,124,False,,flex,USeries_Wash_And_Image_Stress_Test,22,,native,,
-U Series_UT_ppmSeq kraken 116 cycle,0.0.0.0.1,127,False,,free,USeries_UT_116cyc_Baseline,22,,ppmSeq,,Other
-U_116cycles_UGAv4_Kraken_Native_Trimming,0.0.0.0.2,291,False,,free,USeries_116_Baseline,22,,native,,WGS1
-U_116cycles_UGAv4_Kraken_Native_Trimming,0.0.0.0.1,120,False,,free,USeries_116_Baseline,22,,native,,Other
-U_75cycles_UGAv4_Kraken_Native_Trimming,0.0.0.0.1,121,False,,free,USeries_75_Baseline,22,,native,,Other
-U_90_PE_90,0.0.0.0.1,208,False,,flex,USeries_90cyc_PE_90cyc,18,,other,,Other
-U_UGSB5_116cycles_Native,0.0.0.0.1,296,False,,flex,USeries_UT_116cyc_Baseline,30,,native,,UGRnD_Other_ugsb5
-U_UGSB5_116cycles_ppmSeq,0.0.0.0.1,297,False,,flex,USeries_UT_116cyc_Baseline,30,,ppmSeq,,UGRnD_Other_ugsb5
-U_UGSB5_90cycles,0.0.0.0.1,280,False,,flex,USeries_UT_90cyc_Baseline,30,,native,,UGRnD_Other_ugsb5
-U_UGSB5_95cycles,0.0.0.0.1,320,False,,flex,Useries_UT_95cyc_Baseline,30,,native,,UGRnD_Other_ugsb5
-U_UT 90_PE_90,0.0.0.0.1,191,False,,flex,USeries_UT_90cyc_PE_90cyc,18,,other,,Other
-U_UT Paired End v2 VDJ,0.0.0.0.2,371,False,,flex,USeries_UT_50cyc_PE_75cyc,22,,10x_vdj_beta,,Other
-U_UT Paired End v2 VDJ,0.0.0.0.1,370,False,,flex,USeries_UT_50cyc_PE_75cyc,22,,other,,Other
-U_UT Paired End VDJ,0.0.0.0.1,190,False,,flex,USeries_UT_75cyc_PE_50cyc,18,,other,,Other
-U_UT_116cycles_Other_Other,0.0.0.0.1,255,False,,free,USeries_UT_116cyc_Baseline,22,,other,,Other
-U_UT_116cycles_UGAv4_Kraken_Native_Trimming,0.0.0.0.3,333,False,,flex,USeries_UT_116cyc_Baseline,22,,native,,Other
-U_UT_116cycles_UGAv4_Kraken_Native_Trimming,0.0.0.0.2,293,False,,free,USeries_UT_116cyc_Baseline,22,,native,,WGS1
-U_UT_116cycles_UGAv4_Kraken_Native_Trimming,0.0.0.0.1,126,False,,free,USeries_UT_116cyc_Baseline,22,,native,,Other
-U_UT_116cycles_UGAv4_Kraken_Native_Trimming_No_Puddle,0.0.0.0.1,244,False,,free,USeries_116cyc_Baseline_no_puddle,22,,native,,Other
-U_UT_20cycles,0.0.0.0.1,271,False,,flex,USeries_UT_20cycles,18,,native,,Other
-U_UT_75cycles_UGAv4_Kraken_Native_Trimming,0.0.0.0.1,148,False,,free,USeries_UT_75cyc_Baseline,22,,native,,Other
-U_UT_90cycles_UGAv4_Kraken_Native_Trimming,0.0.0.0.2,205,False,,free,USeries_UT_90cyc_Baseline,30,,native,,Other
-U_UT_90cycles_UGAv4_Kraken_Native_Trimming,0.0.0.0.1,161,False,,free,USeries_UT_90cyc_Baseline,22,,native,,Other
-UG200  Early Access 10s T Cleave,0.0.0.0.1,351,False,,flex,U Series Anti-Vibration 10s T Cleave,30,,native,,WGS1
-UG200 Early Access,0.0.0.0.2,354,False,,flex,U Series Anti-Vibration Reduced 500 rpm Incubation,30,,native,,Other
-UG200 Early Access,0.0.0.0.1,324,False,,flex,U Series Anti-Vibration Reduced 500 rpm Incubation,30,,native,,WGS1
-UG200 Early Access Long T Dwell,0.0.0.0.2,355,False,,flex,UG200 Early Access Long T Dwell,30,,native,,Other
-UG200 Early Access Long T Dwell,0.0.0.0.1,325,False,,flex,UG200 Early Access Long T Dwell,30,,native,,WGS1
-UG200 Early Access No Puddle 10s T Cleave,0.0.0.0.1,380,False,,flex,U Series Anti-Vibration 10s T Cleave No Puddle,30,,native,,WGS1
-UG200 Early Access UGSB4 116cycles Native,0.0.0.0.1,368,False,,free,U Series Anti-Vibration Reduced 500 rpm Incubation,22,,native,,Other
-UG200 Early Access UGSB4 116cycles ppmSeq,0.0.0.0.1,367,False,,free,U Series Anti-Vibration Reduced 500 rpm Incubation,22,,ppmSeq,,Other
-UG200 Early Access UGSB4 90cycles Native,0.0.0.0.1,366,False,,free,UG200 Early Access_90cycles,22,,native,,Other
-UG200 Early Access UGSB5 116 cycles Native,0.0.0.0.1,363,False,,free,U Series Anti-Vibration Reduced 500 rpm Incubation,32,,native,,UGRnD_Other_ugsb5
-UG200 Early Access UGSB5 116cycles ppmSeq,0.0.0.0.1,364,False,,free,U Series Anti-Vibration Reduced 500 rpm Incubation,32,,ppmSeq,,UGRnD_Other_ugsb5
-UG200 Early Access_UGSB5_ No Puddle_10s T Cleave,0.0.0.0.1,381,False,,flex,U Series Anti-Vibration 10s T Cleave No Puddle,32,,native,,UGRnD_Other_ugsb5
-UG200 Early Access_UGSB5_100cycles,0.0.0.0.1,379,False,,flex,UG200 Early Access_100cycles,32,,native,,UGRnD_Other_ugsb5
-UG200 Early Access_UGSB5_10s T Cleave,0.0.0.0.1,352,False,,flex,U Series Anti-Vibration 10s T Cleave_90cycles,32,,native,,UGRnD_Other_ugsb5
-UG200 Early Access_UGSB5_90cycles,0.0.0.0.1,353,False,,flex,UG200 Early Access_90cycles,32,,native,,UGRnD_Other_ugsb5
-UG200 Olink Explore HT,0.0.0.0.2,384,False,,flex,U_UT_UG_tsR1_BDB_48cycle_Baseline_Balanced,18,,test,,Other
-UGAv4_Kraken_Native_Trimming,0.0.0.0.1,50,False,,free,UG_116cycles_Baseline_1.8.5.2,18,,native,,Other
-UGAv4_Kraken_Native_Trimming 1.8.0.0seq v0.0.0.0.1,0.0.0.0.1,62,False,,free,UG_116cycles_Baseline_1.8.0.0,18,,native,,Other
-UGAv4_Kraken_Native_Trimming_UT,0.0.0.0.3,237,False,,free,UT_116cycles_Flow0_1.8.3.0,18,,native,,WGS1
-UGAv4_Kraken_Native_Trimming_UT,0.0.0.0.2,193,False,,free,UT_116cycles_Flow0_1.8.3.0,18,,native,,Other
-UGAv4_Kraken_Native_Trimming_UT,0.0.0.0.1,56,False,,free,UT_116cycles_Flow0_1.8.3.0,18,,native,,UGRnD_Other_FLOW0
-UGAv4_Kraken_Native_Trimming_UT - DATA-8952,0.0.0.0.1,335,False,,free,UT_116cycles_Flow0_1.8.3.0,18,,native,,UGRnD_Other_DATA-8952
-UGAv4_Kraken_Native_Trimming_UT 50cycles,0.0.0.0.1,153,False,,free,UT_54cycles_Flow0_1.8.3.0,18,,native,,UGRnD_Other_FLOW0
-UGAv4_Kraken_Native_Trimming_UT 95 Cycles,0.0.0.0.1,177,False,,free,UT_95cycles_Flow0,18,,native,,UGRnD_Other_FLOW0
-UGAv4_Kraken_Trimming_RapidAMP_1.10.0,0.0.0.0.6,336,False,,free,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,,native,,Other
-UGAv4_Kraken_Trimming_RapidAMP_1.10.0,0.0.0.0.5,314,False,,free,UG_R-AMP_116cycles_Baseline_1.10.0.0,18,,native,,Other
-UGAv4_Kraken_Trimming_RapidAMP_1.10.0,0.0.0.0.4,232,False,,free,UG_Rapid-AMP_90cycles_Baseline_1.10.0.0,18,,native,,UGRnD_Other_FLOW0
-UGAv4_Kraken_Trimming_RapidAMP_1.10.0,0.0.0.0.3,231,False,,free,UG_Rapid-AMP_95cycles_Baseline_1.10.0.0,18,,native,,UGRnD_Other_FLOW0
-UGAv4_Kraken_Trimming_RapidAMP_1.10.0,0.0.0.0.2,223,False,,free,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,,native,,WGS1
-UGAv4_Kraken_Trimming_RapidAMP_1.10.0,0.0.0.0.1,222,False,,free,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,,native,,UGRnD_Other_FLOW0
-Unprocessed CRAM,1.9.0.0,44,False,Boost,flex,,18,116cycles,UG_xgen,,
-Useries Low-pass Twist FlexPrep (UT),0.0.0.0.1,332,False,,flex,USeries_UT_116cyc_Baseline,22,,lowpass_twist_v2,ug_twist,Other
-Useries_BDB_30B_30D_86B,0.0.0.0.1,309,False,,flex,Useries_BDB_30B_30D_86B_V2,22,,other,,Other
-Useries_BDB_75B_MR_75D_41B,0.0.0.0.3,292,False,,flex,Useries_BDB_75B_75D_41_V4,22,,other,,Other
-Useries_BDB_75B_MR_75D_41B,0.0.0.0.2,286,False,,flex,Useries_BDB_75B_75D_41_V3,22,,other,,Other
-Useries_BDB_75B_MR_75D_41B,0.0.0.0.1,284,False,,flex,Useries_75Bright_MR_75DarkCycles_41BrightCycles,22,,other,,Other
-Useries_BDB_75B_MR_75D_75B,0.0.0.0.1,287,False,,free,useries_BDB_75B_75D_75B,22,,other,,Other
-Useries_Normal_Jerk_AntiVibration_Reduced_500rpm_Incubation,0.0.0.0.1,317,False,,flex,U Series Normal Jerk Anti-Vibration Reduced 500 rpm Incubation,22,,native,,WGS1
-Useries_ppbSeq,0.0.0.0.1,310,False,,free,USeries_UT_116cyc_Baseline,22,,other,,Other
-USeries_UT_20cyc,0.0.0.0.1,303,False,,flex,USeries_UT_20cycles,17,,other,,Other
-UT - 10x 3' scRNA v4 diffpolish,0.0.0.0.2,304,False,,flex,UT_diffPolish_3scRNA_Baseline_Test,18,,scRNA_GEX_10x_3prime_v4,,Other
-UT - 10x 3' scRNA v4 diffpolish,0.0.0.0.1,137,False,,flex,UT_diffPolish_3scRNA_Baseline_Test,18,,scRNA_GEX_10x_3prime_v4,,UGRnD_Other_FLOW0
-UT - Olink Explore HT,0.0.0.0.1,138,False,,free,UT_54cycles_Flow0_1.8.3.0,18,,olink_explore_HT,,UGRnD_Other_FLOW0
-UT 10x Flex,0.0.0.0.3,210,False,,flex,UT_90cycles_Flow0_1.8.3.0,18,,scRNA_GEX_10x_flex,,Other
-UT 10x Flex,0.0.0.0.2,192,False,,flex,UT_90cycles_Flow0_1.8.3.0,18,,scRNA_GEX_10x_flex,,UGRnD_Other_FLOW0
-UT 10x Flex,0.0.0.0.1,160,False,,flex,UT_75cycles_Flow0_1.8.3.0,18,,scRNA_GEX_10x_flex,,UGRnD_Other_FLOW0
-UT BDB EA2 10x 3scRNA,0.0.0.0.2,318,False,,flex,UG_Flow0_tsR1_BDB_tdwell_1for1_diffPolish_3scRNA_Baseline_Test,18,,test,,Other
-UT BDB EA2 10x 3scRNA,0.0.0.0.1,289,False,,flex,UG_Flow0_tsR1_BDB_tdwell_diffPolish_3scRNA_Baseline_Test,18,,test,,Other
-UT BDB EA2 10x 3scRNA no A,0.0.0.0.1,340,False,,flex,UG_Flow0_tsR1_BDB_tdwell_1for1_noA_diffPolish_3scRNA_Baseline_Test,18,,test,,Other
-UT BDB EA2 10x Flex - Std BC,0.0.0.0.2,331,False,,flex,UT_95cycles_Flow0,18,,test,,Other
-UT BDB EA2 10x Flex - Std BC,0.0.0.0.1,288,False,,flex,UG_Flow0_tsR1_BDB_tdwell_10xFlexV1_stdBC_Baseline_Test,18,,test,,Other
-UT BDB EA2 10x FlexV2 - Short BC,0.0.0.0.4,344,False,,flex,UG_Flow0_tsR1_BDB_tdwell_1for1_noA_10xFlexV2_shortBC_Baseline_Test,18,,test,ug_efficient_tt,Other
-UT BDB EA2 10x FlexV2 - Short BC,0.0.0.0.3,339,False,,flex,UG_Flow0_tsR1_BDB_tdwell_1for1_noA_10xFlexV1_shortBC_Baseline_Test,18,,test,ug_efficient_tt,Other
-UT BDB EA2 10x FlexV2 - Short BC,0.0.0.0.2,330,False,,flex,UT_95cycles_Flow0,18,,test,ug_efficient_tt,Other
-UT BDB EA2 10x FlexV2 - Short BC,0.0.0.0.1,329,False,,flex,UG_Flow0_tsR1_BDB_tdwell_1for1_10xFlexV2_shortBC_Baseline_Test,18,,test,ug_efficient_tt,Other
-UT BDB EA2 116 Cycle noA,0.0.0.0.1,341,False,,flex,UG_Flow0_tsR1_BDB_tdwell_1for1_noA_116_Baseline_Test,18,,test,,Other
-UT IDT xGen FFPE cfDNA,0.0.0.0.4,285,False,,flex,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,,UG_xgen,,UGRnD_Other_FLOW0
-UT IDT xGen FFPE cfDNA,0.0.0.0.3,263,False,,flex,UT_95cycles_Flow0_10sT,18,,UG_xgen,,Other
-UT IDT xGen FFPE cfDNA,0.0.0.0.2,171,False,,flex,UT_116cycles_Flow0_1.8.3.0,18,,UG_xgen,,Other
-UT IDT xGen FFPE cfDNA,0.0.0.0.1,142,False,Boost,flex,UT_116cycles_Flow0_1.8.3.0,18,,UG_xgen,,UGRnD_Other_FLOW0
-UT Twist FlexPrep UHT,0.0.0.0.4,259,False,,flex,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,,lowpass_twist_v2,ug_twist,Other
-UT Twist FlexPrep UHT,0.0.0.0.3,229,False,Boost,flex,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,,lowpass_twist_v2,ug_twist,UGRnD_Other_FLOW0
-UT Twist FlexPrep UHT,0.0.0.0.2,201,False,Boost,flex,UT_116cycles_Flow0_1.8.3.0,18,,lowpass_twist_v2,ug_twist,Test
-UT Twist FlexPrep UHT,0.0.0.0.1,200,False,Boost,flex,UT_116cycles_Flow0_1.8.3.0,18,,lowpass_twist_v2,ug_twist,UGRnD_Other_FLOW0
-UT Twist Low Pass BDB,0.0.0.0.1,185,False,,flex,UT_Darkskip_8B_19D_108B,18,,test,,UGRnD_Other_FLOW0
-UT Visium HD Kraken Pilot,0.0.0.0.1,178,False,,flex,UT_Diffpolish_Visium_3scRNA_Test,18,,test,,UGRnD_Other_FLOW0
-UT_Useries_10x flex,0.0.0.0.1,170,False,,flex,USeries_UT_75cyc_Baseline,18,,scRNA_GEX_10x_flex,,Other
-VDJ_Test_Other,0.0.0.0.3,243,False,,free,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,,test,,UGRnD_Other_FLOW0
-VDJ_Test_Other,0.0.0.0.2,209,False,,free,UT_116cycles_Flow0_1.8.3.0,18,,test,,UGRnD_Other_FLOW0
-VDJ_Test_Other,0.0.0.0.1,67,False,,free,UG_116cycles_Baseline_1.8.5.2,18,,test,,Other
-VDJ_Test_Other_RapidAmp_1.10.0.0,0.0.0.0.1,230,False,,flex,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,,test,,Other
-Vseries_90cycles_UT_UGAv4_Kraken_Trimming_RapidAMP_1.10.0,0.0.0.0.2,338,False,,free,UG_Rapid-AMP_90cycles_Baseline_1.10.0.0,18,,native,,Other
-Vseries_90cycles_UT_UGAv4_Kraken_Trimming_RapidAMP_1.10.0,0.0.0.0.1,337,False,,free,UG_Rapid-AMP_90cycles_Baseline_1.10.0.0,18,,native,,UGRnD_Other_FLOW0
-Watchmaker TAPS,0.0.0.0.1,308,False,,flex,UG_116cycles_Baseline_1.8.5.2,18,,TAPS_methylation,,Other
-WGS Native,1.9.0.0.3,204,False,,free,UG_75cycles_Baseline_1.8.5.2,18,,native,,Other
-WGS Native,1.9.0.0.2,70,False,,free,UG_116cycles_Baseline_1.8.5.2,18,,native,,Other
-WGS Native,1.9.0.0.1,45,False,,free,UG_90cycles_Baseline_1.8.0.0,18,,native,,Other
-WGS Native,1.9.0.0,3,False,Boost,free,,18,116cycles,native,,
-WGS Native Amplified,1.9.0.0,5,False,Boost,flex,,18,116cycles,native,,
-WGS Native Amplified v2,0.0.0.0.1,93,False,Boost,flex,UG_116cycles_Baseline_1.8.5.2,18,,native,ultima,Other
-WGS Native v2,0.0.0.0.1,91,False,Boost,free,UG_116cycles_Baseline_1.8.5.2,18,,native,ultima,Other
-WGS_Amplified_RapidAmp_1.10.0.0,0.0.0.0.1,382,False,,flex,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,,native,,Other
-WGS_Native_UT,0.0.0.0.2,227,False,,free,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,,native,,Other
-WGS_Native_UT,0.0.0.0.1,98,False,,free,UT_116cycles_Flow0_1.8.3.0,18,,native,,UGRnD_WGS1_FLOW0
-WGS_Native_UT v0.0.0.0.1 - Sampling,0.0.0.0.1,203,False,,free,UT_116cycles_Flow0_1.8.3.0,18,,native,,UGRnD_Test_Random_Sampling
-WGS_Native_UT_90 Cycle,0.0.0.0.3,245,False,,free,USeries_UT_90cyc_Baseline,18,,native,,Other
-WGS_Native_UT_90 Cycle,0.0.0.0.2,219,False,,free,UG_Rapid-AMP_90cycles_Baseline_1.10.0.0,18,,native,,UGRnD_WGS1_FLOW0
-WGS_Native_UT_90 Cycle,0.0.0.0.1,122,False,,free,UT_90cycles_Flow0_1.8.3.0,18,,native,,UGRnD_WGS1_FLOW0
-WGS_Native_UT_90 Cycle 5.4,0.0.0.0.1,187,False,,free,UT_90cycles_Flow0_1.8.3.0,18,,native,,Other
-WGS_Native_UT_90 Cycle_MOD,0.0.0.0.1,123,False,,free,UT_90cycles_Flow0,18,,native,,UGRnD_WGS1_FLOW0
-WGS_Native_UT_90 Cycle_UGSB5,0.0.0.0.1,246,False,,free,USeries_UT_90cyc_Baseline,30,,native,,Other
-WGS_RapidAmp_1.10.0.0,0.0.0.0.7,299,False,,free,UG_Rapid-AMP_95cycles_Baseline_1.10.0.0,18,,native,,WGS1
-WGS_RapidAmp_1.10.0.0,0.0.0.0.6,279,False,,free,UG_Rapid-AMP_95cycles_Baseline_1.10.0.0,18,,native,,UGRnD_WGS1_FLOW0
-WGS_RapidAmp_1.10.0.0,0.0.0.0.5,253,False,Boost,free,UG_Rapid-AMP_90cycles_Baseline_1.10.0.0,18,,native,,UGRnD_WGS1_FLOW0
-WGS_RapidAmp_1.10.0.0,0.0.0.0.4,251,False,Boost,free,UG_Rapid-AMP_90cycles_Baseline_1.10.0.0,18,,native,,WGS1
-WGS_RapidAmp_1.10.0.0,0.0.0.0.3,239,False,Boost,free,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,,native,,WGS1
-WGS_RapidAmp_1.10.0.0,0.0.0.0.2,225,False,,free,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,,native,,Other
-WGS_RapidAmp_1.10.0.0,0.0.0.0.1,224,False,,free,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,,native,,UGRnD_WGS1_FLOW0
-Whitehead (Test),0.0.0.0.3,372,False,Boost,flex,UG_shortBC_diffPolish_Whitehead_Test,18,,test,ug_efficient_tt,Other
-Whitehead (Test),0.0.0.0.2,109,False,Boost,flex,UG_diffPolish_Whitehead_Test,18,,test,ug_efficient_tt,Other
-Whitehead (Test),0.0.0.0.1,106,False,Boost,flex,UG_diffPolish_Whitehead_Test,18,,test,,Other
+Application Name,Version,ID,Is Archived,Multiplier Name,noMax,Param - Preamp - Workflow,Param - Seq - V - Customrecipe,Param - Seq - V - Maxnumbeadsbillion - Sb4,Param - Seq - V - Maxnumbeadsbillion - Sb5,Param - Seq - V - Recipe,Param - Analysis - Applicationtype,Param - Analysis - Barcodeschema,Param - Analysis - Customrecipe
+10x 3' scRNA ATACseq Multiome,0.0.0.0.1,278,False,Boost,False,flex,UG_116cycles_Baseline_1.8.5.2,18,18,,scRNA_ATAC_10x_multiome,,Other
+10x 3' scRNA GEX Multiome,0.0.0.0.1,269,False,,False,flex,UG_diffPolish_3scRNA_Baseline_Test,18,18,,scRNA_GEX_10x_3prime_multiome,,Other
+10x 3' scRNA v3,0.0.0.0.1,176,False,Boost,False,flex,UG_diffPolish_3scRNA_Baseline_Test,17,17,,scRNA_GEX_10x_3prime_v3,,
+10x 3' scRNA v4,1.9.0.0,7,False,Boost,False,flex,,17,17,3scRNA,scRNA_GEX_10x_3prime_v4,,
+10x 3' scRNA v4 diffpolish,0.0.0.0.1,66,False,,False,flex,UG_diffPolish_3scRNA_Baseline_Test,18,18,,scRNA_GEX_10x_3prime_v4,,Other
+10x 5' scRNA v2,0.0.0.0.1,345,False,,False,flex,UG_116cycles_Baseline_1.8.5.2,18,18,,scRNA_GEX_10x_5prime_v2,,Other
+10x 5' scRNA v3,1.9.0.0,9,False,Boost,False,flex,,18,18,116cycles,scRNA_GEX_10x_5prime_v3,,
+10x 5' scRNA v3 CRISPR,1.9.0.0,11,False,Boost,False,flex,,18,18,116cycles,scRNA_CRISPR_10x_5prime_v3,,
+10x Flex,1.9.0.0,13,False,Boost,False,flex,,18,18,75cycles,scRNA_GEX_10x_flex,,
+10x Flex BDB,1.9.0.0,15,False,Boost,False,flex,,18,18,10xFlex,scRNA_GEX_10x_flex,ug_efficient_tt,
+10x Flex BDB CRISPR,0.0.0.0.1,77,False,Boost,False,flex,TT_darkskip_5B_19D_60B,18,18,,scRNA_CRISPR_10x_flex,ug_efficient_tt,
+10x Flex BDB tRNA,0.0.0.0.1,75,False,Boost,False,flex,TT_darkskip_5B_19D_60B,18,18,,scRNA_tRNA_10x_flex,ug_efficient_tt,
+10x Flex CRISPR,1.9.0.0,17,False,Boost,False,flex,,18,18,75cycles,scRNA_GEX_10x_flex,,
+10x Flex V2 Testing,0.0.0.0.3,349,False,Boost,False,flex,TT_darkskip_5B_19D_70B,18,18,,scRNA_FeatureBarcode_10x_flex_v2,ug_5cycles,Other
+10x Flex V2 Testing,0.0.0.0.2,348,False,Boost,False,flex,TT_darkskip_5B_19D_70B,18,18,,scRNA_GEX_10x_flex_v2,ug_5cycles,Other
+10x Flex V2 Testing,0.0.0.0.1,313,False,Boost,False,flex,TT_darkskip_5B_19D_70B,18,18,,test,ug_5cycles,Other
+10x Visium HD Generic,1.9.0.0,19,False,Boost,False,flex,,18,18,VisiumHD,scRNA_visiumHD_10x_generic,,
+10x Visium HD Human,1.9.0.0,21,False,Boost,False,flex,,18,18,VisiumHD,scRNA_visiumHD_10x_human_probeset_v2,,
+10x Visium HD Mouse,1.9.0.0,23,False,Boost,False,flex,,18,18,VisiumHD,scRNA_visiumHD_10x_mouse_probeset_v2,,
+10x VisiumHD Test,0.0.0.0.2,326,False,Boost,False,flex,UG_diffPolish_VisiumHD_3scRNA_Baseline_Test,18,18,,scRNA_visiumHD_10x_3prime,,Other
+10x VisiumHD Test,0.0.0.0.1,158,False,Boost,False,flex,UG_diffPolish_VisiumHD_3scRNA_Baseline_Test,18,18,,test,,Other
+160 Cycle BDB,0.0.0.0.1,169,False,Boost,False,flex,TT_darkskip_8B_19D_152B,18,18,,test,,Other
+AbuGoots scRNA,0.0.0.0.1,260,False,Boost,False,flex,UG_diffPolish_AbuGoots_3scRNA_Test,18,18,,other,,Other
+aDNA_ds_75cycle,0.0.0.0.1,155,False,,False,flex,UG_75cycles_Baseline_1.8.3.0,18,18,,aDNA-ds,,
+aDNA_ss_75cycle,0.0.0.0.1,156,False,,False,flex,UG_75cycles_Baseline_1.8.3.0,18,18,,aDNA-ss,,
+AZ FlashSeq (Test),0.0.0.0.1,69,False,Boost,False,flex,UG_75cycles_Baseline_1.8.5.2,18,18,,test,,
+B1.11a - Flex + 90 cycles + V,0.0.0.0.1,394,False,,False,flex,UT_90cycles_Flow0_1.8.3.0,18,20,,native,,
+B2.0.0b - Flex + 90 cycles + U,0.0.0.0.1,395,False,,False,flex,UG200 Early Access_90cycles,18,30,,native,,
+BD WTA Polishing,0.0.0.0.1,283,False,Boost,False,flex,UG_diffPolish_BD_WTA_3scRNA_Baseline_Test,18,18,,test,,Other
+Bioskryb scWGS,1.9.0.0,42,False,,False,flex,,18,18,116cycles,converted-truseq,,
+Converted TruSeq,1.9.0.0,41,False,Boost,False,flex,,18,18,116cycles,converted-truseq,,
+Das Lab 116 cycles,0.0.0.0.1,322,False,Boost,False,flex,UG_116cycles_Baseline_1.8.5.2,18,18,,test,ug_5cycles,
+Das Lab 90 cycles,0.0.0.0.1,273,False,Boost,False,flex,UG_90cycles_Baseline_1.8.3.0,18,18,,test,ug_5cycles,
+Das Lab 90 cycles v2,0.0.0.0.1,275,False,Boost,False,flex,UG_90cycles_Baseline_1.8.3.0,20,20,,test,ug_5cycles,Other
+Das Lab Short,0.0.0.0.1,145,False,Boost,False,flex,UG_75cycles_Baseline_1.8.5.2,18,18,,test,ug_5cycles,Other
+Das N100,0.0.0.0.1,141,False,Boost,False,flex,UG_75cycles_Baseline_1.8.5.2,18,18,,test,ug_5cycles,Other
+Delta_75 Cycles,0.0.0.0.1,111,False,,False,flex,UG_75cycles_Baseline_1.8.3.0,18,18,,test,,Other
+Delta_V9_75 Cycles,0.0.0.0.1,125,False,,False,flex,UG_75cycles_Baseline_1.8.3.0,18,18,,test,no_barcode,Other
+Genentech Polishing,0.0.0.0.2,166,False,Boost,False,flex,UG_diffPolish_shortBC_GenenTech_Test,18,18,,test,ug_efficient_tt,Other
+Genentech Polishing,0.0.0.0.1,164,False,Boost,False,flex,UG_diffPolish_GenenTech_Test,18,18,,test,,Other
+IDT xGen FFPE cfDNA,1.9.0.0,39,False,Boost,False,flex,,18,18,116cycles,UG_xgen,,
+IDT xGen Methyl-Seq,1.9.0.0,37,False,Boost,False,flex,,18,18,116cycles,converted_IDT_methylation,,
+IDT xGen Tumor Normal (UT),0.0.0.0.5,298,False,,False,free,UG_Rapid-AMP_95cycles_Baseline_1.10.0.0,18,18,,UG_xgen,,Other
+IDT xGen Tumor Normal (UT),0.0.0.0.4,290,False,,False,free,UG_Rapid-AMP_95cycles_Baseline_1.10.0.0,18,18,,UG_xgen,,UGRnD_Other_FLOW0
+IDT xGen Tumor Normal (UT),0.0.0.0.3,262,False,,False,free,UT_95cycles_Flow0_10sT,18,18,,UG_xgen,,Other
+IDT xGen Tumor Normal (UT),0.0.0.0.2,214,False,,False,free,UT_95cycles_Flow0,18,18,,UG_xgen,,Other
+IDT xGen Tumor Normal (UT),0.0.0.0.1,139,False,,False,free,UT_95cycles_Flow0,18,18,,UG_xgen,,UGRnD_Other_FLOW0
+IDT_xGen FFPE cfDNA USeries APL5.4,0.0.0.0.2,301,False,,False,flex,USeries_UT_116cyc_Baseline,30,30,,UG_xgen,,UGRnD_Other_ugsb5
+IDT_xGen FFPE cfDNA USeries APL5.4,0.0.0.0.1,300,False,,False,flex,USeries_UT_116cyc_Baseline,22,22,,UG_xgen,,Other
+JumboSci 3scRNA,0.0.0.0.1,189,False,Boost,False,flex,UG_diffPolish_Shendure_3scRNA_Baseline_Test,18,18,,test,,
+Kraken LowPass Test,0.0.0.0.2,213,False,,False,flex,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,18,,lowpass_twist_v2,ug_twist,Other
+Kraken LowPass Test,0.0.0.0.1,211,False,,False,flex,UT_116cycles_Flow0_1.8.3.0,18,18,,lowpass_twist_v2,ug_twist,
+Kraken LowPass Test APL5.3,0.0.0.0.1,306,False,,False,flex,UT_116cycles_Flow0_1.8.3.0,18,18,,lowpass_twist_v2,ug_twist,UGRnD_Other_FLOW0
+Kraken WGS 5.3,0.0.0.0.1,233,False,,False,free,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,18,,native,,UGRnD_Other_FLOW0
+Kraken WGS 5.4,0.0.0.0.1,234,False,,False,free,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,18,,native,,WGS1
+Kraken WGS Ampd Test,0.0.0.0.1,212,False,,False,flex,UT_116cycles_Flow0_1.8.3.0,18,18,,native,,
+Kraken_UGSB4_Vseries_Other,0.0.0.0.1,389,False,,False,free,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,18,,other,,UGRnD_Other_FLOW0
+MOCK Solaris FLEX,0.0.0.0.1,47,False,Boost,False,flex,UG_116cycles_Baseline_1.8.3.0,18,18,,test,,Other
+MOCK Solaris FREE,0.0.0.0.1,48,False,Boost,False,free,UG_116cycles_Baseline_1.8.3.0,18,18,,test,,Other
+NEB EM-seq,0.0.0.0.1,116,False,Boost,False,flex,UG_116cycles_Baseline_1.8.5.2,18,18,,converted_methylation,,Other
+Nextera Conv WGS (test),0.0.0.0.1,87,False,Boost,False,flex,UG_116cycles_Baseline_1.8.5.2,18,18,,test,,Other
+Old Scale,0.0.0.0.1,149,False,Boost,False,flex,UG_diffPolish_ScaleV1_Test,18,18,,test,,Other
+Olink Explore HT,1.9.0.0,33,False,Boost,False,flex,,18,18,54cycles,olink_explore_HT,,
+OTFv2 + UGSB5 + Flex + WGS + 116 cycles + U,0.0.0.0.1,376,False,,False,flex,USeries_UT_90cyc_Baseline,30,30,,native,,
+OTFv2 + UGSB5 + Flex + WGS + 116 cycles + V,0.0.0.0.1,375,False,,False,flex,UG_116cycles_Baseline_1.8.3.0,22,22,,native,,
+OTFv2 + UGSB5 + IDT xGen + 116 cycles + V,0.0.0.0.1,377,False,,False,flex,UG_116cycles_Baseline_1.8.3.0,18,18,,UG_xgen,,
+OTFv2 + UGSB5 + IDT xGen + 90 cycles + V,0.0.0.0.1,378,False,,False,flex,UG_90cycles_with10sT,18,18,,UG_xgen,,
+Parse BDB and Polish tsR2,0.0.0.0.1,268,False,Boost,False,flex,Parse_tsR2_BDB_Polish_Testv2_std,18,18,,test,,
+Parse BDB trR2,0.0.0.0.3,196,False,Boost,False,flex,Parse_tsR2_BDB_Testv2_std,18,18,,test,,
+Parse BDB trR2,0.0.0.0.2,183,False,Boost,False,flex,Parse_tsR2_BDB_DiffPolish_Testv1,18,18,,test,,
+Parse BDB trR2,0.0.0.0.1,181,False,Boost,False,flex,Parse_tsR2_BDB_Testv1,18,18,,test,,
+Parse scRNA v3,1.9.0.0,31,False,Boost,False,flex,,18,18,ParseV3,scRNA_Parse_v3,,
+Parse scRNA v3 Long,0.0.0.0.1,257,False,Boost,False,flex,UG_diffPolish_ParseV3_116cycle_Test,18,18,,scRNA_Parse_v3,,
+Parse scRNA v3 Native tsR1,0.0.0.0.1,72,False,Boost,False,flex,UG_diffPolish_ParseV3_plus5cycles_Test,18,18,,scRNA_Parse_v3,,
+ppbSeq,0.0.0.0.1,99,False,,False,free,UG_116cycles_Baseline_1.8.5.2,18,18,,other,,Other
+ppbSeq_UT,0.0.0.0.2,323,False,,False,free,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,18,,other,,UGRnD_Other_FLOW0
+ppbSeq_UT,0.0.0.0.1,100,False,,False,free,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,18,,other,,Other
+ppbSeq_UT resampling,0.0.0.0.1,226,False,,False,free,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,18,,other,,UGRnD_Other_random_sampling
+ppbSeq_UT_116cyc_MR_75cyc,0.0.0.0.1,198,False,,False,free,UT_MR_116Cycles_SH_75cyc,18,18,,other,,UGRnD_Other_FLOW0
+ppbSeq_UT_75cyc_MR_75cyc,0.0.0.0.1,195,False,,False,free,UT_MR_75cycles_SH_75cycles,18,18,,other,,UGRnD_Other_FLOW0
+ppmSeq,1.9.0.0.1,95,False,,False,free,UG_116cycles_Baseline_1.8.5.2,18,18,,ppmSeq,,Other
+ppmSeq,1.9.0.0,25,False,Boost,False,free,,18,18,116cycles,ppmSeq,,
+ppmSeq 1.8.0.0seq,0.0.0.0.2,74,False,Boost,False,free,UG_90cycles_Baseline_1.8.0.0,18,18,,ppmSeq,,Other
+ppmSeq 1.8.0.0seq,0.0.0.0.1,63,False,,False,free,UG_116cycles_Baseline_1.8.0.0,18,18,,ppmSeq,,Other
+ppmSeq 90cycles_12s A/T,0.0.0.0.1,54,False,,False,free,UG_90cycles_Baseline_1.7.0.0_12sbrightAT,18,18,,ppmSeq,,Other
+ppmSeq v1.9.0.0,0.0.0.0.1,94,False,,False,free,UG_116cycles_Baseline_1.8.5.2,18,18,,ppmSeq,,Other
+ppmSeq v1.9.0.0  U series,0.0.0.0.1,81,False,Boost,False,free,USeries_116_Baseline,18,18,,ppmSeq,,Other
+ppmSeq_RapidAmp_1.10.0.0,0.0.0.0.3,240,False,,False,free,UG_Rapid-AMP_90cycles_Baseline_1.10.0.0,18,18,,ppmSeq,,UGRnD_Other_FLOW0
+ppmSeq_RapidAmp_1.10.0.0,0.0.0.0.2,236,False,,False,free,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,18,,ppmSeq,,Other
+ppmSeq_RapidAmp_1.10.0.0,0.0.0.0.1,235,False,,False,free,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,18,,ppmSeq,,UGRnD_Other_FLOW0
+ppmSeq_UT_1.8.3.0_Seq,0.0.0.0.2,130,False,,False,free,UT_90cycles_Flow0_1.8.3.0,18,18,,ppmSeq,,Other
+ppmSeq_UT_1.8.3.0_Seq,0.0.0.0.1,55,False,,False,free,UT_116cycles_Flow0_1.8.3.0,18,18,,ppmSeq,,UGRnD_Other_FLOW0
+ppmSeq_UT_1.8.3.0_Seq 50cycles,0.0.0.0.1,151,False,,False,free,UT_54cycles_Flow0_1.8.3.0,18,18,,ppmSeq,,UGRnD_Other_FLOW0
+R-AMP Unprocessed CRAM,0.0.0.0.3,342,False,,False,flex,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,18,,test,,Other
+R-AMP Unprocessed CRAM,0.0.0.0.2,334,False,,False,flex,UT_116cycles_Flow0_1.8.3.0,18,18,,test,,UGRnD_Other_FLOW0
+R-AMP Unprocessed CRAM,0.0.0.0.1,256,False,,False,flex,UT_116cycles_Flow0_1.8.3.0,18,18,,test,,
+Resampling Run,0.0.0.0.1,206,False,,False,free,UT_116cycles_Flow0_1.8.3.0,18,18,,native,,UGRnD_Test_Random_Sampling
+Scale QuantumScale,1.9.0.0,29,False,Boost,False,flex,,17,17,Scale,scRNA_GEX_scale_quantum,ug_scale,
+Scale ScalePlex,1.9.0.0,27,False,Boost,False,flex,,17,17,Scale,scRNA_PLEX_scale_quantum,ug_scale,
+sciMET,0.0.0.0.1,112,False,Boost,False,flex,UG_116cycles_Baseline_1.8.5.2,18,18,,scMethyl_v1.1,,Other
+Solaris Flex Test 200bp,0.0.0.0.1,247,False,Boost,False,flex,UG_75cycles_Baseline_1.8.5.2,18,18,,test,,Other
+Solaris Flex Test 250bp,0.0.0.0.1,132,False,Boost,False,flex,UG_90cycles_Baseline_1.8.3.0,18,18,,test,,Other
+Solaris Flex Test 300bp,0.0.0.0.1,88,False,Boost,False,flex,UG_116cycles_Baseline_1.8.5.2,18,18,,test,,Other
+Twist FlexPrep UHT,1.9.0.0.2,218,False,Boost,False,flex,UT_116cycles_Flow0_1.8.3.0,18,18,,lowpass_twist_v2,ug_twist,
+Twist FlexPrep UHT,1.9.0.0.1,216,False,Boost,False,flex,UT_116cycles_Flow0_1.8.3.0,18,18,,lowpass_twist_v2,ug_twist,Test
+Twist FlexPrep UHT,1.9.0.0,35,False,Boost,False,flex,,18,18,116cycles,lowpass_twist_v2,ug_twist,
+U 75cyc_MR_50cyc (VDJ PE on TC22),0.0.0.0.1,264,False,,False,flex,USeries_UT_75cyc_MR_50cyc,18,18,,10x_vdj_beta,,Other
+U Milestone Qual TEST,0.0.0.0.1,343,False,,False,free,U Series Anti-Vibration Reduced 500 rpm Incubation,30,30,,native,,Other
+U Paired End 15/15 testing,0.0.0.0.1,173,False,,False,flex,USeries_15cyc_PE_15cyc,18,18,,other,,Other
+U Paired end 50/50,0.0.0.0.1,51,False,,False,flex,,18,18,,native,,Test
+U Paired End PCRf 116/116,0.0.0.0.1,147,False,,False,flex,USeries_UT_116cyc_PE_116cyc,22,22,,other,,Other
+U Paired End VDJ 0/15,0.0.0.0.2,129,False,,False,flex,USeries_wash4cyc_MR_15cyc,22,22,,other,,Other
+U Paired End VDJ 0/15,0.0.0.0.1,118,False,,False,flex,USeries_wash_MR_15cyc,22,22,,other,,Other
+U Paired End VDJ 1/15,0.0.0.0.1,119,False,,False,flex,USeries_1cyc_MR_15cyc,20,20,,other,,UGRnD_Test_Random_Sampling
+U Paired End VDJ 15_MR_washimage,0.0.0.0.1,146,False,,False,flex,USeries_15cyc_MR_1cycwash,18,18,,other,,UGRnD_Test_Random_Sampling
+U Paired End VDJ 15/15,0.0.0.0.1,110,False,,False,flex,USeries_15cyc_MR_15cyc,18,18,,other,,UGRnD_Test_Random_Sampling
+U Paired End VDJ 75/50,0.0.0.0.1,79,False,,False,flex,USeries_75cyc_MR_50cyc,18,18,,other,,UGRnD_Test_Random_Sampling
+U Paired End VDJ 75/50 with dark flows (P1(A)),0.0.0.0.1,159,False,,False,flex,Useries_75cyc_MR_4D_50cyc,18,18,,other,,UGRnD_Test_Random_Sampling
+U Paired End VDJ 75/50 with dark flows (trtrP1),0.0.0.0.2,162,False,,False,flex,Useries_75cyc_MR_11D_50cyc,18,18,,other,,Other
+U Paired End VDJ 75/50 with dark flows (trtrP1),0.0.0.0.1,154,False,,False,flex,Useries_75cyc_MR_11D_50cyc,18,18,,other,,UGRnD_Test_Random_Sampling
+U Paired End VDJ long,0.0.0.0.1,172,False,,False,flex,USeries_75cyc_PE_50cyc,18,18,,other,,Other
+U Paired End VDJ Split Flow Analysis Only,0.0.0.0.2,117,False,,False,flex,USeries_75cyc_MR_50cyc,22,22,,other,,Other
+U Paired End VDJ Split Flow Analysis Only,0.0.0.0.1,80,False,,False,flex,USeries_75cyc_MR_50cyc,18,18,,other,,Other
+U Paired End VDJ Split Flow Analysis Only 15/15,0.0.0.0.1,128,False,,False,flex,USeries_15cyc_MR_15cyc,18,18,,other,,Other
+U Paired End VDJ v8 75_50,0.0.0.0.1,186,False,,False,flex,USeries_UT_75cyc_PE_1D_3B_50cyc,18,18,,other,,Other
+U Paired end_UT_20/20,0.0.0.0.2,307,False,,False,flex,USeries_UT_20cyc_PE_20cyc,18,18,,other,,Other
+U Paired-end dark flow test,0.0.0.0.1,328,False,,False,flex,USeries_UT_1B_89D_MR_30cyc,18,18,,other,,Other
+U Series 300bp Test,0.0.0.0.1,346,False,,False,flex,USeries_UT_116cyc_Baseline,22,22,,test,,Other
+U Series Anti-Vibration No puddle,0.0.0.0.1,369,False,,False,flex,U Series Anti-Vibration No Puddle,22,22,,native,,WGS1
+U Series Anti-Vibration Reduced 500 rpm Incubation,0.0.0.0.1,305,False,,False,flex,U Series Anti-Vibration Reduced 500 rpm Incubation,22,22,,native,,WGS1
+U Series APL5.4 Native UT,0.0.0.0.4,302,False,,False,flex,USeries_UT_90cyc_Baseline,22,22,,native,,WGS1
+U Series APL5.4 Native UT,0.0.0.0.3,281,False,,False,flex,USeries_UT_116cyc_Baseline,22,22,,native,,WGS1
+U Series APL5.4 Native UT,0.0.0.0.2,241,False,,False,flex,USeries_UT_116cyc_Baseline,18,18,,native,,WGS1
+U Series APL5.4 Native UT,0.0.0.0.1,194,False,,False,flex,USeries_UT_116cyc_Baseline,18,18,,native,,Other
+U series Multiread 116_MR_116,0.0.0.0.1,242,False,,False,flex,USeries_UT_116cyc_MR_116cyc,18,18,,other,,Other
+U series Multiread 116_MR_75,0.0.0.0.2,311,False,,False,flex,USeries_UT_116cyc_MR_75cyc,22,22,,other,,Other
+U series Multiread 116_MR_75,0.0.0.0.1,272,False,,False,flex,USeries_UT_116cyc_MR_75cyc,18,18,,other,,Other
+U series Multiread 90 2x image_MR_30,0.0.0.0.1,383,False,,False,flex,USeries_UT_90cyc double imaging_MR_30cyc,18,18,,other,,Other
+U series Multiread 90_MR_30,0.0.0.0.1,319,False,,False,flex,USeries_UT_90cyc_MR_30cyc,18,18,,other,,Other
+U series Multiread 90_MR_30 dark imaging,0.0.0.0.1,393,False,,False,flex,USeries_UT_1B_89Dwith time_MR_30cyc,18,18,,other,,Other
+U Series No Puddle 480 rpm Chemistry,0.0.0.0.1,249,False,,False,flex,USeries_116cyc_Baseline_no_puddle_480rpm,22,22,,native,,
+U Series No Puddle 520 rpm Chemistry,0.0.0.0.1,250,False,,False,flex,USeries_116cyc_Baseline_no_puddle_520rpm,22,22,,native,,
+U Series PCR-amplified 116 cycle,0.0.0.0.1,59,False,,False,flex,USeries_116_Baseline,22,22,,native,,
+U Series PCR-amplified 15 cycle,0.0.0.0.1,114,False,,False,flex,USeries_15cycles,22,22,,other,,Other
+U Series PCR-amplified 75 cycle,0.0.0.0.2,84,False,,False,flex,USeries_75_Baseline,15,15,,native,,
+U Series PCR-amplified 75 cycle,0.0.0.0.1,61,False,,False,flex,USeries_75_Baseline,22,22,,native,,
+U Series PCR-free 116 cycle,0.0.0.0.1,58,False,,False,free,USeries_116_Baseline,22,22,,native,,
+U Series PCR-free 75 cycle,0.0.0.0.3,207,False,,False,free,USeries_75_Baseline,22,22,,native,,
+U Series PCR-free 75 cycle,0.0.0.0.2,85,False,,False,free,USeries_75_Baseline,15,15,,native,,
+U Series PCR-free 75 cycle,0.0.0.0.1,60,False,,False,free,USeries_75_Baseline,22,22,,native,,
+U Series ppmSeq kraken 116 cycle,0.0.0.0.1,163,False,,False,free,USeries_116_Baseline,18,18,,ppmSeq,,Other
+U Series ppmSeq kraken 116 cycle v0.0.0.0.1,0.0.0.0.1,83,False,,False,free,USeries_116_Baseline,22,22,,ppmSeq,,
+U series recipes,0.0.0.0.3,107,False,,False,flex,USeries_50_Baseline,22,22,,native,,Other
+U series recipes,0.0.0.0.2,53,False,,False,flex,USeries_75_Baseline,18,18,,other,,Other
+U series recipes,0.0.0.0.1,52,False,,False,flex,USeries_116_Baseline,18,18,,other,,Other
+U Series UT Converted TruSeq,0.0.0.0.1,174,False,,False,flex,USeries_UT_116cyc_Baseline,18,18,,converted-truseq,,Other
+U Series Wash and Image Stress Test,0.0.0.0.1,124,False,,False,flex,USeries_Wash_And_Image_Stress_Test,22,22,,native,,
+U Series_UT_ppmSeq kraken 116 cycle,0.0.0.0.1,127,False,,False,free,USeries_UT_116cyc_Baseline,22,22,,ppmSeq,,Other
+U_116cycles_UGAv4_Kraken_Native_Trimming,0.0.0.0.2,291,False,,False,free,USeries_116_Baseline,22,22,,native,,WGS1
+U_116cycles_UGAv4_Kraken_Native_Trimming,0.0.0.0.1,120,False,,False,free,USeries_116_Baseline,22,22,,native,,Other
+U_75cycles_UGAv4_Kraken_Native_Trimming,0.0.0.0.1,121,False,,False,free,USeries_75_Baseline,22,22,,native,,Other
+U_90_PE_90,0.0.0.0.1,208,False,,False,flex,USeries_90cyc_PE_90cyc,18,18,,other,,Other
+U_UGSB5_116cycles_Native,0.0.0.0.1,296,False,,False,flex,USeries_UT_116cyc_Baseline,30,30,,native,,UGRnD_Other_ugsb5
+U_UGSB5_116cycles_ppmSeq,0.0.0.0.1,297,False,,False,flex,USeries_UT_116cyc_Baseline,30,30,,ppmSeq,,UGRnD_Other_ugsb5
+U_UGSB5_90cycles,0.0.0.0.1,280,False,,False,flex,USeries_UT_90cyc_Baseline,30,30,,native,,UGRnD_Other_ugsb5
+U_UGSB5_95cycles,0.0.0.0.1,320,False,,False,flex,Useries_UT_95cyc_Baseline,30,30,,native,,UGRnD_Other_ugsb5
+U_UT 90_PE_90,0.0.0.0.1,191,False,,False,flex,USeries_UT_90cyc_PE_90cyc,18,18,,other,,Other
+U_UT Paired End v2 VDJ,0.0.0.0.2,371,False,,False,flex,USeries_UT_50cyc_PE_75cyc,22,22,,10x_vdj_beta,,Other
+U_UT Paired End v2 VDJ,0.0.0.0.1,370,False,,False,flex,USeries_UT_50cyc_PE_75cyc,22,22,,other,,Other
+U_UT Paired End VDJ,0.0.0.0.1,190,False,,False,flex,USeries_UT_75cyc_PE_50cyc,18,18,,other,,Other
+U_UT_116cycles_Other_Other,0.0.0.0.1,255,False,,False,free,USeries_UT_116cyc_Baseline,22,22,,other,,Other
+U_UT_116cycles_UGAv4_Kraken_Native_Trimming,0.0.0.0.3,333,False,,False,flex,USeries_UT_116cyc_Baseline,22,22,,native,,Other
+U_UT_116cycles_UGAv4_Kraken_Native_Trimming,0.0.0.0.2,293,False,,False,free,USeries_UT_116cyc_Baseline,22,22,,native,,WGS1
+U_UT_116cycles_UGAv4_Kraken_Native_Trimming,0.0.0.0.1,126,False,,False,free,USeries_UT_116cyc_Baseline,22,22,,native,,Other
+U_UT_116cycles_UGAv4_Kraken_Native_Trimming_No_Puddle,0.0.0.0.1,244,False,,False,free,USeries_116cyc_Baseline_no_puddle,22,22,,native,,Other
+U_UT_20cycles,0.0.0.0.1,271,False,,False,flex,USeries_UT_20cycles,18,18,,native,,Other
+U_UT_75cycles_UGAv4_Kraken_Native_Trimming,0.0.0.0.1,148,False,,False,free,USeries_UT_75cyc_Baseline,22,22,,native,,Other
+U_UT_90cycles_UGAv4_Kraken_Native_Trimming,0.0.0.0.2,205,False,,False,free,USeries_UT_90cyc_Baseline,30,30,,native,,Other
+U_UT_90cycles_UGAv4_Kraken_Native_Trimming,0.0.0.0.1,161,False,,False,free,USeries_UT_90cyc_Baseline,22,22,,native,,Other
+UG200  Early Access 10s T Cleave,0.0.0.0.1,351,False,,False,flex,U Series Anti-Vibration 10s T Cleave,30,30,,native,,WGS1
+UG200 Early Access,0.0.0.0.2,354,False,,False,flex,U Series Anti-Vibration Reduced 500 rpm Incubation,30,30,,native,,Other
+UG200 Early Access,0.0.0.0.1,324,False,,False,flex,U Series Anti-Vibration Reduced 500 rpm Incubation,30,30,,native,,WGS1
+UG200 Early Access 1.6mL Puddle 10s T Cleave,0.0.0.0.1,387,False,,False,flex,U Series Anti-Vibration 10s T Cleave 1.6mL Puddle,22,22,,native,,WGS1
+UG200 Early Access Long T Dwell,0.0.0.0.2,355,False,,False,flex,UG200 Early Access Long T Dwell,30,30,,native,,Other
+UG200 Early Access Long T Dwell,0.0.0.0.1,325,False,,False,flex,UG200 Early Access Long T Dwell,30,30,,native,,WGS1
+UG200 Early Access No Puddle 10s T Cleave,0.0.0.0.1,380,False,,False,flex,U Series Anti-Vibration 10s T Cleave No Puddle,30,30,,native,,WGS1
+UG200 Early Access UGSB4 116cycles Native,0.0.0.0.1,368,False,,False,free,U Series Anti-Vibration Reduced 500 rpm Incubation,22,22,,native,,Other
+UG200 Early Access UGSB4 116cycles Other,0.0.0.0.1,386,False,,False,free,U Series Anti-Vibration Reduced 500 rpm Incubation,22,22,,other,,Other
+UG200 Early Access UGSB4 116cycles ppmSeq,0.0.0.0.1,367,False,,False,free,U Series Anti-Vibration Reduced 500 rpm Incubation,22,22,,ppmSeq,,Other
+UG200 Early Access UGSB4 90cycles Native,0.0.0.0.1,366,False,,False,free,UG200 Early Access_90cycles,22,22,,native,,Other
+UG200 Early Access UGSB5 1.6mL Puddle 10s T Cleave,0.0.0.0.1,388,False,,False,flex,U Series Anti-Vibration 10s T Cleave 1.6mL Puddle,30,30,,native,,UGRnD_Other_ugsb5
+UG200 Early Access UGSB5 116 cycles Native,0.0.0.0.1,363,False,,False,free,U Series Anti-Vibration Reduced 500 rpm Incubation,32,32,,native,,UGRnD_Other_ugsb5
+UG200 Early Access UGSB5 116cycles ppmSeq,0.0.0.0.1,364,False,,False,free,U Series Anti-Vibration Reduced 500 rpm Incubation,32,32,,ppmSeq,,UGRnD_Other_ugsb5
+UG200 Early Access_UGSB5_ No Puddle_10s T Cleave,0.0.0.0.1,381,False,,False,flex,U Series Anti-Vibration 10s T Cleave No Puddle,32,32,,native,,UGRnD_Other_ugsb5
+UG200 Early Access_UGSB5_100cycles,0.0.0.0.1,379,False,,False,flex,UG200 Early Access_100cycles,32,32,,native,,UGRnD_Other_ugsb5
+UG200 Early Access_UGSB5_10s T Cleave,0.0.0.0.1,352,False,,False,flex,U Series Anti-Vibration 10s T Cleave_90cycles,32,32,,native,,UGRnD_Other_ugsb5
+UG200 Early Access_UGSB5_90cycles,0.0.0.0.1,353,False,,False,flex,UG200 Early Access_90cycles,32,32,,native,,UGRnD_Other_ugsb5
+UG200 Olink Explore HT,0.0.0.0.2,384,False,,False,flex,U_UT_UG_tsR1_BDB_48cycle_Baseline_Balanced,18,18,,test,,Other
+UG200 UGSB5 Olink Explore HT,0.0.0.0.1,385,False,,False,flex,U_UT_UG_tsR1_BDB_48cycle_Baseline_Balanced,30,30,,test,,UGRnD_Other_ugsb5
+UGAv4_Kraken_Native_Trimming,0.0.0.0.1,50,False,,False,free,UG_116cycles_Baseline_1.8.5.2,18,18,,native,,Other
+UGAv4_Kraken_Native_Trimming 1.8.0.0seq v0.0.0.0.1,0.0.0.0.1,62,False,,False,free,UG_116cycles_Baseline_1.8.0.0,18,18,,native,,Other
+UGAv4_Kraken_Native_Trimming_UT,0.0.0.0.3,237,False,,False,free,UT_116cycles_Flow0_1.8.3.0,18,18,,native,,WGS1
+UGAv4_Kraken_Native_Trimming_UT,0.0.0.0.2,193,False,,False,free,UT_116cycles_Flow0_1.8.3.0,18,18,,native,,Other
+UGAv4_Kraken_Native_Trimming_UT,0.0.0.0.1,56,False,,False,free,UT_116cycles_Flow0_1.8.3.0,18,18,,native,,UGRnD_Other_FLOW0
+UGAv4_Kraken_Native_Trimming_UT - DATA-8952,0.0.0.0.1,335,False,,False,free,UT_116cycles_Flow0_1.8.3.0,18,18,,native,,UGRnD_Other_DATA-8952
+UGAv4_Kraken_Native_Trimming_UT 50cycles,0.0.0.0.1,153,False,,False,free,UT_54cycles_Flow0_1.8.3.0,18,18,,native,,UGRnD_Other_FLOW0
+UGAv4_Kraken_Native_Trimming_UT 95 Cycles,0.0.0.0.1,177,False,,False,free,UT_95cycles_Flow0,18,18,,native,,UGRnD_Other_FLOW0
+UGAv4_Kraken_Trimming_RapidAMP_1.10.0,0.0.0.0.6,336,False,,False,free,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,18,,native,,Other
+UGAv4_Kraken_Trimming_RapidAMP_1.10.0,0.0.0.0.5,314,False,,False,free,UG_R-AMP_116cycles_Baseline_1.10.0.0,18,18,,native,,Other
+UGAv4_Kraken_Trimming_RapidAMP_1.10.0,0.0.0.0.4,232,False,,False,free,UG_Rapid-AMP_90cycles_Baseline_1.10.0.0,18,18,,native,,UGRnD_Other_FLOW0
+UGAv4_Kraken_Trimming_RapidAMP_1.10.0,0.0.0.0.3,231,False,,False,free,UG_Rapid-AMP_95cycles_Baseline_1.10.0.0,18,18,,native,,UGRnD_Other_FLOW0
+UGAv4_Kraken_Trimming_RapidAMP_1.10.0,0.0.0.0.2,223,False,,False,free,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,18,,native,,WGS1
+UGAv4_Kraken_Trimming_RapidAMP_1.10.0,0.0.0.0.1,222,False,,False,free,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,18,,native,,UGRnD_Other_FLOW0
+Unprocessed CRAM,1.9.0.0,44,False,Boost,False,flex,,18,18,116cycles,UG_xgen,,
+Useries Low-pass Twist FlexPrep (UT),0.0.0.0.1,332,False,,False,flex,USeries_UT_116cyc_Baseline,22,22,,lowpass_twist_v2,ug_twist,Other
+Useries_BDB_30B_30D_86B,0.0.0.0.1,309,False,,False,flex,Useries_BDB_30B_30D_86B_V2,22,22,,other,,Other
+Useries_BDB_75B_MR_75D_41B,0.0.0.0.3,292,False,,False,flex,Useries_BDB_75B_75D_41_V4,22,22,,other,,Other
+Useries_BDB_75B_MR_75D_41B,0.0.0.0.2,286,False,,False,flex,Useries_BDB_75B_75D_41_V3,22,22,,other,,Other
+Useries_BDB_75B_MR_75D_41B,0.0.0.0.1,284,False,,False,flex,Useries_75Bright_MR_75DarkCycles_41BrightCycles,22,22,,other,,Other
+Useries_BDB_75B_MR_75D_75B,0.0.0.0.1,287,False,,False,free,useries_BDB_75B_75D_75B,22,22,,other,,Other
+Useries_Normal_Jerk_AntiVibration_Reduced_500rpm_Incubation,0.0.0.0.1,317,False,,False,flex,U Series Normal Jerk Anti-Vibration Reduced 500 rpm Incubation,22,22,,native,,WGS1
+Useries_ppbSeq,0.0.0.0.1,310,False,,False,free,USeries_UT_116cyc_Baseline,22,22,,other,,Other
+USeries_UT_20cyc,0.0.0.0.1,303,False,,False,flex,USeries_UT_20cycles,17,17,,other,,Other
+UT - 10x 3' scRNA v4 diffpolish,0.0.0.0.2,304,False,,False,flex,UT_diffPolish_3scRNA_Baseline_Test,18,18,,scRNA_GEX_10x_3prime_v4,,Other
+UT - 10x 3' scRNA v4 diffpolish,0.0.0.0.1,137,False,,False,flex,UT_diffPolish_3scRNA_Baseline_Test,18,18,,scRNA_GEX_10x_3prime_v4,,UGRnD_Other_FLOW0
+UT - Olink Explore HT,0.0.0.0.1,138,False,,False,free,UT_54cycles_Flow0_1.8.3.0,18,18,,olink_explore_HT,,UGRnD_Other_FLOW0
+UT 10x Flex,0.0.0.0.3,210,False,,False,flex,UT_90cycles_Flow0_1.8.3.0,18,18,,scRNA_GEX_10x_flex,,Other
+UT 10x Flex,0.0.0.0.2,192,False,,False,flex,UT_90cycles_Flow0_1.8.3.0,18,18,,scRNA_GEX_10x_flex,,UGRnD_Other_FLOW0
+UT 10x Flex,0.0.0.0.1,160,False,,False,flex,UT_75cycles_Flow0_1.8.3.0,18,18,,scRNA_GEX_10x_flex,,UGRnD_Other_FLOW0
+UT BDB EA2 10x 3scRNA,0.0.0.0.2,318,False,,False,flex,UG_Flow0_tsR1_BDB_tdwell_1for1_diffPolish_3scRNA_Baseline_Test,18,18,,test,,Other
+UT BDB EA2 10x 3scRNA,0.0.0.0.1,289,False,,False,flex,UG_Flow0_tsR1_BDB_tdwell_diffPolish_3scRNA_Baseline_Test,18,18,,test,,Other
+UT BDB EA2 10x 3scRNA no A,0.0.0.0.1,340,False,,False,flex,UG_Flow0_tsR1_BDB_tdwell_1for1_noA_diffPolish_3scRNA_Baseline_Test,18,18,,test,,Other
+UT BDB EA2 10x Flex - Std BC,0.0.0.0.2,331,False,,False,flex,UT_95cycles_Flow0,18,18,,test,,Other
+UT BDB EA2 10x Flex - Std BC,0.0.0.0.1,288,False,,False,flex,UG_Flow0_tsR1_BDB_tdwell_10xFlexV1_stdBC_Baseline_Test,18,18,,test,,Other
+UT BDB EA2 10x FlexV2 - Short BC,0.0.0.0.4,344,False,,False,flex,UG_Flow0_tsR1_BDB_tdwell_1for1_noA_10xFlexV2_shortBC_Baseline_Test,18,18,,test,ug_efficient_tt,Other
+UT BDB EA2 10x FlexV2 - Short BC,0.0.0.0.3,339,False,,False,flex,UG_Flow0_tsR1_BDB_tdwell_1for1_noA_10xFlexV1_shortBC_Baseline_Test,18,18,,test,ug_efficient_tt,Other
+UT BDB EA2 10x FlexV2 - Short BC,0.0.0.0.2,330,False,,False,flex,UT_95cycles_Flow0,18,18,,test,ug_efficient_tt,Other
+UT BDB EA2 10x FlexV2 - Short BC,0.0.0.0.1,329,False,,False,flex,UG_Flow0_tsR1_BDB_tdwell_1for1_10xFlexV2_shortBC_Baseline_Test,18,18,,test,ug_efficient_tt,Other
+UT BDB EA2 10x FlexV2 - Std BC,0.0.0.0.1,390,False,Boost,False,flex,UG_Flow0_tsR1_BDB_tdwell_1for1_noA_10xFlexV2_stdBC_Baseline_Test,18,18,,scRNA_GEX_10x_flex_v2,,Other
+UT BDB EA2 116 Cycle noA,0.0.0.0.1,341,False,,False,flex,UG_Flow0_tsR1_BDB_tdwell_1for1_noA_116_Baseline_Test,18,18,,test,,Other
+UT IDT xGen FFPE cfDNA,0.0.0.0.4,285,False,,False,flex,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,18,,UG_xgen,,UGRnD_Other_FLOW0
+UT IDT xGen FFPE cfDNA,0.0.0.0.3,263,False,,False,flex,UT_95cycles_Flow0_10sT,18,18,,UG_xgen,,Other
+UT IDT xGen FFPE cfDNA,0.0.0.0.2,171,False,,False,flex,UT_116cycles_Flow0_1.8.3.0,18,18,,UG_xgen,,Other
+UT IDT xGen FFPE cfDNA,0.0.0.0.1,142,False,Boost,False,flex,UT_116cycles_Flow0_1.8.3.0,18,18,,UG_xgen,,UGRnD_Other_FLOW0
+UT Twist FlexPrep UHT,0.0.0.0.4,259,False,,False,flex,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,18,,lowpass_twist_v2,ug_twist,Other
+UT Twist FlexPrep UHT,0.0.0.0.3,229,False,Boost,False,flex,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,18,,lowpass_twist_v2,ug_twist,UGRnD_Other_FLOW0
+UT Twist FlexPrep UHT,0.0.0.0.2,201,False,Boost,False,flex,UT_116cycles_Flow0_1.8.3.0,18,18,,lowpass_twist_v2,ug_twist,Test
+UT Twist FlexPrep UHT,0.0.0.0.1,200,False,Boost,False,flex,UT_116cycles_Flow0_1.8.3.0,18,18,,lowpass_twist_v2,ug_twist,UGRnD_Other_FLOW0
+UT Twist Low Pass BDB,0.0.0.0.1,185,False,,False,flex,UT_Darkskip_8B_19D_108B,18,18,,test,,UGRnD_Other_FLOW0
+UT Visium HD Kraken Pilot,0.0.0.0.1,178,False,,False,flex,UT_Diffpolish_Visium_3scRNA_Test,18,18,,test,,UGRnD_Other_FLOW0
+UT_Useries_10x flex,0.0.0.0.1,170,False,,False,flex,USeries_UT_75cyc_Baseline,18,18,,scRNA_GEX_10x_flex,,Other
+VDJ_Test_Other,0.0.0.0.3,243,False,,False,free,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,18,,test,,UGRnD_Other_FLOW0
+VDJ_Test_Other,0.0.0.0.2,209,False,,False,free,UT_116cycles_Flow0_1.8.3.0,18,18,,test,,UGRnD_Other_FLOW0
+VDJ_Test_Other,0.0.0.0.1,67,False,,False,free,UG_116cycles_Baseline_1.8.5.2,18,18,,test,,Other
+VDJ_Test_Other_RapidAmp_1.10.0.0,0.0.0.0.1,230,False,,False,flex,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,18,,test,,Other
+Vseries_90cycles_UT_UGAv4_Kraken_Trimming_RapidAMP_1.10.0,0.0.0.0.2,338,False,,False,free,UG_Rapid-AMP_90cycles_Baseline_1.10.0.0,18,18,,native,,Other
+Vseries_90cycles_UT_UGAv4_Kraken_Trimming_RapidAMP_1.10.0,0.0.0.0.1,337,False,,False,free,UG_Rapid-AMP_90cycles_Baseline_1.10.0.0,18,18,,native,,UGRnD_Other_FLOW0
+Watchmaker TAPS,0.0.0.0.1,308,False,,False,flex,UG_116cycles_Baseline_1.8.5.2,18,18,,TAPS_methylation,,Other
+WGS Native,1.9.0.0.3,204,False,,False,free,UG_75cycles_Baseline_1.8.5.2,18,18,,native,,Other
+WGS Native,1.9.0.0.2,70,False,,False,free,UG_116cycles_Baseline_1.8.5.2,18,18,,native,,Other
+WGS Native,1.9.0.0.1,45,False,,False,free,UG_90cycles_Baseline_1.8.0.0,18,18,,native,,Other
+WGS Native,1.9.0.0,3,False,Boost,False,free,,18,18,116cycles,native,,
+WGS Native Amplified,1.9.0.0,5,False,Boost,False,flex,,18,18,116cycles,native,,
+WGS Native Amplified v2,0.0.0.0.1,93,False,Boost,False,flex,UG_116cycles_Baseline_1.8.5.2,18,18,,native,ultima,Other
+WGS Native v2,0.0.0.0.1,91,False,Boost,False,free,UG_116cycles_Baseline_1.8.5.2,18,18,,native,ultima,Other
+WGS_Amplified_RapidAmp_1.10.0.0,0.0.0.0.1,382,False,,False,flex,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,18,,native,,Other
+WGS_Native_UT,0.0.0.0.2,227,False,,False,free,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,18,,native,,Other
+WGS_Native_UT,0.0.0.0.1,98,False,,False,free,UT_116cycles_Flow0_1.8.3.0,18,18,,native,,UGRnD_WGS1_FLOW0
+WGS_Native_UT v0.0.0.0.1 - Sampling,0.0.0.0.1,203,False,,False,free,UT_116cycles_Flow0_1.8.3.0,18,18,,native,,UGRnD_Test_Random_Sampling
+WGS_Native_UT_90 Cycle,0.0.0.0.3,245,False,,False,free,USeries_UT_90cyc_Baseline,18,18,,native,,Other
+WGS_Native_UT_90 Cycle,0.0.0.0.2,219,False,,False,free,UG_Rapid-AMP_90cycles_Baseline_1.10.0.0,18,18,,native,,UGRnD_WGS1_FLOW0
+WGS_Native_UT_90 Cycle,0.0.0.0.1,122,False,,False,free,UT_90cycles_Flow0_1.8.3.0,18,18,,native,,UGRnD_WGS1_FLOW0
+WGS_Native_UT_90 Cycle 5.4,0.0.0.0.1,187,False,,False,free,UT_90cycles_Flow0_1.8.3.0,18,18,,native,,Other
+WGS_Native_UT_90 Cycle_MOD,0.0.0.0.1,123,False,,False,free,UT_90cycles_Flow0,18,18,,native,,UGRnD_WGS1_FLOW0
+WGS_Native_UT_90 Cycle_UGSB5,0.0.0.0.1,246,False,,False,free,USeries_UT_90cyc_Baseline,30,30,,native,,Other
+WGS_RapidAmp_1.10.0.0,0.0.0.0.7,299,False,,False,free,UG_Rapid-AMP_95cycles_Baseline_1.10.0.0,18,18,,native,,WGS1
+WGS_RapidAmp_1.10.0.0,0.0.0.0.6,279,False,,False,free,UG_Rapid-AMP_95cycles_Baseline_1.10.0.0,18,18,,native,,UGRnD_WGS1_FLOW0
+WGS_RapidAmp_1.10.0.0,0.0.0.0.5,253,False,Boost,False,free,UG_Rapid-AMP_90cycles_Baseline_1.10.0.0,18,18,,native,,UGRnD_WGS1_FLOW0
+WGS_RapidAmp_1.10.0.0,0.0.0.0.4,251,False,Boost,False,free,UG_Rapid-AMP_90cycles_Baseline_1.10.0.0,18,18,,native,,WGS1
+WGS_RapidAmp_1.10.0.0,0.0.0.0.3,239,False,Boost,False,free,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,18,,native,,WGS1
+WGS_RapidAmp_1.10.0.0,0.0.0.0.2,225,False,,False,free,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,18,,native,,Other
+WGS_RapidAmp_1.10.0.0,0.0.0.0.1,224,False,,False,free,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,18,,native,,UGRnD_WGS1_FLOW0
+WGS_RapidAmp_FLEX_1.10.0.0,0.0.0.0.1,398,False,,False,flex,UG_Rapid-AMP_116cycles_Baseline_1.10.0.0,18,30,,native,,Other
+Whitehead (Test),0.0.0.0.3,372,False,Boost,False,flex,UG_shortBC_diffPolish_Whitehead_Test,18,18,,test,ug_efficient_tt,Other
+Whitehead (Test),0.0.0.0.2,109,False,Boost,False,flex,UG_diffPolish_Whitehead_Test,18,18,,test,ug_efficient_tt,Other
+Whitehead (Test),0.0.0.0.1,106,False,Boost,False,flex,UG_diffPolish_Whitehead_Test,18,18,,test,,Other
