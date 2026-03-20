@@ -2,6 +2,10 @@
 
 A robust, production-ready GUI application for generating sample sheets for sequencing on the Ultima UG100 platform.
 
+## Architecture
+
+For a code-navigation and system map tailored for AI agents and developers, see [ARCHITECTURE.md](ARCHITECTURE.md).
+
 ## Features
 
 - **Scrollable Interface**:
@@ -12,6 +16,7 @@ A robust, production-ready GUI application for generating sample sheets for sequ
   - Application selector with "WGS Native" as default
   - Toggleable destinationTag, baseline_version, and CR0ID fields
   - Generate MD5 checksum option (adds output_signature to sample sheet)
+  - Enable UGSB5 mode checkbox (adds `Max=TRUE` in [Global] when enabled)
   - Inline descriptive help text aligned consistently to the right of each field
   - Descriptions remain visible even when fields are toggled off
   - Settings persistence — toggle states and values are remembered between sessions
@@ -183,6 +188,7 @@ sample-sheet-generator-app/
    - Toggle destinationTag on/off with its checkbox (excluded from export when off)
    - Toggle baseline_version and CR0ID on/off as needed
    - Check "Generate MD5 checksum" to include output_signature in the exported sheet
+  - Check "Enable UGSB5 mode" to include `Max=TRUE` in the exported [Global] section
    - Descriptive help text appears to the right of each field
    - Toggle "Use SMDB Applications" to switch to SMDB-sourced application data (must download first)
    - Click "Download Applications from SMDB" to fetch the latest applications from the UMA platform
@@ -314,7 +320,7 @@ Date: February 20, 2026
 
 See [CHANGELOG.md](CHANGELOG.md) for complete version history.
 
-**Current Version: 1.5.1** - Scrollable interface with vertical scrollbar, improved settings persistence
+**Current Version: 1.5.3** - UGSB5 mode global toggle (`Max=TRUE`), architecture guide, and version alignment
 - Duplicate detection
 - Optional column support
 

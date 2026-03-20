@@ -5,6 +5,19 @@ All notable changes to the Ultima UG100 Sample Sheet Generator will be documente
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.3] - 2026-03-20
+
+### Added
+- **UGSB5 mode global toggle**: New checkbox in [Global] section labeled "Enable UGSB5 mode"
+  - When enabled, export now includes `Max=TRUE` in the [Global] section
+  - When disabled, `Max` is omitted from export
+  - Import and settings persistence support included for the `Max` flag
+- **Architecture documentation**: Added `ARCHITECTURE.md` with an AI-agent-focused codebase map and change navigation guide
+
+### Changed
+- **Documentation updates**: README now documents the UGSB5 mode checkbox and links to architecture guidance
+- **Version alignment**: Unified application/package version metadata to `1.5.3` across constants, package init, and setup metadata
+
 ## [1.5.1] - 2026-02-20
 
 ### Added

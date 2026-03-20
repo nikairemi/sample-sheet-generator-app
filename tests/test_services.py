@@ -13,6 +13,8 @@ Date: February 2026
 """
 
 import unittest
+import os
+import tempfile
 from sample_sheet_generator.services import sample_service, io_service
 from sample_sheet_generator.services.undo_service import UndoRedoStack
 from sample_sheet_generator.constants import CHECK_OFF
@@ -69,6 +71,86 @@ class TestIOService(unittest.TestCase):
         )
         self.assertEqual(len(added), 2)
         self.assertEqual(added[1]["Sample_ID"], "A")
+
+    def test_export_sample_sheet_includes_max_when_enabled(self):
+        with tempfile.NamedTemporaryFile(mode='w+', suffix='.csv', delete=False) as tmp:
+            path = tmp.name
+
+        try:
+            global_data = {
+                'destinationTag': 'ultima',
+                'application': 'WGS Native',
+                'Max': 'TRUE',
+            }
+            samples = [{
+                'Sample_ID': 'S1',
+                'Library_name': 'L1',
+                'Index_Barcode_Num': 'Z0001',
+                'Index_Barcode_Sequence': 'ACGTACGTACGT',
+            }]
+
+            io_service.export_sample_sheet(path, global_data, samples, optional_columns=[])
+
+            with open(path, 'r', encoding='utf-8') as f:
+                content = f.read()
+
+            self.assertIn('destinationTag,application,Max,', content)
+            self.assertIn('ultima,WGS Native,TRUE,', content)
+        finally:
+            if os.path.exists(path):
+                os.remove(path)
+
+    def test_parse_import_csv_reads_max_global_field(self):
+        csv_content = """[Global],,,
+destinationTag,application,Max,
+ultima,WGS Native,TRUE,
+[Samples],,,
+Library_name,Sample_ID,Index_Barcode_Num,Index_Barcode_Sequence
+L1,S1,Z0001,ACGTACGTACGT
+"""
+
+        with tempfile.NamedTemporaryFile(mode='w', suffix='.csv', delete=False, encoding='utf-8') as tmp:
+            path = tmp.name
+            tmp.write(csv_content)
+
+        try:
+            global_data, samples, extra_columns, non_ascii_removed, affected_sample_ids = io_service.parse_import_csv(path)
+            self.assertEqual(global_data.get('Max'), 'TRUE')
+            self.assertEqual(len(samples), 1)
+            self.assertEqual(extra_columns, [])
+            self.assertFalse(non_ascii_removed)
+            self.assertEqual(affected_sample_ids, 0)
+        finally:
+            if os.path.exists(path):
+                os.remove(path)
+
+    def test_export_sample_sheet_omits_max_when_disabled(self):
+        with tempfile.NamedTemporaryFile(mode='w+', suffix='.csv', delete=False) as tmp:
+            path = tmp.name
+
+        try:
+            global_data = {
+                'destinationTag': 'ultima',
+                'application': 'WGS Native',
+            }
+            samples = [{
+                'Sample_ID': 'S1',
+                'Library_name': 'L1',
+                'Index_Barcode_Num': 'Z0001',
+                'Index_Barcode_Sequence': 'ACGTACGTACGT',
+            }]
+
+            io_service.export_sample_sheet(path, global_data, samples, optional_columns=[])
+
+            with open(path, 'r', encoding='utf-8') as f:
+                content = f.read()
+
+            self.assertIn('destinationTag,application,', content)
+            self.assertNotIn(',Max,', content)
+            self.assertNotIn(',TRUE,', content)
+        finally:
+            if os.path.exists(path):
+                os.remove(path)
 
 
 # =============================================================================

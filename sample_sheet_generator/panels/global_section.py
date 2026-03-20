@@ -12,7 +12,12 @@ from ..widgets.autocomplete_combobox import AutocompleteCombobox
 from ..widgets.toggle_field import ToggleField
 from ..widgets.dialogs import SMDBDownloadDialog
 from ..smdb_downloader import download_applications
-from ..constants import DEFAULT_APPLICATION, CUSTOM_APPLICATION, CUSTOM_DESTINATION
+from ..constants import (
+    DEFAULT_APPLICATION,
+    CUSTOM_APPLICATION,
+    CUSTOM_DESTINATION,
+    GLOBAL_MAX,
+)
 
 
 class GlobalSection(ttk.LabelFrame):
@@ -43,6 +48,7 @@ class GlobalSection(ttk.LabelFrame):
         self._build_baseline_row()
         self._build_cr0id_row()
         self._build_md5_row()
+        self._build_max_row()
         self._build_smdb_row()
 
     # ==================================================================
@@ -187,31 +193,44 @@ class GlobalSection(ttk.LabelFrame):
             foreground="gray", font=('TkDefaultFont', 12, 'italic'),
         ).grid(row=4, column=2, sticky=tk.W, padx=(10, 0), pady=5)
 
+    def _build_max_row(self):
+        """Row 5 — Max global flag."""
+        self.max_enabled_var = tk.BooleanVar(value=False)
+        ttk.Checkbutton(
+            self, text="Enable UGSB5 mode",
+            variable=self.max_enabled_var,
+        ).grid(row=5, column=0, sticky=tk.W, pady=5)
+
+        ttk.Label(
+            self, text="Write Max=TRUE in [Global]",
+            foreground="gray", font=('TkDefaultFont', 12, 'italic'),
+        ).grid(row=5, column=2, sticky=tk.W, padx=(10, 0), pady=5)
+
     def _build_smdb_row(self):
-        """Rows 5-6 — SMDB toggle + download button."""
+        """Rows 6-7 — SMDB toggle + download button."""
         self.smdb_enabled_var = tk.BooleanVar(value=False)
         ttk.Checkbutton(
             self, text="Use SMDB Applications",
             variable=self.smdb_enabled_var,
             command=self._on_smdb_toggle,
-        ).grid(row=5, column=0, sticky=tk.W, pady=5)
+        ).grid(row=6, column=0, sticky=tk.W, pady=5)
 
         ttk.Label(
             self,
             text="Switch to applications downloaded from SMDB (requires download first)",
             foreground="gray", font=('TkDefaultFont', 12, 'italic'),
-        ).grid(row=5, column=2, sticky=tk.W, padx=(10, 0), pady=5)
+        ).grid(row=6, column=2, sticky=tk.W, padx=(10, 0), pady=5)
 
         ttk.Button(
             self, text="Download Applications from SMDB",
             command=self._on_smdb_download,
-        ).grid(row=6, column=0, columnspan=2, sticky=tk.W, pady=5)
+        ).grid(row=7, column=0, columnspan=2, sticky=tk.W, pady=5)
 
         self.smdb_status_label = ttk.Label(
             self, text="", foreground="gray",
             font=('TkDefaultFont', 12, 'italic'),
         )
-        self.smdb_status_label.grid(row=6, column=2, sticky=tk.W, padx=(10, 0), pady=5)
+        self.smdb_status_label.grid(row=7, column=2, sticky=tk.W, padx=(10, 0), pady=5)
 
     # ==================================================================
     # Public API — used by app.py compositor and settings
@@ -245,6 +264,9 @@ class GlobalSection(ttk.LabelFrame):
 
         if self.md5_enabled_var.get():
             data['output_signature'] = 'enable'
+
+        if self.max_enabled_var.get():
+            data[GLOBAL_MAX] = 'TRUE'
 
         return data
 
@@ -292,6 +314,9 @@ class GlobalSection(ttk.LabelFrame):
             if gd['output_signature'].strip().lower() == 'enable':
                 self.md5_enabled_var.set(True)
 
+        if GLOBAL_MAX in gd:
+            self.max_enabled_var.set(gd[GLOBAL_MAX].strip().upper() == 'TRUE')
+
     def get_current_application(self):
         """Return the effective application name (handles Custom)."""
         app = self.application_var.get()
@@ -312,6 +337,7 @@ class GlobalSection(ttk.LabelFrame):
             'baseline_enabled': self.baseline_enabled_var.get(),
             'cr0id_enabled': self.cr0id_enabled_var.get(),
             'md5_enabled': self.md5_enabled_var.get(),
+            'max_enabled': self.max_enabled_var.get(),
             'smdb_enabled': self.smdb_enabled_var.get(),
             'destination': self.destination_var.get(),
             'destination_custom': self.destination_custom.get().strip(),
@@ -339,6 +365,9 @@ class GlobalSection(ttk.LabelFrame):
 
         if 'md5_enabled' in s:
             self.md5_enabled_var.set(s['md5_enabled'])
+
+        if 'max_enabled' in s:
+            self.max_enabled_var.set(s['max_enabled'])
 
         # Restore SMDB toggle (must happen before application restore
         # so the correct application list is loaded)

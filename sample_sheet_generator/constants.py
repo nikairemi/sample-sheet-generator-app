@@ -6,7 +6,7 @@ Prevents magic-string typos and makes renaming trivial.
 """
 
 # ── App metadata ────────────────────────────────────────────────────
-APP_VERSION = "1.5.1"
+APP_VERSION = "1.5.3"
 APP_TITLE = f"Ultima UG100 Sample Sheet Generator v{APP_VERSION}"
 APP_GEOMETRY = "1200x800"
 
@@ -35,6 +35,7 @@ GLOBAL_DESTINATION = "destinationTag"
 GLOBAL_BASELINE = "baseline_version"
 GLOBAL_CR0ID = "CR0ID"
 GLOBAL_OUTPUT_SIG = "output_signature"
+GLOBAL_MAX = "Max"
 
 # ── Defaults ────────────────────────────────────────────────────────
 DEFAULT_APPLICATION = "WGS Native"
