@@ -1,0 +1,19 @@
+[Header]
+Author,nika.iremadze
+SSGen Build Version,1.5.3
+Date,2026-04-08 21:00:40
+
+[Global]
+application
+Olink Explore 3072
+
+[Samples]
+Sample_ID,Library_name,Index_Barcode_Num,Index_Barcode_Sequence,application_type
+Olink_Explore_3072-S01,Olink_Explore_3072-LIB01,Z0001,CAGCTCGAATGCGAT,olink_explore_3072
+Olink_Explore_3072-S02,Olink_Explore_3072-LIB02,Z0002,CATGTGCAGCCATCGAT,olink_explore_3072
+Olink_Explore_3072-S03,Olink_Explore_3072-LIB03,Z0003,CATCACACATGAATGAT,olink_explore_3072
+Olink_Explore_3072-S04,Olink_Explore_3072-LIB04,Z0004,CTGTGTAGGCATGAT,olink_explore_3072
+Olink_Explore_3072-S05,Olink_Explore_3072-LIB05,Z0005,CATGTATCCTCTGAT,olink_explore_3072
+Olink_Explore_3072-S06,Olink_Explore_3072-LIB06,Z0006,CATATAGCCTATGAT,olink_explore_3072
+Olink_Explore_3072-S07,Olink_Explore_3072-LIB07,Z0007,CGATTCATGCTCGAT,olink_explore_3072
+Olink_Explore_3072-S08,Olink_Explore_3072-LIB08,Z0008,CACATCCTGCATGTGAT,olink_explore_3072

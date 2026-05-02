@@ -1,0 +1,19 @@
+[Header]
+Author,nika.iremadze
+SSGen Build Version,1.5.3
+Date,2026-04-08 21:00:40
+
+[Global]
+application
+10x Multiome Gene Expression
+
+[Samples]
+Sample_ID,Library_name,Index_Barcode_Num,Index_Barcode_Sequence,application_type
+10x_Multiome_Gene_Expression-S01,10x_Multiome_Gene_Expression-LIB01,Z0001,CAGCTCGAATGCGAT,scRNA_GEX_10x_3prime_multiome
+10x_Multiome_Gene_Expression-S02,10x_Multiome_Gene_Expression-LIB02,Z0002,CATGTGCAGCCATCGAT,scRNA_GEX_10x_3prime_multiome
+10x_Multiome_Gene_Expression-S03,10x_Multiome_Gene_Expression-LIB03,Z0003,CATCACACATGAATGAT,scRNA_GEX_10x_3prime_multiome
+10x_Multiome_Gene_Expression-S04,10x_Multiome_Gene_Expression-LIB04,Z0004,CTGTGTAGGCATGAT,scRNA_GEX_10x_3prime_multiome
+10x_Multiome_Gene_Expression-S05,10x_Multiome_Gene_Expression-LIB05,Z0005,CATGTATCCTCTGAT,scRNA_GEX_10x_3prime_multiome
+10x_Multiome_Gene_Expression-S06,10x_Multiome_Gene_Expression-LIB06,Z0006,CATATAGCCTATGAT,scRNA_GEX_10x_3prime_multiome
+10x_Multiome_Gene_Expression-S07,10x_Multiome_Gene_Expression-LIB07,Z0007,CGATTCATGCTCGAT,scRNA_GEX_10x_3prime_multiome
+10x_Multiome_Gene_Expression-S08,10x_Multiome_Gene_Expression-LIB08,Z0008,CACATCCTGCATGTGAT,scRNA_GEX_10x_3prime_multiome

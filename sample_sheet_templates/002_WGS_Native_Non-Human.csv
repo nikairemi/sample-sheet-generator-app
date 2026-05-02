@@ -1,0 +1,19 @@
+[Header]
+Author,nika.iremadze
+SSGen Build Version,1.5.3
+Date,2026-04-08 21:00:40
+
+[Global]
+application
+WGS Native Non-Human
+
+[Samples]
+Sample_ID,Library_name,Index_Barcode_Num,Index_Barcode_Sequence,application_type
+WGS_Native_NonHuman-S01,WGS_Native_NonHuman-LIB01,Z0001,CAGCTCGAATGCGAT,native
+WGS_Native_NonHuman-S02,WGS_Native_NonHuman-LIB02,Z0002,CATGTGCAGCCATCGAT,native
+WGS_Native_NonHuman-S03,WGS_Native_NonHuman-LIB03,Z0003,CATCACACATGAATGAT,native
+WGS_Native_NonHuman-S04,WGS_Native_NonHuman-LIB04,Z0004,CTGTGTAGGCATGAT,native
+WGS_Native_NonHuman-S05,WGS_Native_NonHuman-LIB05,Z0005,CATGTATCCTCTGAT,native
+WGS_Native_NonHuman-S06,WGS_Native_NonHuman-LIB06,Z0006,CATATAGCCTATGAT,native
+WGS_Native_NonHuman-S07,WGS_Native_NonHuman-LIB07,Z0007,CGATTCATGCTCGAT,native
+WGS_Native_NonHuman-S08,WGS_Native_NonHuman-LIB08,Z0008,CACATCCTGCATGTGAT,native

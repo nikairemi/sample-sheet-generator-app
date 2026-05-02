@@ -1,0 +1,19 @@
+[Header]
+Author,nika.iremadze
+SSGen Build Version,1.5.3
+Date,2026-04-08 21:00:40
+
+[Global]
+application
+Watchmaker TAPS+
+
+[Samples]
+Sample_ID,Library_name,Index_Barcode_Num,Index_Barcode_Sequence,application_type
+Watchmaker_TAPS-S01,Watchmaker_TAPS-LIB01,Z0001,CAGCTCGAATGCGAT,TAPS_methylation
+Watchmaker_TAPS-S02,Watchmaker_TAPS-LIB02,Z0002,CATGTGCAGCCATCGAT,TAPS_methylation
+Watchmaker_TAPS-S03,Watchmaker_TAPS-LIB03,Z0003,CATCACACATGAATGAT,TAPS_methylation
+Watchmaker_TAPS-S04,Watchmaker_TAPS-LIB04,Z0004,CTGTGTAGGCATGAT,TAPS_methylation
+Watchmaker_TAPS-S05,Watchmaker_TAPS-LIB05,Z0005,CATGTATCCTCTGAT,TAPS_methylation
+Watchmaker_TAPS-S06,Watchmaker_TAPS-LIB06,Z0006,CATATAGCCTATGAT,TAPS_methylation
+Watchmaker_TAPS-S07,Watchmaker_TAPS-LIB07,Z0007,CGATTCATGCTCGAT,TAPS_methylation
+Watchmaker_TAPS-S08,Watchmaker_TAPS-LIB08,Z0008,CACATCCTGCATGTGAT,TAPS_methylation

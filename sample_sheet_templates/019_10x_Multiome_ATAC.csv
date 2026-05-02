@@ -1,0 +1,19 @@
+[Header]
+Author,nika.iremadze
+SSGen Build Version,1.5.3
+Date,2026-04-08 21:00:40
+
+[Global]
+application
+10x Multiome ATAC
+
+[Samples]
+Sample_ID,Library_name,Index_Barcode_Num,Index_Barcode_Sequence
+10x_Multiome_ATAC-S01,10x_Multiome_ATAC-LIB01,Z0001,CAGCTCGAATGCGAT
+10x_Multiome_ATAC-S02,10x_Multiome_ATAC-LIB02,Z0002,CATGTGCAGCCATCGAT
+10x_Multiome_ATAC-S03,10x_Multiome_ATAC-LIB03,Z0003,CATCACACATGAATGAT
+10x_Multiome_ATAC-S04,10x_Multiome_ATAC-LIB04,Z0004,CTGTGTAGGCATGAT
+10x_Multiome_ATAC-S05,10x_Multiome_ATAC-LIB05,Z0005,CATGTATCCTCTGAT
+10x_Multiome_ATAC-S06,10x_Multiome_ATAC-LIB06,Z0006,CATATAGCCTATGAT
+10x_Multiome_ATAC-S07,10x_Multiome_ATAC-LIB07,Z0007,CGATTCATGCTCGAT
+10x_Multiome_ATAC-S08,10x_Multiome_ATAC-LIB08,Z0008,CACATCCTGCATGTGAT

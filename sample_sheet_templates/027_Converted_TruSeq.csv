@@ -1,0 +1,19 @@
+[Header]
+Author,nika.iremadze
+SSGen Build Version,1.5.3
+Date,2026-04-08 21:00:40
+
+[Global]
+application
+Converted TruSeq
+
+[Samples]
+Sample_ID,Library_name,Index_Barcode_Num,Index_Barcode_Sequence,application_type
+Converted_TruSeq-S01,Converted_TruSeq-LIB01,Z0001,CAGCTCGAATGCGAT,converted-truseq
+Converted_TruSeq-S02,Converted_TruSeq-LIB02,Z0002,CATGTGCAGCCATCGAT,converted-truseq
+Converted_TruSeq-S03,Converted_TruSeq-LIB03,Z0003,CATCACACATGAATGAT,converted-truseq
+Converted_TruSeq-S04,Converted_TruSeq-LIB04,Z0004,CTGTGTAGGCATGAT,converted-truseq
+Converted_TruSeq-S05,Converted_TruSeq-LIB05,Z0005,CATGTATCCTCTGAT,converted-truseq
+Converted_TruSeq-S06,Converted_TruSeq-LIB06,Z0006,CATATAGCCTATGAT,converted-truseq
+Converted_TruSeq-S07,Converted_TruSeq-LIB07,Z0007,CGATTCATGCTCGAT,converted-truseq
+Converted_TruSeq-S08,Converted_TruSeq-LIB08,Z0008,CACATCCTGCATGTGAT,converted-truseq

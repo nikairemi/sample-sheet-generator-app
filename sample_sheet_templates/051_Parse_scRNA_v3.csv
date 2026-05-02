@@ -1,0 +1,19 @@
+[Header]
+Author,nika.iremadze
+SSGen Build Version,1.5.3
+Date,2026-04-08 21:00:40
+
+[Global]
+application
+Parse scRNA v3
+
+[Samples]
+Sample_ID,Library_name,Index_Barcode_Num,Index_Barcode_Sequence,application_type
+Parse_scRNA_v3-S01,Parse_scRNA_v3-LIB01,Z0001,CAGCTCGAATGCGAT,scRNA_visiumHD_10x_genericParse_v3
+Parse_scRNA_v3-S02,Parse_scRNA_v3-LIB02,Z0002,CATGTGCAGCCATCGAT,scRNA_visiumHD_10x_genericParse_v3
+Parse_scRNA_v3-S03,Parse_scRNA_v3-LIB03,Z0003,CATCACACATGAATGAT,scRNA_visiumHD_10x_genericParse_v3
+Parse_scRNA_v3-S04,Parse_scRNA_v3-LIB04,Z0004,CTGTGTAGGCATGAT,scRNA_visiumHD_10x_genericParse_v3
+Parse_scRNA_v3-S05,Parse_scRNA_v3-LIB05,Z0005,CATGTATCCTCTGAT,scRNA_visiumHD_10x_genericParse_v3
+Parse_scRNA_v3-S06,Parse_scRNA_v3-LIB06,Z0006,CATATAGCCTATGAT,scRNA_visiumHD_10x_genericParse_v3
+Parse_scRNA_v3-S07,Parse_scRNA_v3-LIB07,Z0007,CGATTCATGCTCGAT,scRNA_visiumHD_10x_genericParse_v3
+Parse_scRNA_v3-S08,Parse_scRNA_v3-LIB08,Z0008,CACATCCTGCATGTGAT,scRNA_visiumHD_10x_genericParse_v3

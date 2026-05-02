@@ -1,0 +1,19 @@
+[Header]
+Author,nika.iremadze
+SSGen Build Version,1.5.3
+Date,2026-04-08 21:00:40
+
+[Global]
+application
+10x 5' Feature Barcoding v3
+
+[Samples]
+Sample_ID,Library_name,Index_Barcode_Num,Index_Barcode_Sequence,application_type
+10x_5_Feature_Barcoding_v3-S01,10x_5_Feature_Barcoding_v3-LIB01,Z0001,CAGCTCGAATGCGAT,scRNA_FeatureBarcode_10x_5prime_v3
+10x_5_Feature_Barcoding_v3-S02,10x_5_Feature_Barcoding_v3-LIB02,Z0002,CATGTGCAGCCATCGAT,scRNA_FeatureBarcode_10x_5prime_v3
+10x_5_Feature_Barcoding_v3-S03,10x_5_Feature_Barcoding_v3-LIB03,Z0003,CATCACACATGAATGAT,scRNA_FeatureBarcode_10x_5prime_v3
+10x_5_Feature_Barcoding_v3-S04,10x_5_Feature_Barcoding_v3-LIB04,Z0004,CTGTGTAGGCATGAT,scRNA_FeatureBarcode_10x_5prime_v3
+10x_5_Feature_Barcoding_v3-S05,10x_5_Feature_Barcoding_v3-LIB05,Z0005,CATGTATCCTCTGAT,scRNA_FeatureBarcode_10x_5prime_v3
+10x_5_Feature_Barcoding_v3-S06,10x_5_Feature_Barcoding_v3-LIB06,Z0006,CATATAGCCTATGAT,scRNA_FeatureBarcode_10x_5prime_v3
+10x_5_Feature_Barcoding_v3-S07,10x_5_Feature_Barcoding_v3-LIB07,Z0007,CGATTCATGCTCGAT,scRNA_FeatureBarcode_10x_5prime_v3
+10x_5_Feature_Barcoding_v3-S08,10x_5_Feature_Barcoding_v3-LIB08,Z0008,CACATCCTGCATGTGAT,scRNA_FeatureBarcode_10x_5prime_v3

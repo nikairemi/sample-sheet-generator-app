@@ -1,0 +1,19 @@
+[Header]
+Author,nika.iremadze
+SSGen Build Version,1.5.3
+Date,2026-04-08 21:00:40
+
+[Global]
+application
+BD Rhapsody AbSeq
+
+[Samples]
+Sample_ID,Library_name,Index_Barcode_Num,Index_Barcode_Sequence,application_type
+BD_Rhapsody_AbSeq-S01,BD_Rhapsody_AbSeq-LIB01,Z0001,CAGCTCGAATGCGAT,scRNA_AbSeq_BD
+BD_Rhapsody_AbSeq-S02,BD_Rhapsody_AbSeq-LIB02,Z0002,CATGTGCAGCCATCGAT,scRNA_AbSeq_BD
+BD_Rhapsody_AbSeq-S03,BD_Rhapsody_AbSeq-LIB03,Z0003,CATCACACATGAATGAT,scRNA_AbSeq_BD
+BD_Rhapsody_AbSeq-S04,BD_Rhapsody_AbSeq-LIB04,Z0004,CTGTGTAGGCATGAT,scRNA_AbSeq_BD
+BD_Rhapsody_AbSeq-S05,BD_Rhapsody_AbSeq-LIB05,Z0005,CATGTATCCTCTGAT,scRNA_AbSeq_BD
+BD_Rhapsody_AbSeq-S06,BD_Rhapsody_AbSeq-LIB06,Z0006,CATATAGCCTATGAT,scRNA_AbSeq_BD
+BD_Rhapsody_AbSeq-S07,BD_Rhapsody_AbSeq-LIB07,Z0007,CGATTCATGCTCGAT,scRNA_AbSeq_BD
+BD_Rhapsody_AbSeq-S08,BD_Rhapsody_AbSeq-LIB08,Z0008,CACATCCTGCATGTGAT,scRNA_AbSeq_BD

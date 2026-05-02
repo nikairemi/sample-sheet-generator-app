@@ -1,0 +1,19 @@
+[Header]
+Author,nika.iremadze
+SSGen Build Version,1.5.3
+Date,2026-04-08 21:00:40
+
+[Global]
+application
+Scale ScalePlex
+
+[Samples]
+Sample_ID,Library_name,Index_Barcode_Num,Index_Barcode_Sequence,application_type
+Scale_ScalePlex-S01,Scale_ScalePlex-LIB01,Z0001,CAGCTCGAATGCGAT,scRNA_GEX_scale_quantum
+Scale_ScalePlex-S02,Scale_ScalePlex-LIB02,Z0002,CATGTGCAGCCATCGAT,scRNA_GEX_scale_quantum
+Scale_ScalePlex-S03,Scale_ScalePlex-LIB03,Z0003,CATCACACATGAATGAT,scRNA_GEX_scale_quantum
+Scale_ScalePlex-S04,Scale_ScalePlex-LIB04,Z0004,CTGTGTAGGCATGAT,scRNA_GEX_scale_quantum
+Scale_ScalePlex-S05,Scale_ScalePlex-LIB05,Z0005,CATGTATCCTCTGAT,scRNA_GEX_scale_quantum
+Scale_ScalePlex-S06,Scale_ScalePlex-LIB06,Z0006,CATATAGCCTATGAT,scRNA_GEX_scale_quantum
+Scale_ScalePlex-S07,Scale_ScalePlex-LIB07,Z0007,CGATTCATGCTCGAT,scRNA_GEX_scale_quantum
+Scale_ScalePlex-S08,Scale_ScalePlex-LIB08,Z0008,CACATCCTGCATGTGAT,scRNA_GEX_scale_quantum

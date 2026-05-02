@@ -1,0 +1,19 @@
+[Header]
+Author,nika.iremadze
+SSGen Build Version,1.5.3
+Date,2026-04-08 21:00:40
+
+[Global]
+application
+Ancient DNA (double-stranded)
+
+[Samples]
+Sample_ID,Library_name,Index_Barcode_Num,Index_Barcode_Sequence
+Ancient_DNA_doublestranded-S01,Ancient_DNA_doublestranded-LIB01,Z0001,CAGCTCGAATGCGAT
+Ancient_DNA_doublestranded-S02,Ancient_DNA_doublestranded-LIB02,Z0002,CATGTGCAGCCATCGAT
+Ancient_DNA_doublestranded-S03,Ancient_DNA_doublestranded-LIB03,Z0003,CATCACACATGAATGAT
+Ancient_DNA_doublestranded-S04,Ancient_DNA_doublestranded-LIB04,Z0004,CTGTGTAGGCATGAT
+Ancient_DNA_doublestranded-S05,Ancient_DNA_doublestranded-LIB05,Z0005,CATGTATCCTCTGAT
+Ancient_DNA_doublestranded-S06,Ancient_DNA_doublestranded-LIB06,Z0006,CATATAGCCTATGAT
+Ancient_DNA_doublestranded-S07,Ancient_DNA_doublestranded-LIB07,Z0007,CGATTCATGCTCGAT
+Ancient_DNA_doublestranded-S08,Ancient_DNA_doublestranded-LIB08,Z0008,CACATCCTGCATGTGAT

@@ -1,0 +1,19 @@
+[Header]
+Author,nika.iremadze
+SSGen Build Version,1.5.3
+Date,2026-04-08 21:00:40
+
+[Global]
+application
+Twist FlexPrep UHT
+
+[Samples]
+Sample_ID,Library_name,Index_Barcode_Num,Index_Barcode_Sequence,application_type
+Twist_FlexPrep_UHT-S01,Twist_FlexPrep_UHT-LIB01,Z0001,CAGCTCGAATGCGAT,lowpass_twist_v2
+Twist_FlexPrep_UHT-S02,Twist_FlexPrep_UHT-LIB02,Z0002,CATGTGCAGCCATCGAT,lowpass_twist_v2
+Twist_FlexPrep_UHT-S03,Twist_FlexPrep_UHT-LIB03,Z0003,CATCACACATGAATGAT,lowpass_twist_v2
+Twist_FlexPrep_UHT-S04,Twist_FlexPrep_UHT-LIB04,Z0004,CTGTGTAGGCATGAT,lowpass_twist_v2
+Twist_FlexPrep_UHT-S05,Twist_FlexPrep_UHT-LIB05,Z0005,CATGTATCCTCTGAT,lowpass_twist_v2
+Twist_FlexPrep_UHT-S06,Twist_FlexPrep_UHT-LIB06,Z0006,CATATAGCCTATGAT,lowpass_twist_v2
+Twist_FlexPrep_UHT-S07,Twist_FlexPrep_UHT-LIB07,Z0007,CGATTCATGCTCGAT,lowpass_twist_v2
+Twist_FlexPrep_UHT-S08,Twist_FlexPrep_UHT-LIB08,Z0008,CACATCCTGCATGTGAT,lowpass_twist_v2

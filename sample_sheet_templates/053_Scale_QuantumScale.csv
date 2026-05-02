@@ -1,0 +1,19 @@
+[Header]
+Author,nika.iremadze
+SSGen Build Version,1.5.3
+Date,2026-04-08 21:00:40
+
+[Global]
+application
+Scale QuantumScale
+
+[Samples]
+Sample_ID,Library_name,Index_Barcode_Num,Index_Barcode_Sequence,application_type
+Scale_QuantumScale-S01,Scale_QuantumScale-LIB01,Z0001,CAGCTCGAATGCGAT,scRNA_PLEX_scale_quantum
+Scale_QuantumScale-S02,Scale_QuantumScale-LIB02,Z0002,CATGTGCAGCCATCGAT,scRNA_PLEX_scale_quantum
+Scale_QuantumScale-S03,Scale_QuantumScale-LIB03,Z0003,CATCACACATGAATGAT,scRNA_PLEX_scale_quantum
+Scale_QuantumScale-S04,Scale_QuantumScale-LIB04,Z0004,CTGTGTAGGCATGAT,scRNA_PLEX_scale_quantum
+Scale_QuantumScale-S05,Scale_QuantumScale-LIB05,Z0005,CATGTATCCTCTGAT,scRNA_PLEX_scale_quantum
+Scale_QuantumScale-S06,Scale_QuantumScale-LIB06,Z0006,CATATAGCCTATGAT,scRNA_PLEX_scale_quantum
+Scale_QuantumScale-S07,Scale_QuantumScale-LIB07,Z0007,CGATTCATGCTCGAT,scRNA_PLEX_scale_quantum
+Scale_QuantumScale-S08,Scale_QuantumScale-LIB08,Z0008,CACATCCTGCATGTGAT,scRNA_PLEX_scale_quantum

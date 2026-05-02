@@ -1,0 +1,19 @@
+[Header]
+Author,nika.iremadze
+SSGen Build Version,1.5.3
+Date,2026-04-08 21:00:40
+
+[Global]
+application
+ppmSeq
+
+[Samples]
+Sample_ID,Library_name,Index_Barcode_Num,Index_Barcode_Sequence,application_type
+ppmSeq-S01,ppmSeq-LIB01,Z0001,CAGCTCGAATGCGAT,ppmSeq
+ppmSeq-S02,ppmSeq-LIB02,Z0002,CATGTGCAGCCATCGAT,ppmSeq
+ppmSeq-S03,ppmSeq-LIB03,Z0003,CATCACACATGAATGAT,ppmSeq
+ppmSeq-S04,ppmSeq-LIB04,Z0004,CTGTGTAGGCATGAT,ppmSeq
+ppmSeq-S05,ppmSeq-LIB05,Z0005,CATGTATCCTCTGAT,ppmSeq
+ppmSeq-S06,ppmSeq-LIB06,Z0006,CATATAGCCTATGAT,ppmSeq
+ppmSeq-S07,ppmSeq-LIB07,Z0007,CGATTCATGCTCGAT,ppmSeq
+ppmSeq-S08,ppmSeq-LIB08,Z0008,CACATCCTGCATGTGAT,ppmSeq

@@ -1,0 +1,19 @@
+[Header]
+Author,nika.iremadze
+SSGen Build Version,1.5.3
+Date,2026-04-08 21:00:40
+
+[Global]
+application
+10x Visium HD Generic
+
+[Samples]
+Sample_ID,Library_name,Index_Barcode_Num,Index_Barcode_Sequence,application_type
+10x_Visium_HD_Generic-S01,10x_Visium_HD_Generic-LIB01,Z0001,CAGCTCGAATGCGAT,scRNA_visiumHD_10x_generic
+10x_Visium_HD_Generic-S02,10x_Visium_HD_Generic-LIB02,Z0002,CATGTGCAGCCATCGAT,scRNA_visiumHD_10x_generic
+10x_Visium_HD_Generic-S03,10x_Visium_HD_Generic-LIB03,Z0003,CATCACACATGAATGAT,scRNA_visiumHD_10x_generic
+10x_Visium_HD_Generic-S04,10x_Visium_HD_Generic-LIB04,Z0004,CTGTGTAGGCATGAT,scRNA_visiumHD_10x_generic
+10x_Visium_HD_Generic-S05,10x_Visium_HD_Generic-LIB05,Z0005,CATGTATCCTCTGAT,scRNA_visiumHD_10x_generic
+10x_Visium_HD_Generic-S06,10x_Visium_HD_Generic-LIB06,Z0006,CATATAGCCTATGAT,scRNA_visiumHD_10x_generic
+10x_Visium_HD_Generic-S07,10x_Visium_HD_Generic-LIB07,Z0007,CGATTCATGCTCGAT,scRNA_visiumHD_10x_generic
+10x_Visium_HD_Generic-S08,10x_Visium_HD_Generic-LIB08,Z0008,CACATCCTGCATGTGAT,scRNA_visiumHD_10x_generic

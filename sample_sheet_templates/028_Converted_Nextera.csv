@@ -1,0 +1,19 @@
+[Header]
+Author,nika.iremadze
+SSGen Build Version,1.5.3
+Date,2026-04-08 21:00:40
+
+[Global]
+application
+Converted Nextera
+
+[Samples]
+Sample_ID,Library_name,Index_Barcode_Num,Index_Barcode_Sequence,application_type
+Converted_Nextera-S01,Converted_Nextera-LIB01,Z0001,CAGCTCGAATGCGAT,converted-nextera
+Converted_Nextera-S02,Converted_Nextera-LIB02,Z0002,CATGTGCAGCCATCGAT,converted-nextera
+Converted_Nextera-S03,Converted_Nextera-LIB03,Z0003,CATCACACATGAATGAT,converted-nextera
+Converted_Nextera-S04,Converted_Nextera-LIB04,Z0004,CTGTGTAGGCATGAT,converted-nextera
+Converted_Nextera-S05,Converted_Nextera-LIB05,Z0005,CATGTATCCTCTGAT,converted-nextera
+Converted_Nextera-S06,Converted_Nextera-LIB06,Z0006,CATATAGCCTATGAT,converted-nextera
+Converted_Nextera-S07,Converted_Nextera-LIB07,Z0007,CGATTCATGCTCGAT,converted-nextera
+Converted_Nextera-S08,Converted_Nextera-LIB08,Z0008,CACATCCTGCATGTGAT,converted-nextera

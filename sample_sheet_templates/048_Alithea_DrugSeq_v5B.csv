@@ -1,0 +1,19 @@
+[Header]
+Author,nika.iremadze
+SSGen Build Version,1.5.3
+Date,2026-04-08 21:00:40
+
+[Global]
+application
+Alithea Drug-Seq v5B
+
+[Samples]
+Sample_ID,Library_name,Index_Barcode_Num,Index_Barcode_Sequence,application_type
+Alithea_DrugSeq_v5B-S01,Alithea_DrugSeq_v5B-LIB01,Z0001,CAGCTCGAATGCGAT,drugseq_alithea_bc_v5B
+Alithea_DrugSeq_v5B-S02,Alithea_DrugSeq_v5B-LIB02,Z0002,CATGTGCAGCCATCGAT,drugseq_alithea_bc_v5B
+Alithea_DrugSeq_v5B-S03,Alithea_DrugSeq_v5B-LIB03,Z0003,CATCACACATGAATGAT,drugseq_alithea_bc_v5B
+Alithea_DrugSeq_v5B-S04,Alithea_DrugSeq_v5B-LIB04,Z0004,CTGTGTAGGCATGAT,drugseq_alithea_bc_v5B
+Alithea_DrugSeq_v5B-S05,Alithea_DrugSeq_v5B-LIB05,Z0005,CATGTATCCTCTGAT,drugseq_alithea_bc_v5B
+Alithea_DrugSeq_v5B-S06,Alithea_DrugSeq_v5B-LIB06,Z0006,CATATAGCCTATGAT,drugseq_alithea_bc_v5B
+Alithea_DrugSeq_v5B-S07,Alithea_DrugSeq_v5B-LIB07,Z0007,CGATTCATGCTCGAT,drugseq_alithea_bc_v5B
+Alithea_DrugSeq_v5B-S08,Alithea_DrugSeq_v5B-LIB08,Z0008,CACATCCTGCATGTGAT,drugseq_alithea_bc_v5B
