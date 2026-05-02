@@ -495,9 +495,14 @@ Check Help → ReadMe File for detailed technical documentation.
 
     def _bind_mousewheel(self):
         """Bind mousewheel/trackpad scrolling to canvas for all platforms."""
+        _is_mac = platform.system() == 'Darwin'
+
         def _on_mousewheel(event):
-            # Scroll canvas vertically based on wheel/trackpad movement
-            self.canvas.yview_scroll(int(-1 * (event.delta / 120)), "units")
+            # macOS sends small delta values (±1..±5); Windows sends multiples of ±120
+            if _is_mac:
+                self.canvas.yview_scroll(int(-1 * event.delta), "units")
+            else:
+                self.canvas.yview_scroll(int(-1 * (event.delta / 120)), "units")
         
         def _on_linux_scroll_up(event):
             self.canvas.yview_scroll(-1, "units")
