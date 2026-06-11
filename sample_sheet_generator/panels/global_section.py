@@ -40,6 +40,9 @@ class GlobalSection(ttk.LabelFrame):
         # SMDB base URL (persisted via settings)
         self.smdb_base_url = ''
 
+        # UMA email (persisted via settings; password is never persisted)
+        self.smdb_email = ''
+
         self.columnconfigure(1, minsize=250)
         self.columnconfigure(2, weight=1)
 
@@ -49,6 +52,7 @@ class GlobalSection(ttk.LabelFrame):
         self._build_cr0id_row()
         self._build_md5_row()
         self._build_max_row()
+        self._build_boost_row()
         self._build_smdb_row()
 
     # ==================================================================
@@ -206,25 +210,38 @@ class GlobalSection(ttk.LabelFrame):
             foreground="gray", font=('TkDefaultFont', 12, 'italic'),
         ).grid(row=5, column=2, sticky=tk.W, padx=(10, 0), pady=5)
 
+    def _build_boost_row(self):
+        """Row 6 — Boost flag (selects the Boost application mapping on register)."""
+        self.boost_enabled_var = tk.BooleanVar(value=False)
+        ttk.Checkbutton(
+            self, text="Boost",
+            variable=self.boost_enabled_var,
+        ).grid(row=6, column=0, sticky=tk.W, pady=5)
+
+        ttk.Label(
+            self, text="Register with the Boost application variant (default: False)",
+            foreground="gray", font=('TkDefaultFont', 12, 'italic'),
+        ).grid(row=6, column=2, sticky=tk.W, padx=(10, 0), pady=5)
+
     def _build_smdb_row(self):
-        """Rows 6-7 — SMDB toggle + download button."""
+        """Rows 7-8 — SMDB toggle + download button."""
         self.smdb_enabled_var = tk.BooleanVar(value=False)
         ttk.Checkbutton(
             self, text="Use SMDB Applications",
             variable=self.smdb_enabled_var,
             command=self._on_smdb_toggle,
-        ).grid(row=6, column=0, sticky=tk.W, pady=5)
+        ).grid(row=7, column=0, sticky=tk.W, pady=5)
 
         ttk.Label(
             self,
             text="Switch to applications downloaded from SMDB (requires download first)",
             foreground="gray", font=('TkDefaultFont', 12, 'italic'),
-        ).grid(row=6, column=2, sticky=tk.W, padx=(10, 0), pady=5)
+        ).grid(row=7, column=2, sticky=tk.W, padx=(10, 0), pady=5)
 
         ttk.Button(
             self, text="Download Applications from SMDB",
             command=self._on_smdb_download,
-        ).grid(row=7, column=0, columnspan=2, sticky=tk.W, pady=5)
+        ).grid(row=8, column=0, columnspan=2, sticky=tk.W, pady=5)
 
         self.smdb_status_label = ttk.Label(
             self, text="", foreground="gray",
@@ -330,6 +347,30 @@ class GlobalSection(ttk.LabelFrame):
             return self.baseline_version_var.get().strip()
         return ""
 
+    def get_application_mapping_id(self):
+        """
+        Resolve the SampleDB application mapping ID for the current
+        application + version selection.
+
+        When the Boost toggle is enabled and a Boost variant exists for the
+        selection, the Boost mapping ID is returned; otherwise the default
+        (non-Boost) mapping ID is used. Only meaningful when SMDB applications
+        are loaded.
+
+        Returns:
+            The mapping ID (str) if available, else None.
+        """
+        app = self.get_current_application()
+        version = self.get_baseline_version()
+        if self.boost_enabled_var.get():
+            boost_ids = getattr(
+                self.data_manager, 'application_version_boost_ids', {})
+            boost_id = boost_ids.get((app, version))
+            if boost_id:
+                return boost_id
+        version_ids = getattr(self.data_manager, 'application_version_ids', {})
+        return version_ids.get((app, version))
+
     def get_state(self):
         """Serialise toggle/field states for settings persistence."""
         return {
@@ -338,6 +379,7 @@ class GlobalSection(ttk.LabelFrame):
             'cr0id_enabled': self.cr0id_enabled_var.get(),
             'md5_enabled': self.md5_enabled_var.get(),
             'max_enabled': self.max_enabled_var.get(),
+            'boost_enabled': self.boost_enabled_var.get(),
             'smdb_enabled': self.smdb_enabled_var.get(),
             'destination': self.destination_var.get(),
             'destination_custom': self.destination_custom.get().strip(),
@@ -345,6 +387,7 @@ class GlobalSection(ttk.LabelFrame):
             'application_custom': self.application_custom.get().strip(),
             'baseline_version': self.baseline_version_var.get().strip(),
             'smdb_base_url': self.smdb_base_url,
+            'smdb_email': self.smdb_email,
             'cr0id': self.cr0id.get().strip(),
         }
 
@@ -368,6 +411,9 @@ class GlobalSection(ttk.LabelFrame):
 
         if 'max_enabled' in s:
             self.max_enabled_var.set(s['max_enabled'])
+
+        if 'boost_enabled' in s:
+            self.boost_enabled_var.set(s['boost_enabled'])
 
         # Restore SMDB toggle (must happen before application restore
         # so the correct application list is loaded)
@@ -395,6 +441,9 @@ class GlobalSection(ttk.LabelFrame):
 
         if 'smdb_base_url' in s:
             self.smdb_base_url = s['smdb_base_url']
+
+        if 'smdb_email' in s:
+            self.smdb_email = s['smdb_email']
 
         if 'baseline_version' in s:
             self.baseline_version_var.set(s['baseline_version'])

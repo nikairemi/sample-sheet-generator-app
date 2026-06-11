@@ -15,7 +15,9 @@ Date: February 20, 2026
 import logging
 import os
 import platform
+import re
 import subprocess
+import tempfile
 import tkinter as tk
 from tkinter import ttk, filedialog, messagebox
 
@@ -24,6 +26,7 @@ from .constants import (
     SETTINGS_FILENAME, LOG_FORMAT,
     COL_APP_TYPE, COL_SAMPLE_BY_BARCODE, COL_BARCODE_NUM, COL_BARCODE_SEQ,
     COL_SAMPLE_ID, COL_LIBRARY_NAME,
+    CUSTOM_APPLICATION,
 )
 from .data_manager import DataManager
 from .panels.global_section import GlobalSection
@@ -33,6 +36,8 @@ from .services.io_service import export_sample_sheet
 from .services.sample_service import find_duplicates, find_invalid_characters, clean_special_characters
 from .services.barcode_conversion_service import convert_z_to_ug, convert_ug_to_z
 from .services import settings_service
+from .services import samplesheet_registration_service
+from .widgets.dialogs import SampleDBRegisterDialog
 
 # Configure logging once at startup
 logging.basicConfig(
@@ -127,6 +132,9 @@ class SampleSheetGenerator:
         )
         file_menu.add_command(
             label="Export Sample Sheet...", command=self._export,
+        )
+        file_menu.add_command(
+            label="Register to SampleDB...", command=self._register_to_smdb,
         )
         file_menu.add_separator()
         file_menu.add_command(
@@ -489,6 +497,8 @@ Check Help → ReadMe File for detailed technical documentation.
 
         ttk.Button(btn_frame, text="Export Sample Sheet",
                    command=self._export).pack(side=tk.RIGHT, padx=5)
+        ttk.Button(btn_frame, text="Register to SampleDB",
+                   command=self._register_to_smdb).pack(side=tk.RIGHT, padx=5)
         
         # Enable mousewheel scrolling AFTER all widgets are created
         self._bind_mousewheel()
@@ -568,6 +578,21 @@ Check Help → ReadMe File for detailed technical documentation.
     # Export
     # ==================================================================
 
+    def _suggested_export_filename(self, samples):
+        """Suggest a CSV filename from the CR0ID + compacted library names.
+
+        Falls back to the application name (or 'sample_sheet') when a pool name
+        cannot be derived. The returned name is filesystem-safe and ends in
+        ``.csv``.
+        """
+        global_data = self.global_section.get_global_data()
+        name = samplesheet_registration_service.build_library_pool_name(
+            global_data, samples)
+        if not name:
+            name = self.global_section.get_current_application() or 'sample_sheet'
+        safe_name = re.sub(r'[^A-Za-z0-9._-]', '_', name) or 'sample_sheet'
+        return f"{safe_name}.csv"
+
     def _export(self):
         """Validate samples, check for duplicates, and export to CSV."""
         samples = self.samples_section.samples
@@ -646,6 +671,7 @@ Check Help → ReadMe File for detailed technical documentation.
         filename = filedialog.asksaveasfilename(
             title="Save Sample Sheet",
             defaultextension=".csv",
+            initialfile=self._suggested_export_filename(samples),
             filetypes=[("CSV files", "*.csv"), ("All files", "*.*")],
         )
         if not filename:
@@ -666,6 +692,118 @@ Check Help → ReadMe File for detailed technical documentation.
             logger.error("Export failed: %s", e)
             messagebox.showerror("Export Error",
                                  f"Error exporting sample sheet: {str(e)}")
+
+    # ==================================================================
+    # SampleDB registration
+    # ==================================================================
+
+    def _register_to_smdb(self):
+        """Register the current sample sheet with SampleDB as a library pool."""
+        samples = self.samples_section.samples
+        if not samples:
+            messagebox.showwarning(
+                "No Samples",
+                "Please add at least one sample before registering.")
+            return
+
+        # SampleDB registration requires the rich application metadata that only
+        # the SMDB-format applications.csv provides.
+        if not getattr(self.data_manager, 'use_smdb_applications', False):
+            messagebox.showwarning(
+                "SMDB Mode Required",
+                "Registering with SampleDB requires SMDB application data.\n\n"
+                "Enable 'Use SMDB applications' and download applications from "
+                "SMDB before registering.")
+            return
+
+        application = self.global_section.get_current_application()
+        if application == CUSTOM_APPLICATION or not application:
+            messagebox.showwarning(
+                "Application Required",
+                "Please select a valid (non-custom) application before "
+                "registering with SampleDB.")
+            return
+
+        mapping_id = self.global_section.get_application_mapping_id()
+        if not mapping_id:
+            messagebox.showwarning(
+                "Application Mapping Not Found",
+                "Could not resolve a SampleDB application mapping ID for the "
+                f"selected application '{application}' and its version.\n\n"
+                "Make sure a version is selected and applications were "
+                "downloaded from SMDB.")
+            return
+
+        # Block registration on duplicates, mirroring the export guard.
+        dup_info = find_duplicates(samples)
+        if dup_info['sample_id_duplicates'] or dup_info['barcode_duplicates']:
+            messagebox.showerror(
+                "Registration Error",
+                "Cannot register: duplicate Sample_IDs or Barcodes detected.\n"
+                "Please resolve duplicates before registering.")
+            return
+
+        global_data = self.global_section.get_global_data()
+        max_flag = global_data.get('Max', '').strip().upper() == 'TRUE'
+        smdb_url = self.global_section.smdb_base_url
+        smdb_email = self.global_section.smdb_email
+
+        # Suggest a library pool name: CR0ID (if any) + compacted library names,
+        # falling back to the application name when neither is available.
+        suggested_name = samplesheet_registration_service.build_library_pool_name(
+            global_data, samples) or application
+
+        def _register(email, password, url, pool_name, tube_barcode, progress_fn):
+            # With a tube barcode -> create a registered library pool.
+            # Without one -> upload the CSV so it appears as a "New" sample
+            # sheet in SampleDB until a tube barcode is added later.
+            if tube_barcode:
+                payload = samplesheet_registration_service.build_payload(
+                    library_pool_name=pool_name,
+                    application_mapping_id=mapping_id,
+                    max_flag=max_flag,
+                    global_data=global_data,
+                    samples=samples,
+                    library_tube_barcode=tube_barcode,
+                )
+                return samplesheet_registration_service.register_library_pool(
+                    url, email, password, payload, progress_callback=progress_fn,
+                )
+
+            # No tube barcode: generate the CSV and upload it as a new sheet.
+            safe_name = re.sub(r'[^A-Za-z0-9._-]', '_', pool_name) or 'sample_sheet'
+            tmp_dir = tempfile.mkdtemp(prefix='ssgen_upload_')
+            file_path = os.path.join(tmp_dir, f"{safe_name}.csv")
+            try:
+                export_sample_sheet(
+                    file_path,
+                    global_data=global_data,
+                    samples=samples,
+                    optional_columns=self.column_section.optional_columns,
+                    application_types=self.data_manager.application_types,
+                )
+            except Exception as e:
+                return False, f"Error generating sample sheet CSV: {e}"
+            return samplesheet_registration_service.upload_sample_sheet(
+                url, email, password, file_path, progress_callback=progress_fn,
+            )
+
+        dlg = SampleDBRegisterDialog(
+            self.root,
+            initial_url=smdb_url,
+            initial_email=smdb_email,
+            library_pool_name=suggested_name,
+            sample_count=len(samples),
+            register_callback=_register,
+        )
+        dlg.wait_for_close()
+
+        # Persist URL and email entered in the dialog for next time.
+        if dlg.result:
+            if dlg.result.get('url'):
+                self.global_section.smdb_base_url = dlg.result['url']
+            if dlg.result.get('email'):
+                self.global_section.smdb_email = dlg.result['email']
 
     # ==================================================================
     # Config folder

@@ -186,6 +186,14 @@ class ApplicationData:
         # (app_name, version) tuple → application_type for that version
         self.version_types: Dict[Tuple[str, str], str] = {}
 
+        # (app_name, version) tuple → SMDB application mapping ID (used for
+        # registering library pools via the SampleDB API)
+        self.version_ids: Dict[Tuple[str, str], str] = {}
+
+        # (app_name, version) tuple → SMDB Boost application mapping ID, when a
+        # Boost variant exists for that application version.
+        self.version_boost_ids: Dict[Tuple[str, str], str] = {}
+
 
 # =============================================================================
 # MAIN LOADING FUNCTION
@@ -367,6 +375,17 @@ def _load_smdb_format(reader: csv.DictReader, type_set: Set[str]) -> Application
         if app_type and version:
             data.version_types[(app_name, version)] = app_type
             type_set.add(app_type)
+
+        # ===== Store version-specific application mapping ID =====
+        # Required to register a library pool with the SampleDB API.
+        app_id = row.get('ID', '').strip()
+        if app_id and version:
+            data.version_ids[(app_name, version)] = app_id
+
+        # ===== Store the Boost variant's mapping ID (if any) =====
+        boost_id = row.get('Boost ID', '').strip()
+        if boost_id and version:
+            data.version_boost_ids[(app_name, version)] = boost_id
 
         # ===== Skip duplicate application names (but we stored version data) =====
         if app_name in seen_names:

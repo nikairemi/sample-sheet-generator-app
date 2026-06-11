@@ -70,6 +70,7 @@ app.py (SampleSheetGenerator)
 │   ├── settings_service.py           — JSON settings load/save
 │   ├── undo_service.py               — UndoRedoStack
 │   ├── expand_twist_lowpass.py       — lowpass_twist_v2 expansion
+│   ├── samplesheet_registration_service.py — SampleDB library-pool registration
 │   └── smdb_downloader.py            — SMDB API client
 │
 └── widgets/
@@ -164,6 +165,19 @@ Authenticates to the UMA/SMDB REST API (JWT via sign-in endpoint), fetches all n
 ### 4.11 `services/expand_twist_lowpass.py`
 Handles `lowpass_twist_v2` application type: expands each sample into 12 sub-rows, one per entry in the TWiP1 panel (predefined index2 barcode panel of 12 6-mer sequences). Adds `Index2_Barcode_Num` and `Index2_Barcode_Sequence` columns to the output.
 
+### 4.12 `services/samplesheet_registration_service.py`
+Registers the current sample sheet with SampleDB (closing the loop on the otherwise read-only SMDB integration). Pure service logic with no Tkinter imports. Functions:
+- `authenticate(base_url, email, password)` — UMA sign-in (`POST https://uma.app.ultimagen.com/api/auth/signin`), returns `(token, error)`. UMA auth is on its own host, separate from the SMDB data host.
+- `check_existing_pool(base_url, token, name)` — `GET /api/v3/lib-pools?libraryPool=` duplicate-name pre-check.
+- `build_payload(name, application_mapping_id, max_flag, global_data, samples, library_tube_barcode=None)` — maps app data to the API `LibraryPool` schema. Sample `name` is `<Sample_ID>@<Library_name>`; recognized optional columns (`application_type`, `material`, `alignment`, `output_type`, `secondary_analysis`) map to `Sample` fields.
+- `register_library_pool(...)` — authenticates, optionally guards against duplicate names, then `POST /api/v3/lib-pools` (the pool shows as **Registered**).
+- `upload_sample_sheet(base_url, email, password, file_path, ...)` — authenticates then `POST /api/v2/sample-sheets/upload` (multipart). The sheet shows as **New** until a library tube barcode is added.
+- `build_library_pool_name(global_data, samples)` / `compact_library_names(names)` — suggest a pool name from the CR0ID plus a compacted library-name range (e.g. `CR0-679_L1250-L1255`).
+
+**Register vs upload:** `app.py._register_to_smdb()` chooses the endpoint by whether a tube barcode is entered — present → register a library pool; blank → generate the CSV and upload it as a New sample sheet.
+
+**Boost:** Boost is a distinct application mapping ID (Boost vs non-Boost variant). The downloader stores both (`ID` and `Boost ID`); the **Boost** toggle in the Global section selects the Boost mapping when enabled (default off). Requires SMDB-mode applications so the `applicationMappingId` can be resolved. Invoked via `widgets/dialogs.SampleDBRegisterDialog`.
+
 ---
 
 ## 5. Data Flow
@@ -204,6 +218,23 @@ User fills input row, clicks Add
     → Treeview.insert()
     → check_duplicates()
     → status bar updates count
+```
+
+### 5.4 SampleDB Registration Flow
+```
+User clicks "Register to SampleDB" (button or File menu)
+    → app._register_to_smdb()
+        → guards: ≥1 sample, SMDB mode, non-custom application,
+                  resolvable applicationMappingId, no duplicates
+        → GlobalSection.get_application_mapping_id()  → ID (Boost-aware)
+        → SampleDBRegisterDialog (url/email prefilled, password blank)
+            → tube barcode present?
+                yes → build_payload() → register_library_pool()
+                          → POST /api/v3/lib-pools          ("Registered")
+                no  → export_sample_sheet() → upload_sample_sheet()
+                          → POST /api/v2/sample-sheets/upload  ("New")
+            (both authenticate via UMA first)
+        → persist smdb_base_url + smdb_email
 ```
 
 ---
@@ -259,6 +290,7 @@ The config directory is resolved relative to the installed package, making the a
 | Undo/Redo (50 steps) | `services/undo_service.UndoRedoStack` |
 | Z↔UG barcode conversion | `services/barcode_conversion_service.py` |
 | SMDB live download | `smdb_downloader.py` + `widgets/dialogs.SMDBDownloadDialog` |
+| SampleDB registration | `services/samplesheet_registration_service.py` + `widgets/dialogs.SampleDBRegisterDialog` |
 | lowpass_twist_v2 expansion | `services/expand_twist_lowpass.py` |
 | Settings persistence | `services/settings_service.py` → `config/settings.json` |
 | Scrollable main window | Canvas + scrollbar in `app.py` |
@@ -292,6 +324,7 @@ The config directory is resolved relative to the installed package, making the a
 
 | Version | Date | Notable Changes |
 |---|---|---|
+| 1.6.0 | 2026-06-11 | SampleDB library-pool registration (`POST /api/v3/lib-pools`) + new-sheet upload (`POST /api/v2/sample-sheets/upload`), Boost toggle, `applicationMappingId` exposed from SMDB data, persisted UMA email |
 | 1.5.3 | 2026-03-20 | UGSB5 mode (`Max=TRUE`), `ARCHITECTURE.md` |
 | 1.5.1 | 2026-02-20 | Vertical scrollbar, resizable table, settings persistence fixes |
 | 1.5.0 | 2026-02-20 | Service layer extraction, test consolidation, UndoRedoStack |
