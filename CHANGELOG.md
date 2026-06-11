@@ -5,6 +5,30 @@ All notable changes to the Ultima UG100 Sample Sheet Generator will be documente
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.0] - 2026-06-11
+
+### Added
+- **SampleDB registration**: Register the current sample sheet with SampleDB directly from the app
+  - New "Register to SampleDB..." action in the File menu and a "Register to SampleDB" button next to Export
+  - Register dialog with pre-filled SMDB base URL and UMA email, an editable library pool name, and an optional library tube barcode
+  - **Tube barcode present** → creates a registered library pool (`POST /api/v3/lib-pools`)
+  - **Tube barcode blank** → uploads the generated CSV as a "New" sample sheet (`POST /api/v2/sample-sheets/upload`), which becomes registered once a tube barcode is added in SampleDB
+  - Duplicate library-pool name pre-check before registering
+  - UMA authentication via `https://uma.app.ultimagen.com/api/auth/signin`
+- **Boost global toggle**: New "Boost" checkbox in the [Global] section (default off)
+  - Selects the Boost vs non-Boost `applicationMappingId` when registering
+  - SMDB download now stores both the standard `ID` and the `Boost ID` per application/version
+- **Library pool naming**: Suggested pool name built from the CR0ID (when present) plus a compacted library-name range (e.g. `CR0-679_L1250-L1255`)
+  - The same name is now used as the suggested filename when exporting a sample sheet to CSV
+- **Session password caching**: After a successful registration, the SampleDB password is remembered for the rest of the app session (kept in memory only — never written to disk)
+
+### Changed
+- **SMDB application data** now exposes the `applicationMappingId` (and Boost ID) needed for registration
+- **Documentation updates**: README, SDD, and architecture notes updated to cover the SampleDB registration flow
+- **Version alignment**: Unified application/package version metadata to `1.6.0` across constants, package init, and setup metadata
+
+> **Note:** After upgrading, re-download `applications.csv` from SMDB so the new `Boost ID` column and corrected mapping IDs are available.
+
 ## [1.5.3] - 2026-03-20
 
 ### Added

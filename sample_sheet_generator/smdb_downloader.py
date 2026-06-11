@@ -50,7 +50,7 @@ SKIP_DETAIL_KEYS = {
 }
 
 # Base columns that come from the list endpoint
-BASE_FIELDS = ['Application Name', 'Version', 'ID', 'Is Archived', 'Multiplier Name']
+BASE_FIELDS = ['Application Name', 'Version', 'ID', 'Boost ID', 'Is Archived', 'Multiplier Name']
 
 
 def _flatten_params(row, extra_fields, d, prefix='Param'):
@@ -201,16 +201,37 @@ def download_applications(email, password, output_path, progress_callback=None,
     # ------------------------------------------------------------------
     # Step 4 – Deduplicate by (Application Name, Version)
     # ------------------------------------------------------------------
-    seen = {}
+    # Each (app, version) may have a non-Boost (default) variant and a Boost
+    # variant, each with its own mapping ID. We keep ONE row per (app, version)
+    # whose primary 'ID' is the non-Boost (default) mapping, and stash the Boost
+    # variant's mapping in a separate 'Boost ID' column. This lets the app
+    # default to non-Boost while still supporting an explicit Boost toggle.
+    groups = {}
+    order = []
     for row in rows:
         key = (row['Application Name'], row['Version'])
-        if key not in seen:
-            seen[key] = row
-        else:
-            existing = seen[key]
-            if row.get('Multiplier Name', '') == 'Boost' and existing.get('Multiplier Name', '') != 'Boost':
-                seen[key] = row
-    rows = list(seen.values())
+        if key not in groups:
+            groups[key] = []
+            order.append(key)
+        groups[key].append(row)
+
+    deduped = []
+    for key in order:
+        variants = groups[key]
+        non_boost = next(
+            (r for r in variants if r.get('Multiplier Name', '') != 'Boost'), None)
+        boost = next(
+            (r for r in variants if r.get('Multiplier Name', '') == 'Boost'), None)
+
+        # Primary row is the non-Boost variant when available, else the Boost row.
+        primary = non_boost if non_boost is not None else boost
+        if primary is None:
+            continue
+        if boost is not None:
+            primary['Boost ID'] = boost.get('ID', '')
+        deduped.append(primary)
+
+    rows = deduped
     _report(f"Deduplicated to {len(rows)} rows.")
 
     # ------------------------------------------------------------------

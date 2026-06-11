@@ -6,7 +6,7 @@ Prevents magic-string typos and makes renaming trivial.
 """
 
 # ── App metadata ────────────────────────────────────────────────────
-APP_VERSION = "1.5.3"
+APP_VERSION = "1.6.0"
 APP_TITLE = f"Ultima UG100 Sample Sheet Generator v{APP_VERSION}"
 APP_GEOMETRY = "1200x800"
 
