@@ -151,7 +151,10 @@ class SampleDBRegisterDialog(CenteredDialog):
     Args:
         master: Parent window.
         initial_url: Pre-filled SMDB base URL.
-        initial_email: Pre-filled UMA email (password is never pre-filled).
+        initial_email: Pre-filled UMA email.
+        initial_password: Pre-filled password, cached in memory for the app
+            session after the first successful registration (never written to
+            disk).
         library_pool_name: Suggested library pool name (editable).
         sample_count: Number of samples that will be registered (display only).
         register_callback: ``callable(email, password, url, library_pool_name,
@@ -162,6 +165,7 @@ class SampleDBRegisterDialog(CenteredDialog):
     """
 
     def __init__(self, master, *, initial_url='', initial_email='',
+                 initial_password='',
                  library_pool_name='', sample_count=0,
                  register_callback, on_success=None):
         super().__init__(master, title="Register Sample Sheet with SampleDB",
@@ -184,6 +188,7 @@ class SampleDBRegisterDialog(CenteredDialog):
 
         ttk.Label(form, text="Password:").grid(row=2, column=0, sticky=tk.W, pady=5)
         self._pass_entry = ttk.Entry(form, width=38, show="*")
+        self._pass_entry.insert(0, initial_password)
         self._pass_entry.grid(row=2, column=1, pady=5, padx=(10, 0))
 
         ttk.Label(form, text="Library Pool Name:").grid(row=3, column=0, sticky=tk.W, pady=5)
@@ -240,8 +245,9 @@ class SampleDBRegisterDialog(CenteredDialog):
                                       foreground="red")
             return
 
-        # Persist URL and email so they can be saved in settings.
-        self.result = {'url': smdb_url, 'email': email}
+        # Persist URL and email so they can be saved in settings; the password
+        # is kept only in memory for the app session.
+        self.result = {'url': smdb_url, 'email': email, 'password': password}
 
         self._status_label.config(text="Registering\u2026 (this may take a moment)",
                                   foreground="gray")
@@ -258,6 +264,7 @@ class SampleDBRegisterDialog(CenteredDialog):
 
             def _finish():
                 if success:
+                    self.result['success'] = True
                     self._status_label.config(text=message, foreground="green")
                     if self._on_success:
                         self._on_success()

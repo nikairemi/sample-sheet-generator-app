@@ -27,6 +27,15 @@ For a code-navigation and system map tailored for AI agents and developers, see 
   - Application descriptions show sequencing recipe, analysis recipe, and barcode schema from SMDB fields
   - Descriptions update dynamically when a different baseline version is selected
   - Configurable SMDB API base URL (persisted between sessions)
+- **SampleDB Registration**:
+  - Register the current sample sheet with SampleDB directly from the File menu or the "Register to SampleDB" button
+  - Pre-filled SMDB base URL and UMA email, editable library pool name, and an optional library tube barcode
+  - With a tube barcode the sheet is registered as a library pool; leaving it blank uploads the CSV as a "New" sample sheet (registered once a tube barcode is added in SampleDB)
+  - Suggested library pool name built from the CR0ID plus a compacted library-name range (e.g. `CR0-679_L1250-L1255`) — also used as the suggested CSV export filename
+  - Duplicate library-pool name pre-check before registering
+  - **Boost** toggle in the [Global] section selects the Boost vs non-Boost application mapping (requires SMDB application data)
+  - Password is remembered for the app session after a successful registration (kept in memory only, never written to disk)
+  - Requires SMDB application data (download applications from SMDB before registering)
 - **Sample Management**: Add and remove samples in a tabular format
 - **Inline Editing**: Double-click any cell in the samples table to edit directly (no popup dialogs)
 - **Multi-Select Editing**: Select multiple rows and bulk-edit optional column values at once

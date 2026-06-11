@@ -1,5 +1,5 @@
 # Software Design Document
-## Ultima UG100 Sample Sheet Generator — v1.5.3
+## Ultima UG100 Sample Sheet Generator — v1.6.0
 
 ---
 
@@ -227,14 +227,16 @@ User clicks "Register to SampleDB" (button or File menu)
         → guards: ≥1 sample, SMDB mode, non-custom application,
                   resolvable applicationMappingId, no duplicates
         → GlobalSection.get_application_mapping_id()  → ID (Boost-aware)
-        → SampleDBRegisterDialog (url/email prefilled, password blank)
+        → SampleDBRegisterDialog (url/email prefilled; password prefilled
+          from the in-memory session cache if a prior login succeeded)
             → tube barcode present?
                 yes → build_payload() → register_library_pool()
                           → POST /api/v3/lib-pools          ("Registered")
                 no  → export_sample_sheet() → upload_sample_sheet()
                           → POST /api/v2/sample-sheets/upload  ("New")
             (both authenticate via UMA first)
-        → persist smdb_base_url + smdb_email
+        → persist smdb_base_url + smdb_email; on success cache password in
+          memory for the session (App._smdb_password, never written to disk)
 ```
 
 ---
@@ -244,7 +246,7 @@ User clicks "Register to SampleDB" (button or File menu)
 ```csv
 [Header]
 Author,<os_username>
-SSGen Build Version,1.5.3
+SSGen Build Version,1.6.0
 Date,2026-04-08 15:30:00
 
 [Global]
@@ -324,7 +326,7 @@ The config directory is resolved relative to the installed package, making the a
 
 | Version | Date | Notable Changes |
 |---|---|---|
-| 1.6.0 | 2026-06-11 | SampleDB library-pool registration (`POST /api/v3/lib-pools`) + new-sheet upload (`POST /api/v2/sample-sheets/upload`), Boost toggle, `applicationMappingId` exposed from SMDB data, persisted UMA email |
+| 1.6.0 | 2026-06-11 | SampleDB library-pool registration (`POST /api/v3/lib-pools`) + new-sheet upload (`POST /api/v2/sample-sheets/upload`), Boost toggle, `applicationMappingId` exposed from SMDB data, library-pool naming as CSV export filename, persisted UMA email + session password cache |
 | 1.5.3 | 2026-03-20 | UGSB5 mode (`Max=TRUE`), `ARCHITECTURE.md` |
 | 1.5.1 | 2026-02-20 | Vertical scrollbar, resizable table, settings persistence fixes |
 | 1.5.0 | 2026-02-20 | Service layer extraction, test consolidation, UndoRedoStack |

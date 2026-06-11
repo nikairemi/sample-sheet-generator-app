@@ -75,6 +75,10 @@ class SampleSheetGenerator:
         # Data layer: handles config and barcode/application data
         self.data_manager = DataManager()
 
+        # SampleDB password, cached in memory for this app session only after a
+        # successful registration (never written to disk).
+        self._smdb_password = ''
+
         # Build menu bar and main UI panels
         self._build_menu_bar()
         self._build_ui()
@@ -792,18 +796,22 @@ Check Help → ReadMe File for detailed technical documentation.
             self.root,
             initial_url=smdb_url,
             initial_email=smdb_email,
+            initial_password=self._smdb_password,
             library_pool_name=suggested_name,
             sample_count=len(samples),
             register_callback=_register,
         )
         dlg.wait_for_close()
 
-        # Persist URL and email entered in the dialog for next time.
+        # Persist URL and email entered in the dialog for next time. Cache the
+        # password in memory for this session only after a successful login.
         if dlg.result:
             if dlg.result.get('url'):
                 self.global_section.smdb_base_url = dlg.result['url']
             if dlg.result.get('email'):
                 self.global_section.smdb_email = dlg.result['email']
+            if dlg.result.get('success') and dlg.result.get('password'):
+                self._smdb_password = dlg.result['password']
 
     # ==================================================================
     # Config folder
