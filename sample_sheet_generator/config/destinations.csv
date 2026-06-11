@@ -1,5 +1,9 @@
 destination,description
 localNas,Upload to local UG NAS storage
 customer,UG External-facing AWS Bucket. For Runs to transfer to Customers/Collaboraters
+customer-us-east,UG External-facing AWS Bucket. For Runs to transfer to Customers/Collaboraters
+customer-us-west,UG External-facing AWS Bucket. For Runs to transfer to Customers/Collaboraters
+umgc-passthrough,UMGC
+arc-passthrough,Arc Institute
 ultima,Ultima Genomics AWS Bucket (R/D and Internal Runs)
 Custom,Enter a custom destination
