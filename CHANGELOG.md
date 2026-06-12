@@ -5,6 +5,21 @@ All notable changes to the Ultima UG100 Sample Sheet Generator will be documente
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.2] - 2026-06-12
+
+### Added
+- **Copy to Generator from the Sample Sheet Viewer**: a new **Copy to Generator** button in the Pool Details panel loads the selected pool's data into the **Sample Sheet Generator** tab, so you can quickly build a similar sample sheet
+  - Copies the `[Global]` settings — **application**, **baseline version**, **destinationTag**, **CR0-ID**, and the **Max** modifier
+  - Copies the samples — each pool sample `name` (`<Sample_ID>@<Library_name>`) is split into **Sample_ID** / **Library_name**, with the index barcode number/sequence and application type
+  - Missing barcode sequences and application types are autofilled on load; any optional columns referenced by the samples (e.g. `application_type`) are added automatically
+  - Prompts for confirmation before replacing samples already in the generator, then switches to the generator tab
+  - Pool-specific identifiers (library tube / sample plate / sample tube barcodes and recipes) are intentionally **not** copied
+
+### Changed
+- **`panels/samples_section.py`**: new public `load_samples(samples)` method that replaces the current samples programmatically (used by Copy to Generator)
+- **Documentation updates**: README, SDD, and changelog updated to cover Copy to Generator
+- **Version alignment**: Unified application/package version metadata to `1.7.2` across constants, package init, and setup metadata
+
 ## [1.7.1] - 2026-06-12
 
 ### Added

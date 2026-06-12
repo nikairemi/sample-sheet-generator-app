@@ -16,6 +16,11 @@ import threading
 import tkinter as tk
 from tkinter import ttk
 
+from ..constants import (
+    COL_SAMPLE_ID, COL_LIBRARY_NAME, COL_BARCODE_NUM, COL_BARCODE_SEQ,
+    COL_APP_TYPE, GLOBAL_APPLICATION, GLOBAL_BASELINE, GLOBAL_DESTINATION,
+    GLOBAL_CR0ID, GLOBAL_MAX,
+)
 from ..services import library_pool_service
 
 
@@ -39,13 +44,16 @@ class SampleSheetViewerSection(ttk.Frame):
         set_password: callable(str), caches the password for the session.
         set_smdb_url: callable(str), persists an edited SMDB base URL.
         set_smdb_email: callable(str), persists an edited UMA email.
+        on_copy_to_generator: callable(global_data: dict, samples: list[dict]),
+            invoked to load a pool's data into the Sample Sheet Generator tab.
     """
 
     PAGE_SIZE = 50
 
     def __init__(self, master, *, data_manager=None, get_smdb_url=None,
                  get_smdb_email=None, get_password=None, set_password=None,
-                 set_smdb_url=None, set_smdb_email=None, **kwargs):
+                 set_smdb_url=None, set_smdb_email=None,
+                 on_copy_to_generator=None, **kwargs):
         super().__init__(master, padding="10", **kwargs)
 
         self._data_manager = data_manager
@@ -55,6 +63,7 @@ class SampleSheetViewerSection(ttk.Frame):
         self._set_password = set_password or (lambda _pw: None)
         self._set_smdb_url = set_smdb_url or (lambda _u: None)
         self._set_smdb_email = set_smdb_email or (lambda _e: None)
+        self._on_copy_to_generator = on_copy_to_generator
 
         # Connection state
         self._token = None
@@ -239,6 +248,10 @@ class SampleSheetViewerSection(ttk.Frame):
         self._save_btn = ttk.Button(attrs, text="Save Changes",
                                     command=self._on_save_changes)
         self._save_btn.grid(row=11, column=0, columnspan=2, sticky=tk.E, pady=(6, 0))
+
+        self._copy_btn = ttk.Button(attrs, text="Copy to Generator",
+                                    command=self._on_copy_clicked)
+        self._copy_btn.grid(row=11, column=0, sticky=tk.W, pady=(6, 0))
 
         paned.add(left, weight=1)
 
@@ -515,6 +528,7 @@ class SampleSheetViewerSection(ttk.Frame):
         self._set_entry(self._edit_plate_barcode, "")
         self._set_entry(self._edit_sample_tubes, "")
         self._save_btn.config(state=tk.DISABLED)
+        self._copy_btn.config(state=tk.DISABLED)
 
     @staticmethod
     def _set_entry(entry, value):
@@ -650,6 +664,7 @@ class SampleSheetViewerSection(ttk.Frame):
             text=f"'{pool_name}' \u2014 {len(samples)} sample(s).",
             foreground="black")
         self._save_btn.config(state=tk.NORMAL)
+        self._copy_btn.config(state=tk.NORMAL)
 
     def _on_save_changes(self):
         """Persist edits to the selected pool's editable fields via PUT."""
@@ -699,3 +714,64 @@ class SampleSheetViewerSection(ttk.Frame):
             return
         self._current_pool = pool
         self._set_status(f"Saved changes to '{pool_name}'.", "green")
+
+    # ==================================================================
+    # Copy to generator
+    # ==================================================================
+
+    def _on_copy_clicked(self):
+        """Send the selected pool's data to the Sample Sheet Generator tab."""
+        if not self._current_pool or self._on_copy_to_generator is None:
+            return
+        global_data, samples = self._build_copy_payload(self._current_pool)
+        self._on_copy_to_generator(global_data, samples)
+
+    def _build_copy_payload(self, pool):
+        """
+        Map a SampleDB pool into (global_data, samples) for the generator.
+
+        Returns a ``[Global]`` dict (application, baseline version, destination,
+        CR0-ID, Max) and a list of sample dicts keyed by the generator's column
+        names. The library tube / plate / sample-tube barcodes and recipes are
+        intentionally not copied, as those are pool-specific identifiers.
+        """
+        pool = pool or {}
+        global_attrs = pool.get('globalAttributes') or {}
+
+        global_data = {}
+        application = (pool.get('application') or '').strip()
+        if application:
+            global_data[GLOBAL_APPLICATION] = application
+        version = (pool.get('applicationVersion') or '').strip()
+        if version:
+            global_data[GLOBAL_BASELINE] = version
+        destination = (global_attrs.get('destinationTag') or '').strip()
+        if destination:
+            global_data[GLOBAL_DESTINATION] = destination
+        cr0id = self._extract_cr0id(pool)
+        if cr0id:
+            global_data[GLOBAL_CR0ID] = cr0id
+        if pool.get('max'):
+            global_data[GLOBAL_MAX] = 'TRUE'
+
+        samples = []
+        for s in (pool.get('samples') or []):
+            name = (s.get('name') or '').strip()
+            # Pool sample names are "<Sample_ID>@<Library_name>".
+            if '@' in name:
+                sample_id, library = name.rsplit('@', 1)
+            else:
+                sample_id, library = name, ''
+            row = {
+                COL_SAMPLE_ID: sample_id.strip(),
+                COL_LIBRARY_NAME: library.strip(),
+                COL_BARCODE_NUM: str(s.get('indexId') or '').strip(),
+                COL_BARCODE_SEQ: str(s.get('indexSequence') or '').strip(),
+            }
+            app_type = (s.get('application_type') or '').strip()
+            if app_type:
+                row[COL_APP_TYPE] = app_type
+            samples.append(row)
+
+        return global_data, samples
+

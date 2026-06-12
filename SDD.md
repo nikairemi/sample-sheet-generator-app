@@ -1,5 +1,5 @@
 # Software Design Document
-## Ultima UG100 Sample Sheet Generator — v1.7.1
+## Ultima UG100 Sample Sheet Generator — v1.7.2
 
 ---
 
@@ -147,11 +147,11 @@ The **Sample Sheet Viewer** tab — a browser for library pools registered in Sa
 - **Connection bar**: SMDB URL + UMA email (prefilled from the generator's shared settings via accessor callbacks) + password; a **Connect** button authenticates and loads the first page. Password is cached in app memory for the session only.
 - **Toolbar**: search by pool name; Sequenced / Analyzed filters (Any/Yes/No); Search and Refresh.
 - **Left pane**: a **Pool list** (`Treeview`: pool name + application) on top, and the **Pool Details** panel directly below it.
-- **Pool Details** (bottom-left): pool attributes including **Library Pool ID** and **CR0-ID** (read-only — the pool name cannot be changed and the CR0-ID is derived from it), **modifiers** (UGSB5/Max and `applicationMultiplier`, e.g. Boost), preamp **workflow** (Free/Flex), and **sequencing**/**analysis recipes**. Editable `Entry` fields — **Destination Tag**, **Library Tube Barcode**, **Sample Plate Barcode**, and **Sample Tube Barcode(s)** (comma-separated) — are persisted by a **Save Changes** button. Recipe and workflow values are resolved from the loaded SMDB application data (`DataManager`) by application + version; deprecated recipe-based pools expose recipe names directly on the pool and are preferred when present.
+- **Pool Details** (bottom-left): pool attributes including **Library Pool ID** and **CR0-ID** (read-only — the pool name cannot be changed and the CR0-ID is derived from it), **modifiers** (UGSB5/Max and `applicationMultiplier`, e.g. Boost), preamp **workflow** (Free/Flex), and **sequencing**/**analysis recipes**. Editable `Entry` fields — **Destination Tag**, **Library Tube Barcode**, **Sample Plate Barcode**, and **Sample Tube Barcode(s)** (comma-separated) — are persisted by a **Save Changes** button. A **Copy to Generator** button loads the pool's `[Global]` data (application, baseline version, destinationTag, CR0-ID, Max) and samples into the generator tab (via the `on_copy_to_generator` callback) to build a similar sheet. Recipe and workflow values are resolved from the loaded SMDB application data (`DataManager`) by application + version; deprecated recipe-based pools expose recipe names directly on the pool and are preferred when present.
 - **Right pane**: a `Treeview` of the selected pool's samples (`name`, `indexId`, `indexSequence`, `application_type`).
 - **Pagination**: Prev/Next with a page indicator driven by the API's `total` and a fixed page size.
 
-**Save flow:** the full pool fetched with `full=true` is kept in `_current_pool`; on save it is copied, the edited fields are mutated (`libraryTubeBarcode`, `samplePlateBarcode`, `sampleTubeBarcodes` split on commas, and `globalAttributes.destinationTag`), and sent via `library_pool_service.update_library_pool`. All network calls run on background daemon threads; results are marshalled back to the Tk main thread via `self.after(...)`. Delegates all HTTP work to `services/library_pool_service.py`.
+**Save flow:** the full pool fetched with `full=true` is kept in `_current_pool`; on save it is copied, the edited fields are mutated (`libraryTubeBarcode`, `samplePlateBarcode`, `sampleTubeBarcodes` split on commas, and `globalAttributes.destinationTag`), and sent via `library_pool_service.update_library_pool`. **Copy flow:** `_build_copy_payload` maps the pool into a `[Global]` dict and generator-keyed sample rows (splitting each sample `name` on `@` into `Sample_ID`/`Library_name`), passed to `app.py._copy_pool_to_generator`. All network calls run on background daemon threads; results are marshalled back to the Tk main thread via `self.after(...)`. Delegates all HTTP work to `services/library_pool_service.py`.
 
 ### 4.6 `services/io_service.py`
 **Export** (`export_sample_sheet`):
