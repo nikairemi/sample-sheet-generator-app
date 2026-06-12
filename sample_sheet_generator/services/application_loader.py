@@ -200,6 +200,12 @@ class ApplicationData:
         # (app_name, version) tuple → preamp workflow ('free' or 'flex')
         self.version_workflows: Dict[Tuple[str, str], str] = {}
 
+        # (app_name, version) tuple → sequencing recipe name
+        self.version_seq_recipes: Dict[Tuple[str, str], str] = {}
+
+        # (app_name, version) tuple → analysis recipe name
+        self.version_analysis_recipes: Dict[Tuple[str, str], str] = {}
+
 
 # =============================================================================
 # MAIN LOADING FUNCTION
@@ -374,6 +380,13 @@ def _load_smdb_format(reader: csv.DictReader, type_set: Set[str]) -> Application
         # Store version-specific description
         if desc_parts and version:
             data.version_descriptions[(app_name, version)] = '. '.join(desc_parts)
+
+        # ===== Store version-specific recipe names (separately) =====
+        if version:
+            if seq_recipe:
+                data.version_seq_recipes[(app_name, version)] = seq_recipe
+            if analysis_recipe:
+                data.version_analysis_recipes[(app_name, version)] = analysis_recipe
 
         # ===== Store version-specific application_type =====
         app_type = _sanitize_text(

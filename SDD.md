@@ -147,7 +147,7 @@ The **Sample Sheet Viewer** tab — a read-only browser for library pools regist
 - **Connection bar**: SMDB URL + UMA email (prefilled from the generator's shared settings via accessor callbacks) + password; a **Connect** button authenticates and loads the first page. Password is cached in app memory for the session only.
 - **Toolbar**: search by pool name; Sequenced / Analyzed filters (Any/Yes/No); Search and Refresh.
 - **Pool list** (left `Treeview`): pool name + application (name + version).
-- **Detail pane** (right `Treeview`): samples of the selected pool (`name`, `indexId`, `indexSequence`, `application_type`).
+- **Detail pane** (right): pool attributes — **CR0-ID** (from `globalAttributes` or parsed from the pool-name prefix), **destinationTag**, **modifiers** (UGSB5/Max and `applicationMultiplier`, e.g. Boost), preamp **workflow** (Free/Flex), and **sequencing**/**analysis recipes** — above a `Treeview` of the pool's samples (`name`, `indexId`, `indexSequence`, `application_type`). Recipe and workflow values are resolved from the loaded SMDB application data (`DataManager`) by application + version; deprecated recipe-based pools expose recipe names directly on the pool and are preferred when present.
 - **Pagination**: Prev/Next with a page indicator driven by the API's `total` and a fixed page size.
 
 All network calls run on background daemon threads; results are marshalled back to the Tk main thread via `self.after(...)`. Delegates all HTTP work to `services/library_pool_service.py`.

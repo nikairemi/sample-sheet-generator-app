@@ -11,6 +11,7 @@ back to the Tk main thread via ``self.after``.
 Author: Nika Iremadze
 """
 
+import re
 import threading
 import tkinter as tk
 from tkinter import ttk
@@ -29,6 +30,9 @@ class SampleSheetViewerSection(ttk.Frame):
 
     Args:
         master: Parent widget (the Viewer notebook tab frame).
+        data_manager: The app's DataManager, used to resolve the sequencing
+            recipe, analysis recipe, and preamp workflow (Free/Flex) for a
+            pool's application + version from the loaded SMDB application data.
         get_smdb_url: callable() -> str, returns the saved SMDB base URL.
         get_smdb_email: callable() -> str, returns the saved UMA email.
         get_password: callable() -> str, returns the cached session password.
@@ -39,11 +43,12 @@ class SampleSheetViewerSection(ttk.Frame):
 
     PAGE_SIZE = 50
 
-    def __init__(self, master, *, get_smdb_url=None, get_smdb_email=None,
-                 get_password=None, set_password=None,
+    def __init__(self, master, *, data_manager=None, get_smdb_url=None,
+                 get_smdb_email=None, get_password=None, set_password=None,
                  set_smdb_url=None, set_smdb_email=None, **kwargs):
         super().__init__(master, padding="10", **kwargs)
 
+        self._data_manager = data_manager
         self._get_smdb_url = get_smdb_url or (lambda: '')
         self._get_smdb_email = get_smdb_email or (lambda: '')
         self._get_password = get_password or (lambda: '')
@@ -176,11 +181,41 @@ class SampleSheetViewerSection(ttk.Frame):
         # --- Right: selected pool detail (samples) ---
         right = ttk.LabelFrame(paned, text="Samples", padding="6")
         right.columnconfigure(0, weight=1)
-        right.rowconfigure(1, weight=1)
+        right.rowconfigure(2, weight=1)
 
         self._detail_label = ttk.Label(right, text="Select a sample sheet to view its samples.",
                                        foreground="gray")
         self._detail_label.grid(row=0, column=0, columnspan=2, sticky=tk.W, pady=(0, 6))
+
+        # Pool attributes (CR0-ID, destinationTag, modifiers).
+        attrs = ttk.Frame(right)
+        attrs.grid(row=1, column=0, columnspan=2, sticky='ew', pady=(0, 6))
+        attrs.columnconfigure(1, weight=1)
+        attrs.columnconfigure(3, weight=1)
+
+        ttk.Label(attrs, text="CR0-ID:").grid(row=0, column=0, sticky=tk.W, padx=(0, 4))
+        self._attr_cr0id = ttk.Label(attrs, text="\u2014")
+        self._attr_cr0id.grid(row=0, column=1, sticky=tk.W, padx=(0, 12))
+
+        ttk.Label(attrs, text="Destination:").grid(row=0, column=2, sticky=tk.W, padx=(0, 4))
+        self._attr_destination = ttk.Label(attrs, text="\u2014")
+        self._attr_destination.grid(row=0, column=3, sticky=tk.W)
+
+        ttk.Label(attrs, text="Modifiers:").grid(row=1, column=0, sticky=tk.W, padx=(0, 4), pady=(2, 0))
+        self._attr_modifiers = ttk.Label(attrs, text="\u2014")
+        self._attr_modifiers.grid(row=1, column=1, columnspan=3, sticky=tk.W, pady=(2, 0))
+
+        ttk.Label(attrs, text="Workflow:").grid(row=2, column=0, sticky=tk.W, padx=(0, 4), pady=(2, 0))
+        self._attr_workflow = ttk.Label(attrs, text="\u2014")
+        self._attr_workflow.grid(row=2, column=1, sticky=tk.W, padx=(0, 12), pady=(2, 0))
+
+        ttk.Label(attrs, text="Seq Recipe:").grid(row=3, column=0, sticky=tk.W, padx=(0, 4), pady=(2, 0))
+        self._attr_seq_recipe = ttk.Label(attrs, text="\u2014")
+        self._attr_seq_recipe.grid(row=3, column=1, columnspan=3, sticky=tk.W, pady=(2, 0))
+
+        ttk.Label(attrs, text="Analysis Recipe:").grid(row=4, column=0, sticky=tk.W, padx=(0, 4), pady=(2, 0))
+        self._attr_analysis_recipe = ttk.Label(attrs, text="\u2014")
+        self._attr_analysis_recipe.grid(row=4, column=1, columnspan=3, sticky=tk.W, pady=(2, 0))
 
         sample_cols = ("name", "indexId", "indexSequence", "application_type")
         self._sample_tree = ttk.Treeview(right, columns=sample_cols, show="headings")
@@ -192,11 +227,11 @@ class SampleSheetViewerSection(ttk.Frame):
         self._sample_tree.column("indexId", width=90, anchor=tk.W)
         self._sample_tree.column("indexSequence", width=150, anchor=tk.W)
         self._sample_tree.column("application_type", width=90, anchor=tk.W)
-        self._sample_tree.grid(row=1, column=0, sticky='nsew')
+        self._sample_tree.grid(row=2, column=0, sticky='nsew')
 
         sample_scroll = ttk.Scrollbar(right, orient=tk.VERTICAL,
                                       command=self._sample_tree.yview)
-        sample_scroll.grid(row=1, column=1, sticky='ns')
+        sample_scroll.grid(row=2, column=1, sticky='ns')
         self._sample_tree.configure(yscrollcommand=sample_scroll.set)
 
         paned.add(right, weight=2)
@@ -343,6 +378,7 @@ class SampleSheetViewerSection(ttk.Frame):
         # Clear the detail pane.
         self._sample_tree.delete(*self._sample_tree.get_children())
         self._detail_label.config(text="Select a sample sheet to view its samples.")
+        self._reset_attributes()
 
         self._set_controls_enabled(True)
         self._update_page_label()
@@ -419,6 +455,7 @@ class SampleSheetViewerSection(ttk.Frame):
         self._sample_tree.delete(*self._sample_tree.get_children())
         self._detail_label.config(
             text=f"Loading samples for '{pool_name}'\u2026", foreground="gray")
+        self._reset_attributes()
 
         base_url = self._base_url
         token = self._token
@@ -430,11 +467,104 @@ class SampleSheetViewerSection(ttk.Frame):
 
         threading.Thread(target=_worker, daemon=True).start()
 
+    def _reset_attributes(self):
+        """Clear the pool attribute labels."""
+        self._attr_cr0id.config(text="\u2014")
+        self._attr_destination.config(text="\u2014")
+        self._attr_modifiers.config(text="\u2014")
+        self._attr_workflow.config(text="\u2014")
+        self._attr_seq_recipe.config(text="\u2014")
+        self._attr_analysis_recipe.config(text="\u2014")
+
+    @staticmethod
+    def _extract_cr0id(pool):
+        """
+        Resolve the CR0-ID for a pool.
+
+        SampleDB has no dedicated CR0-ID field, so prefer an explicit value in
+        ``globalAttributes`` when present, otherwise fall back to the CR0-ID
+        prefix encoded in the library pool name (e.g. ``CR0-679_L1250-L1255``).
+        """
+        global_attrs = (pool or {}).get('globalAttributes') or {}
+        for key in ('CR0ID', 'cr0id', 'CR0Id', 'cr0Id'):
+            value = global_attrs.get(key)
+            if value:
+                return str(value).strip()
+
+        name = (pool or {}).get('libraryPool') or ''
+        match = re.match(r'^(CR0-?\d+)', name, re.IGNORECASE)
+        if match:
+            return match.group(1)
+        return ''
+
+    def _populate_attributes(self, pool):
+        """Fill the CR0-ID, destination, and modifier labels from a pool."""
+        global_attrs = (pool or {}).get('globalAttributes') or {}
+
+        cr0id = self._extract_cr0id(pool)
+        self._attr_cr0id.config(text=cr0id or "\u2014")
+
+        destination = (global_attrs.get('destinationTag') or '').strip()
+        self._attr_destination.config(text=destination or "\u2014")
+
+        modifiers = []
+        if (pool or {}).get('max'):
+            modifiers.append("UGSB5 (Max)")
+        multiplier = ((pool or {}).get('applicationMultiplier') or '').strip()
+        if multiplier:
+            modifiers.append(multiplier)
+        self._attr_modifiers.config(text=", ".join(modifiers) if modifiers else "None")
+
+        self._populate_recipes_and_workflow(pool)
+
+    def _populate_recipes_and_workflow(self, pool):
+        """
+        Fill the workflow (Free/Flex) and recipe labels.
+
+        SampleDB application-based pools do not carry the sequencing/analysis
+        recipe names or preamp workflow on the pool record, so resolve them from
+        the locally loaded SMDB application data using the pool's application and
+        version. Deprecated recipe-based pools expose the recipe names directly
+        on the pool, so prefer those when present.
+        """
+        pool = pool or {}
+        application = (pool.get('application') or '').strip()
+        version = (pool.get('applicationVersion') or '').strip()
+        dm = self._data_manager
+
+        # Preamp workflow (Free/Flex) from SMDB application data.
+        workflow = ''
+        if dm is not None and application:
+            if version:
+                workflow = dm.application_version_workflows.get(
+                    (application, version), '')
+            if not workflow:
+                workflow = dm.application_workflows.get(application, '')
+        self._attr_workflow.config(
+            text=workflow.capitalize() if workflow else "\u2014")
+
+        # Sequencing recipe: prefer the deprecated pool field, else SMDB lookup.
+        seq_recipe = str(pool.get('sequencingRecipeName') or '').strip()
+        if not seq_recipe and dm is not None and application and version:
+            seq_recipe = dm.application_version_seq_recipes.get(
+                (application, version), '')
+        self._attr_seq_recipe.config(text=seq_recipe or "\u2014")
+
+        # Analysis recipe: prefer the deprecated pool field, else SMDB lookup.
+        analysis_recipe = str(pool.get('analysisRecipeName') or '').strip()
+        if not analysis_recipe and dm is not None and application and version:
+            analysis_recipe = dm.application_version_analysis_recipes.get(
+                (application, version), '')
+        self._attr_analysis_recipe.config(text=analysis_recipe or "\u2014")
+
     def _on_detail_loaded(self, pool_name, pool, error):
         """Populate the samples tree for the selected pool (main thread)."""
         if error:
             self._detail_label.config(text=error, foreground="red")
+            self._reset_attributes()
             return
+
+        self._populate_attributes(pool)
 
         samples = (pool or {}).get('samples') or []
         self._sample_tree.delete(*self._sample_tree.get_children())

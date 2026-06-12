@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Lists registered library pools (pool name + application) with server-side pagination
   - Search by pool name and filter by **Sequenced** / **Analyzed** status
   - Selecting a pool loads its full detail and shows the samples (`name`, `indexId`, `indexSequence`, `application_type`)
+  - Pool detail also shows the **CR0-ID**, **destinationTag**, active **modifiers** (UGSB5/Max and Boost), the preamp **workflow** (Free/Flex), and the **sequencing**/**analysis recipes** (recipe and workflow resolved from the loaded SMDB application data by application + version)
   - All network calls run on background threads so the UI stays responsive
 - **New service `services/library_pool_service.py`**: read-only SampleDB access via `GET /api/v3/lib-pools`
   - `fetch_library_pools(...)` — paginated, filterable list of registered pools

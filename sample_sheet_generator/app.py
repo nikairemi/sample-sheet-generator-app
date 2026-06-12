@@ -551,6 +551,7 @@ Check Help → ReadMe File for detailed technical documentation.
 
         self.viewer_section = SampleSheetViewerSection(
             parent,
+            data_manager=self.data_manager,
             get_smdb_url=lambda: self.global_section.smdb_base_url,
             get_smdb_email=lambda: self.global_section.smdb_email,
             get_password=lambda: self._smdb_password,
