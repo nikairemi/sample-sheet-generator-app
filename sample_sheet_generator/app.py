@@ -34,6 +34,7 @@ from .panels.global_section import GlobalSection
 from .panels.column_management import ColumnManagementSection
 from .panels.samples_section import SamplesSection
 from .panels.viewer_section import SampleSheetViewerSection
+from .panels.recipe_section import RecipeViewerSection
 from .services.io_service import export_sample_sheet
 from .services.sample_service import find_duplicates, find_invalid_characters, clean_special_characters
 from .services.barcode_conversion_service import convert_z_to_ug, convert_ug_to_z
@@ -187,6 +188,10 @@ class SampleSheetGenerator:
         view_menu.add_command(
             label="Sample Sheet Viewer",
             command=lambda: self._select_tab("Sample Sheet Viewer"),
+        )
+        view_menu.add_command(
+            label="Recipe Viewer",
+            command=lambda: self._select_tab("Recipe Viewer"),
         )
         menubar.add_cascade(label="View", menu=view_menu)
 
@@ -461,6 +466,11 @@ Check Help → ReadMe File for detailed technical documentation.
         self.notebook.add(viewer_tab, text="Sample Sheet Viewer")
         self._build_viewer_tab(viewer_tab)
 
+        # --- Recipe Viewer tab ---
+        recipe_tab = ttk.Frame(self.notebook)
+        self.notebook.add(recipe_tab, text="Recipe Viewer")
+        self._build_recipe_tab(recipe_tab)
+
         # Scope mousewheel scrolling to the active tab (the generator canvas
         # should not capture scrolling while the viewer tab is shown).
         self.notebook.bind('<<NotebookTabChanged>>', self._on_tab_changed)
@@ -563,6 +573,22 @@ Check Help → ReadMe File for detailed technical documentation.
         )
         self.viewer_section.grid(row=0, column=0, sticky='nsew')
 
+    def _build_recipe_tab(self, parent):
+        """Create the Recipe Viewer tab."""
+        parent.columnconfigure(0, weight=1)
+        parent.rowconfigure(0, weight=1)
+
+        self.recipe_section = RecipeViewerSection(
+            parent,
+            get_smdb_url=lambda: self.global_section.smdb_base_url,
+            get_smdb_email=lambda: self.global_section.smdb_email,
+            get_password=lambda: self._smdb_password,
+            set_password=self._set_smdb_password,
+            set_smdb_url=self._set_smdb_base_url,
+            set_smdb_email=self._set_smdb_email,
+        )
+        self.recipe_section.grid(row=0, column=0, sticky='nsew')
+
     def _set_smdb_password(self, password):
         """Cache the SampleDB password in memory for this session."""
         self._smdb_password = password
@@ -630,6 +656,8 @@ Check Help → ReadMe File for detailed technical documentation.
             self._unbind_mousewheel()
             if text == "Sample Sheet Viewer":
                 self.viewer_section.prefill_credentials()
+            elif text == "Recipe Viewer":
+                self.recipe_section.prefill_credentials()
 
     def _bind_mousewheel(self):
         """Bind mousewheel/trackpad scrolling to canvas for all platforms."""
