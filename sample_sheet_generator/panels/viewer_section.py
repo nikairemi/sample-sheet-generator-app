@@ -73,6 +73,7 @@ class SampleSheetViewerSection(ttk.Frame):
         self._loading = False
         self._pool_names = {}  # tree item id -> library pool name
         self._current_pool = None  # full detail of the selected pool (for edits)
+        self._is_new_sheet = False  # True when viewing an unregistered ("New") sheet
 
         self.columnconfigure(0, weight=1)
         self.rowconfigure(2, weight=1)
@@ -139,8 +140,12 @@ class SampleSheetViewerSection(ttk.Frame):
 
     def _build_toolbar(self):
         """Search and filter controls."""
-        bar = ttk.Frame(self)
-        bar.grid(row=1, column=0, sticky='ew', pady=(0, 8))
+        container = ttk.Frame(self)
+        container.grid(row=1, column=0, sticky='ew', pady=(0, 8))
+        container.columnconfigure(0, weight=1)
+
+        bar = ttk.Frame(container)
+        bar.grid(row=0, column=0, sticky='ew')
 
         ttk.Label(bar, text="Search pool name:").pack(side=tk.LEFT)
         self._search_entry = ttk.Entry(bar, width=28)
@@ -161,6 +166,28 @@ class SampleSheetViewerSection(ttk.Frame):
         self._search_btn.pack(side=tk.LEFT, padx=(8, 0))
         self._refresh_btn = ttk.Button(bar, text="Refresh", command=self._on_refresh)
         self._refresh_btn.pack(side=tk.LEFT, padx=(6, 0))
+
+        # Second row: look up an uploaded ("New") sample sheet by its library
+        # pool ID (filename). SampleDB has no endpoint to list New sheets, so
+        # they can only be fetched individually via
+        # /api/v2/sample-sheets/{name}/parse, then registered by adding a
+        # barcode in the Pool Details panel.
+        lookup = ttk.Frame(container)
+        lookup.grid(row=1, column=0, sticky='ew', pady=(6, 0))
+
+        ttk.Label(lookup, text="Register New Sheet \u2014 Library Pool ID:").pack(side=tk.LEFT)
+        self._lookup_entry = ttk.Entry(lookup, width=28)
+        self._lookup_entry.pack(side=tk.LEFT, padx=(6, 6))
+        self._lookup_entry.bind('<Return>', lambda _e: self._on_lookup_new())
+        self._lookup_btn = ttk.Button(lookup, text="Look Up",
+                                      command=self._on_lookup_new)
+        self._lookup_btn.pack(side=tk.LEFT, padx=(2, 0))
+        ttk.Label(
+            lookup,
+            text="(uploaded but not yet registered; add a barcode below to register)",
+            foreground="gray", font=('TkDefaultFont', 8, 'italic')
+        ).pack(side=tk.LEFT, padx=(8, 0))
+
 
     def _build_main_area(self):
         """Left: pool list. Right: selected pool's samples."""
@@ -240,6 +267,12 @@ class SampleSheetViewerSection(ttk.Frame):
         self._edit_sample_tubes = ttk.Entry(attrs)
         self._edit_sample_tubes.grid(row=9, column=1, sticky='ew', pady=(2, 0))
 
+        # When viewing a "New" (unregistered) sheet, typing a barcode enables
+        # the Register button.
+        for entry in (self._edit_library_tube, self._edit_plate_barcode,
+                      self._edit_sample_tubes):
+            entry.bind('<KeyRelease>', self._on_barcode_changed)
+
         ttk.Label(
             attrs, text="Comma-separated for multiple sample tube barcodes.",
             foreground="gray", font=('TkDefaultFont', 8, 'italic')
@@ -306,7 +339,7 @@ class SampleSheetViewerSection(ttk.Frame):
         """Enable or disable the search/pagination controls."""
         state = tk.NORMAL if enabled else tk.DISABLED
         for widget in (self._search_btn, self._refresh_btn,
-                       self._prev_btn, self._next_btn):
+                       self._prev_btn, self._next_btn, self._lookup_btn):
             widget.config(state=state)
 
     def _set_status(self, message, color="gray"):
@@ -514,9 +547,51 @@ class SampleSheetViewerSection(ttk.Frame):
 
         threading.Thread(target=_worker, daemon=True).start()
 
+    def _on_lookup_new(self):
+        """Look up an uploaded ("New") sample sheet by filename and show it."""
+        if self._loading:
+            return
+        if not self._token:
+            self._set_status("Connect to SampleDB first.", "red")
+            return
+        sheet_name = self._lookup_entry.get().strip()
+        if not sheet_name:
+            self._set_status("Enter a sample sheet filename to look up.", "red")
+            return
+
+        # The library pool ID is the sample sheet filename without its
+        # extension. The parse endpoint does not echo the name back, so use the
+        # looked-up ID for both display and (later) registration.
+        library_pool_id = sheet_name
+        if '.' in library_pool_id:
+            library_pool_id = library_pool_id.rsplit('.', 1)[0]
+
+        # Clear any pool-list selection so the detail pane reflects the lookup.
+        self._pool_tree.selection_remove(self._pool_tree.selection())
+        self._sample_tree.delete(*self._sample_tree.get_children())
+        self._reset_attributes()
+        self._detail_label.config(
+            text=f"Looking up '{library_pool_id}'\u2026", foreground="gray")
+
+        base_url = self._base_url
+        token = self._token
+
+        def _worker():
+            pool, error = library_pool_service.parse_sample_sheet(
+                base_url, token, sheet_name)
+            # The parsed sheet has no library pool name; fill it from the
+            # looked-up ID so the detail pane and registration have one.
+            if isinstance(pool, dict) and not (pool.get('libraryPool') or '').strip():
+                pool['libraryPool'] = library_pool_id
+            self.after(
+                0, lambda: self._on_detail_loaded(library_pool_id, pool, error))
+
+        threading.Thread(target=_worker, daemon=True).start()
+
     def _reset_attributes(self):
         """Clear the pool detail fields and disable saving."""
         self._current_pool = None
+        self._is_new_sheet = False
         self._attr_library_pool_id.config(text="\u2014")
         self._attr_cr0id.config(text="\u2014")
         self._attr_modifiers.config(text="\u2014")
@@ -527,7 +602,8 @@ class SampleSheetViewerSection(ttk.Frame):
         self._set_entry(self._edit_library_tube, "")
         self._set_entry(self._edit_plate_barcode, "")
         self._set_entry(self._edit_sample_tubes, "")
-        self._save_btn.config(state=tk.DISABLED)
+        self._save_btn.config(text="Save Changes", command=self._on_save_changes,
+                              state=tk.DISABLED)
         self._copy_btn.config(state=tk.DISABLED)
 
     @staticmethod
@@ -663,7 +739,17 @@ class SampleSheetViewerSection(ttk.Frame):
         self._detail_label.config(
             text=f"'{pool_name}' \u2014 {len(samples)} sample(s).",
             foreground="black")
-        self._save_btn.config(state=tk.NORMAL)
+        # A registered pool has an internal id and can be updated via PUT
+        # ("Save Changes"). An uploaded "New" sheet (fetched via the parse
+        # endpoint) has no id: it can instead be registered via POST once a
+        # barcode is added, so the same button becomes "Register".
+        self._is_new_sheet = (pool or {}).get('id') is None
+        if self._is_new_sheet:
+            self._save_btn.config(text="Register", command=self._on_register_new)
+            self._update_register_button_state()
+        else:
+            self._save_btn.config(text="Save Changes",
+                                  command=self._on_save_changes, state=tk.NORMAL)
         self._copy_btn.config(state=tk.NORMAL)
 
     def _on_save_changes(self):
@@ -714,6 +800,118 @@ class SampleSheetViewerSection(ttk.Frame):
             return
         self._current_pool = pool
         self._set_status(f"Saved changes to '{pool_name}'.", "green")
+
+    # ==================================================================
+    # Register a "New" sheet
+    # ==================================================================
+
+    def _has_any_barcode(self):
+        """True when at least one barcode field has been filled in."""
+        return any((
+            self._edit_library_tube.get().strip(),
+            self._edit_plate_barcode.get().strip(),
+            self._edit_sample_tubes.get().strip(),
+        ))
+
+    def _on_barcode_changed(self, _event=None):
+        """Re-evaluate the Register button when a barcode entry changes."""
+        if self._is_new_sheet and not self._loading:
+            self._update_register_button_state()
+
+    def _update_register_button_state(self):
+        """Enable Register only once a barcode field is provided."""
+        self._save_btn.config(
+            state=tk.NORMAL if self._has_any_barcode() else tk.DISABLED)
+
+    def _on_register_new(self):
+        """Register the currently displayed "New" sheet as a library pool."""
+        if self._loading or not self._current_pool:
+            return
+        if not self._has_any_barcode():
+            self._set_status(
+                "Add a barcode (library tube, sample plate, or sample tube) "
+                "to register this sheet.", "red")
+            return
+
+        pool = self._build_register_payload(self._current_pool)
+        pool_name = (pool.get('libraryPool') or '').strip()
+        base_url = self._base_url
+        token = self._token
+
+        self._loading = True
+        self._save_btn.config(state=tk.DISABLED)
+        self._set_status(f"Registering '{pool_name}'\u2026")
+
+        def _worker():
+            success, error = library_pool_service.register_library_pool(
+                base_url, token, pool)
+            self.after(0, lambda: self._on_register_done(pool, success, error))
+
+        threading.Thread(target=_worker, daemon=True).start()
+
+    def _build_register_payload(self, pool):
+        """
+        Build the POST body to register a parsed "New" sheet.
+
+        Starts from the parsed pool (already in API format) and overlays the
+        barcode and destination-tag edits entered in the Pool Details panel.
+        """
+        payload = dict(pool or {})
+
+        library_tube = self._edit_library_tube.get().strip()
+        if library_tube:
+            payload['libraryTubeBarcode'] = library_tube
+        else:
+            payload.pop('libraryTubeBarcode', None)
+
+        plate = self._edit_plate_barcode.get().strip()
+        if plate:
+            payload['samplePlateBarcode'] = plate
+        else:
+            payload.pop('samplePlateBarcode', None)
+
+        tubes_raw = self._edit_sample_tubes.get().strip()
+        tubes = [t.strip() for t in tubes_raw.split(',') if t.strip()]
+        if tubes:
+            payload['sampleTubeBarcodes'] = tubes
+        else:
+            payload.pop('sampleTubeBarcodes', None)
+
+        global_attrs = dict(payload.get('globalAttributes') or {})
+        destination = self._edit_destination.get().strip()
+        if destination:
+            global_attrs['destinationTag'] = destination
+        else:
+            global_attrs.pop('destinationTag', None)
+        payload['globalAttributes'] = global_attrs
+
+        return payload
+
+    def _on_register_done(self, pool, success, error):
+        """Handle the result of a registration (main thread)."""
+        self._loading = False
+        pool_name = (pool.get('libraryPool') or '').strip()
+        if not success:
+            self._set_status(error or "Failed to register sheet.", "red")
+            self._update_register_button_state()
+            return
+        # The sheet is now a registered library pool. Re-fetch it so the detail
+        # pane reflects its new id and switches the button back to "Save".
+        self._set_status(
+            f"Registered '{pool_name}' as a library pool.", "green")
+        self._detail_label.config(
+            text=f"Loading samples for '{pool_name}'\u2026", foreground="gray")
+        base_url = self._base_url
+        token = self._token
+
+        def _worker():
+            refreshed, fetch_error = library_pool_service.fetch_pool_detail(
+                base_url, token, pool_name)
+            self.after(
+                0,
+                lambda: self._on_detail_loaded(pool_name, refreshed, fetch_error))
+
+        threading.Thread(target=_worker, daemon=True).start()
 
     # ==================================================================
     # Copy to generator

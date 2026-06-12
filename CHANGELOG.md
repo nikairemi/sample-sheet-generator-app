@@ -5,6 +5,24 @@ All notable changes to the Ultima UG100 Sample Sheet Generator will be documente
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.3] - 2026-06-12
+
+### Added
+- **Look up "New" (uploaded) sample sheets in the Viewer**: a new **Register New Sheet — Library Pool ID** field lets you fetch an uploaded-but-not-yet-registered sample sheet by its library pool ID (filename) and view its samples in the detail pane
+  - Uses `GET /api/v2/sample-sheets/{name}/parse`; a trailing file extension (e.g. `.csv`) is tolerated
+  - The parsed sheet can be **copied to the generator** like a registered pool
+- **Register a "New" sheet from the Viewer**: when viewing an uploaded sheet, adding any barcode (library tube, sample plate, or sample tube) in the Pool Details panel enables a **Register** button that registers it as a real library pool via `POST /api/v3/lib-pools`; after registering, the pane reloads the now-registered pool and the button reverts to **Save Changes**
+- **New service functions in `library_pool_service`**:
+  - `parse_sample_sheet(base_url, token, sheet_name)` — returns the parsed sample sheet as a library pool dict
+  - `register_library_pool(base_url, token, pool)` — registers a parsed sheet as a library pool (POST)
+
+### Notes
+- SampleDB exposes **no endpoint to *list*** uploaded ("New") sample sheets — they only appear in the registered-pool list (`/api/v3/lib-pools`) once a barcode is added. The viewer therefore looks them up individually by library pool ID.
+
+### Changed
+- **Documentation updates**: README, SDD, and changelog updated to cover the New-sheet lookup and registration
+- **Version alignment**: Unified application/package version metadata to `1.7.3` across constants, package init, and setup metadata
+
 ## [1.7.2] - 2026-06-12
 
 ### Added

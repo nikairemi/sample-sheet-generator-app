@@ -1,5 +1,5 @@
 # Software Design Document
-## Ultima UG100 Sample Sheet Generator — v1.7.2
+## Ultima UG100 Sample Sheet Generator — v1.7.3
 
 ---
 
@@ -145,7 +145,7 @@ UI for adding/removing optional columns (`application_type`, `sample_by_barcode`
 ### 4.5b `panels/viewer_section.py` — SampleSheetViewerSection
 The **Sample Sheet Viewer** tab — a browser for library pools registered in SampleDB, with inline editing of selected fields. Self-contained `ttk.Frame` with no business logic beyond view orchestration:
 - **Connection bar**: SMDB URL + UMA email (prefilled from the generator's shared settings via accessor callbacks) + password; a **Connect** button authenticates and loads the first page. Password is cached in app memory for the session only.
-- **Toolbar**: search by pool name; Sequenced / Analyzed filters (Any/Yes/No); Search and Refresh.
+- **Toolbar**: search by pool name; Sequenced / Analyzed filters (Any/Yes/No); Search and Refresh. A second row (“Register New Sheet — Library Pool ID”) looks up an uploaded (“New”) sample sheet by its library pool ID via the parse endpoint (SampleDB has no endpoint to list unregistered sheets). Once displayed, adding a barcode in the Pool Details panel enables a **Register** button that registers the sheet as a library pool (POST).
 - **Left pane**: a **Pool list** (`Treeview`: pool name + application) on top, and the **Pool Details** panel directly below it.
 - **Pool Details** (bottom-left): pool attributes including **Library Pool ID** and **CR0-ID** (read-only — the pool name cannot be changed and the CR0-ID is derived from it), **modifiers** (UGSB5/Max and `applicationMultiplier`, e.g. Boost), preamp **workflow** (Free/Flex), and **sequencing**/**analysis recipes**. Editable `Entry` fields — **Destination Tag**, **Library Tube Barcode**, **Sample Plate Barcode**, and **Sample Tube Barcode(s)** (comma-separated) — are persisted by a **Save Changes** button. A **Copy to Generator** button loads the pool's `[Global]` data (application, baseline version, destinationTag, CR0-ID, Max) and samples into the generator tab (via the `on_copy_to_generator` callback) to build a similar sheet. Recipe and workflow values are resolved from the loaded SMDB application data (`DataManager`) by application + version; deprecated recipe-based pools expose recipe names directly on the pool and are preferred when present.
 - **Right pane**: a `Treeview` of the selected pool's samples (`name`, `indexId`, `indexSequence`, `application_type`).
@@ -200,6 +200,8 @@ Registers the current sample sheet with SampleDB (closing the loop on the otherw
 Read-only access to library pools registered in SampleDB plus updates to existing pools, used by the Sample Sheet Viewer. Pure service logic with no Tkinter imports; authentication is delegated to `samplesheet_registration_service.authenticate` to avoid duplicating the UMA sign-in flow. Functions:
 - `fetch_library_pools(base_url, token, *, page_number, page_size, library_pool, library_tube_barcode, is_seqed, is_analyzed)` — `GET /api/v3/lib-pools` with pagination and optional filters; returns `({'total', 'pools'}, error)`.
 - `fetch_pool_detail(base_url, token, library_pool_name)` — `GET /api/v3/lib-pools?full=true&libraryPool=` for a single pool including its samples; returns `(pool, error)`.
+- `parse_sample_sheet(base_url, token, sheet_name)` — `GET /api/v2/sample-sheets/{name}/parse` to fetch an uploaded (“New”) sample sheet by its library pool ID (extension tolerated) as a parsed library pool; returns `(pool, error)`. Used by the Viewer's New-sheet lookup. Note SampleDB has no endpoint to *list* uploaded sheets, so they can only be retrieved individually by ID.
+- `register_library_pool(base_url, token, pool)` — `POST /api/v3/lib-pools` to register a parsed New sheet (with a barcode added) as a library pool; returns `(success, error)`.
 - `fetch_library_pools_with_login(base_url, email, password, *, progress_callback, **kwargs)` — convenience wrapper that authenticates then fetches the first page; returns `(result, token, error)`. Used by the Viewer's Connect action.
 - `update_library_pool(base_url, token, pool)` — `PUT /api/v3/lib-pools` to persist edits to an existing pool. Validates that `id` and `libraryPool` are present, sends the full pool object as JSON, and returns `(success, error)` (HTTP 200/201 = success). Used by the Viewer's **Save Changes** action.
 
@@ -353,6 +355,11 @@ The config directory is resolved relative to the installed package, making the a
 
 | Version | Date | Notable Changes |
 |---|---|---|
+| 1.7.3 | 2026-06-12 | Viewer: look up uploaded (“New”) sheets by library pool ID (`GET /api/v2/sample-sheets/{name}/parse`) and register them by adding a barcode (`POST /api/v3/lib-pools`) |
+| 1.7.2 | 2026-06-12 | Viewer: **Copy to Generator** loads a pool's `[Global]` settings and samples into the generator tab |
+| 1.7.1 | 2026-06-12 | Viewer: editable Destination Tag / barcode fields with **Save Changes** (`PUT /api/v3/lib-pools`); Pool Details relocated under the pool list |
+| 1.7.0 | 2026-06-12 | **Sample Sheet Viewer** tab: browse registered library pools with pagination/search, view samples and pool attributes |
+| 1.6.1 | 2026-06-11 | Boost modifier handling and registration refinements |
 | 1.6.0 | 2026-06-11 | SampleDB library-pool registration (`POST /api/v3/lib-pools`) + new-sheet upload (`POST /api/v2/sample-sheets/upload`), Boost toggle, `applicationMappingId` exposed from SMDB data, library-pool naming as CSV export filename, persisted UMA email + session password cache |
 | 1.5.3 | 2026-03-20 | UGSB5 mode (`Max=TRUE`), `ARCHITECTURE.md` |
 | 1.5.1 | 2026-02-20 | Vertical scrollbar, resizable table, settings persistence fixes |

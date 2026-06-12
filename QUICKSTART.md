@@ -63,6 +63,21 @@ python3 -m sample_sheet_generator   # macOS / Linux
 5. The application dropdown and baseline version dropdown will update automatically
 6. The SMDB base URL is remembered for next time
 
+## Sample Sheet Viewer (v1.7.0+)
+
+Browse and edit sample sheets already in SampleDB without leaving the app.
+
+1. Switch to the **Sample Sheet Viewer** tab (tab strip or the **View** menu)
+2. Enter your password in the connection bar (the SMDB URL and UMA email are reused) and click **Connect**
+3. The registered library pools load with pagination — **search** by pool name and filter by **Sequenced** / **Analyzed**
+4. Select a pool to see its samples and details (CR0-ID, destination tag, modifiers, workflow, recipes)
+5. **Edit** the Destination Tag or barcode fields and click **Save Changes** to update the pool
+6. **Copy to Generator** loads the pool's global settings and samples into the generator tab to build a similar sheet
+
+### Viewing & registering "New" (uploaded) sheets
+- SampleDB has no endpoint to *list* uploaded sheets, so enter the exact **Library Pool ID** (the CSV filename) in the **Register New Sheet** field and click **Look Up**
+- Once it loads, add a barcode (library tube, sample plate, or sample tube) in the Pool Details panel and click **Register** to turn it into a registered library pool
+
 ## Internal Barcode Mode (v1.4.0+)
 
 > **Note:** This feature is only available if `internalbarcodes.csv` exists in the `config/` folder.
@@ -166,6 +181,12 @@ pip3 install -e .      # macOS / Linux
 ---
 
 ## What's New
+
+### v1.7.0 – v1.7.3
+- **Sample Sheet Viewer** tab: browse registered library pools (paginated/searchable) and view their samples and attributes
+- **Edit & save** a pool's Destination Tag and barcode fields back to SampleDB
+- **Copy to Generator**: load a pool's global settings and samples into the generator tab
+- **Look up & register "New" sheets**: fetch an uploaded sheet by its Library Pool ID, then register it by adding a barcode
 
 ### v1.4.0
 - **Internal Barcode Mode**: Toggle between external (Z####) and internal (UG-###) barcode identifiers

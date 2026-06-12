@@ -170,6 +170,119 @@ def fetch_pool_detail(base_url, token, library_pool_name):
     return None, "Unexpected library pool detail response format."
 
 
+def parse_sample_sheet(base_url, token, sheet_name):
+    """
+    Parse an uploaded ("New") sample sheet by filename.
+
+    SampleDB has no endpoint to *list* uploaded sample sheets; they only appear
+    in ``/api/v3/lib-pools`` once registered (a library tube barcode is added).
+    This fetches a single uploaded sheet by its filename via
+    ``GET /api/v2/sample-sheets/{name}/parse``, returning it as a library pool
+    (samples + global attributes) so it can be viewed or copied to the
+    generator.
+
+    Args:
+        base_url: Base URL for the SMDB API.
+        token: JWT obtained from :func:`authenticate`.
+        sheet_name: The sample sheet filename without its extension (e.g. for
+            ``SQM123.csv`` pass ``SQM123``).
+
+    Returns:
+        tuple: (pool: dict|None, error: str|None). On success ``pool`` is the
+        parsed library pool dict and ``error`` is None.
+    """
+    base_url = (base_url or '').rstrip('/')
+
+    name = (sheet_name or '').strip()
+    # Tolerate a pasted ".csv" (or other) extension.
+    if '.' in name:
+        name = name.rsplit('.', 1)[0]
+    if not name:
+        return None, "Please enter the sample sheet filename to look up."
+
+    url = f"{base_url}/api/v2/sample-sheets/{quote(name)}/parse"
+
+    try:
+        resp = requests.get(
+            url,
+            headers={'Authorization': token},
+            verify=False,
+            timeout=60,
+        )
+    except requests.exceptions.RequestException as e:
+        return None, f"Error parsing sample sheet: {e}"
+
+    if resp.status_code == 404:
+        return None, f"No uploaded sample sheet named '{name}' was found."
+
+    if resp.status_code != 200:
+        return None, (
+            f"Failed to parse sample sheet (HTTP {resp.status_code}): "
+            f"{resp.text}"
+        )
+
+    try:
+        data = resp.json()
+    except ValueError:
+        return None, "Could not parse the sample sheet response."
+
+    if isinstance(data, dict):
+        return data, None
+
+    return None, "Unexpected sample sheet response format."
+
+
+def register_library_pool(base_url, token, pool):
+    """
+    Register a parsed ("New") sample sheet as a library pool (POST
+    /api/v3/lib-pools).
+
+    An uploaded sample sheet remains "New" until it is registered by adding a
+    barcode (e.g. a library tube barcode). This takes the pool object returned
+    by :func:`parse_sample_sheet` (already in API format), with the barcode
+    fields filled in, and creates the library pool.
+
+    Args:
+        base_url: Base URL for the SMDB API.
+        token: JWT obtained from :func:`authenticate`.
+        pool: The library pool dict to register (must include ``libraryPool``
+            and at least one barcode field).
+
+    Returns:
+        tuple: (success: bool, error: str|None). On success ``error`` is None.
+    """
+    base_url = (base_url or '').rstrip('/')
+
+    if not isinstance(pool, dict):
+        return False, "Invalid library pool payload."
+    if not (pool.get('libraryPool') or '').strip():
+        return False, "Cannot register: the library pool name is missing."
+
+    url = f"{base_url}/api/v3/lib-pools"
+
+    try:
+        resp = requests.post(
+            url,
+            headers={
+                'Authorization': token,
+                'Content-Type': 'application/json',
+            },
+            data=json.dumps(pool),
+            verify=False,
+            timeout=60,
+        )
+    except requests.exceptions.RequestException as e:
+        return False, f"Error registering library pool: {e}"
+
+    if resp.status_code in (200, 201):
+        return True, None
+
+    return False, (
+        f"Failed to register library pool (HTTP {resp.status_code}): "
+        f"{resp.text}"
+    )
+
+
 def update_library_pool(base_url, token, pool):
     """
     Update an existing library pool (PUT /api/v3/lib-pools).
