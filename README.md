@@ -36,6 +36,16 @@ For a code-navigation and system map tailored for AI agents and developers, see 
   - **Boost** toggle in the [Global] section selects the Boost vs non-Boost application mapping (requires SMDB application data)
   - Password is remembered for the app session after a successful registration (kept in memory only, never written to disk)
   - Requires SMDB application data (download applications from SMDB before registering)
+- **Sample Sheet Viewer** (new tab):
+  - Browse sample sheets (library pools) already registered in SampleDB without leaving the app
+  - Switch between the **Sample Sheet Generator** and **Sample Sheet Viewer** tabs via the tab strip or the **View** menu
+  - Inline connection bar reuses the saved SMDB base URL and UMA email — only a password is needed to connect
+  - Lists registered pools (pool name + application) with server-side pagination
+  - Search by pool name and filter by Sequenced / Analyzed status
+  - Selecting a pool shows its samples (Sample ID@Library, index ID, index sequence, application type)
+  - Pool detail also shows the CR0-ID, destinationTag, active modifiers (UGSB5/Max and Boost), preamp workflow (Free/Flex), and the sequencing/analysis recipes (resolved from the loaded SMDB application data)
+  - **Edit and save** selected fields back to SampleDB — Destination Tag, Library Tube Barcode, Sample Plate Barcode, and Sample Tube Barcode(s) — via a **Save Changes** button (the Library Pool ID and CR0-ID are read-only, since the pool name cannot be changed after registration)
+  - All network calls run on background threads so the UI stays responsive
 - **Sample Management**: Add and remove samples in a tabular format
 - **Inline Editing**: Double-click any cell in the samples table to edit directly (no popup dialogs)
 - **Multi-Select Editing**: Select multiple rows and bulk-edit optional column values at once

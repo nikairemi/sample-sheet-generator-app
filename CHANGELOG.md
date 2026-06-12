@@ -5,6 +5,42 @@ All notable changes to the Ultima UG100 Sample Sheet Generator will be documente
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.1] - 2026-06-12
+
+### Added
+- **Editable pool details in the Sample Sheet Viewer**: the detail pane now lets you edit and save selected fields of a registered library pool back to SampleDB
+  - Editable fields: **Destination Tag**, **Library Tube Barcode**, **Sample Plate Barcode**, and **Sample Tube Barcode(s)** (comma-separated for multiple)
+  - A **Save Changes** button persists edits via `PUT /api/v3/lib-pools`, sending back the full pool object with only the edited fields mutated
+  - **Library Pool ID** (formerly labeled "SQM ID") and **CR0-ID** are shown read-only — the SampleDB library pool name cannot be changed after registration, and the CR0-ID is derived from it
+- **New service function `library_pool_service.update_library_pool(base_url, token, pool)`**: updates an existing library pool via `PUT /api/v3/lib-pools`; returns `(success, error)`
+
+### Changed
+- **Viewer layout**: moved the **Pool Details** panel to the bottom-left, directly under the **Registered Sample Sheets** list; the right pane now shows only the Samples table
+- **Documentation updates**: README, SDD, and changelog updated to cover editable pool details and the update service
+- **Version alignment**: Unified application/package version metadata to `1.7.1` across constants, package init, and setup metadata
+
+## [1.7.0] - 2026-06-12
+
+### Added
+- **Sample Sheet Viewer**: New tab for browsing sample sheets (library pools) already registered in SampleDB
+  - The app is now organized into two tabs — **Sample Sheet Generator** (the existing UI) and **Sample Sheet Viewer** — switchable from the tab strip or the new **View** menu
+  - Inline connection bar that reuses the SMDB base URL and UMA email from settings; only a password is needed to connect (cached in memory for the session, never written to disk)
+  - Lists registered library pools (pool name + application) with server-side pagination
+  - Search by pool name and filter by **Sequenced** / **Analyzed** status
+  - Selecting a pool loads its full detail and shows the samples (`name`, `indexId`, `indexSequence`, `application_type`)
+  - Pool detail also shows the **CR0-ID**, **destinationTag**, active **modifiers** (UGSB5/Max and Boost), the preamp **workflow** (Free/Flex), and the **sequencing**/**analysis recipes** (recipe and workflow resolved from the loaded SMDB application data by application + version)
+  - All network calls run on background threads so the UI stays responsive
+- **New service `services/library_pool_service.py`**: read-only SampleDB access via `GET /api/v3/lib-pools`
+  - `fetch_library_pools(...)` — paginated, filterable list of registered pools
+  - `fetch_pool_detail(...)` — full detail (including samples) for a single pool via `full=true`
+  - `fetch_library_pools_with_login(...)` — convenience wrapper that authenticates then fetches the first page
+  - Reuses the existing UMA authentication flow from `samplesheet_registration_service`
+
+### Changed
+- **Tabbed layout**: `app.py` now hosts a `ttk.Notebook`; the generator's scrollable canvas lives in its own tab and mousewheel scrolling is scoped to the active tab
+- **Documentation updates**: README, SDD, and changelog updated to cover the Sample Sheet Viewer
+- **Version alignment**: Unified application/package version metadata to `1.7.0` across constants, package init, and setup metadata
+
 ## [1.6.1] - 2026-06-11
 
 ### Added
