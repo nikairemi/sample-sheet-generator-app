@@ -26,6 +26,7 @@ from .constants import (
     SETTINGS_FILENAME, LOG_FORMAT,
     COL_APP_TYPE, COL_SAMPLE_BY_BARCODE, COL_BARCODE_NUM, COL_BARCODE_SEQ,
     COL_SAMPLE_ID, COL_LIBRARY_NAME,
+    CORE_COLUMNS,
     CUSTOM_APPLICATION,
 )
 from .data_manager import DataManager
@@ -558,6 +559,7 @@ Check Help → ReadMe File for detailed technical documentation.
             set_password=self._set_smdb_password,
             set_smdb_url=self._set_smdb_base_url,
             set_smdb_email=self._set_smdb_email,
+            on_copy_to_generator=self._copy_pool_to_generator,
         )
         self.viewer_section.grid(row=0, column=0, sticky='nsew')
 
@@ -572,6 +574,41 @@ Check Help → ReadMe File for detailed technical documentation.
     def _set_smdb_email(self, email):
         """Persist the UMA email (shared with the generator)."""
         self.global_section.smdb_email = email
+
+    def _copy_pool_to_generator(self, global_data, samples):
+        """Load a viewer pool's [Global] data and samples into the generator.
+
+        Invoked by the Sample Sheet Viewer's "Copy to Generator" action so the
+        user can build a similar sample sheet. Replaces the current samples
+        (after confirmation) and switches to the generator tab.
+        """
+        if self.samples_section.samples:
+            if not messagebox.askyesno(
+                    "Replace current samples?",
+                    "Copying this sample sheet will replace the samples "
+                    "currently in the generator.\n\nContinue?"):
+                return
+
+        if global_data:
+            self.global_section.set_global_data(global_data)
+
+        # Auto-add any optional columns referenced by the copied samples
+        # (e.g. application_type) before loading the rows.
+        existing = {c['name'] for c in self.column_section.optional_columns}
+        new_cols = []
+        for s in samples:
+            for key in s:
+                if key in CORE_COLUMNS or key in existing or key in new_cols:
+                    continue
+                new_cols.append(key)
+        if new_cols:
+            self._on_columns_detected(new_cols)
+
+        self.samples_section.load_samples(samples)
+        self._select_tab("Sample Sheet Generator")
+        messagebox.showinfo(
+            "Copied to Generator",
+            f"Loaded {len(samples)} sample(s) into the Sample Sheet Generator.")
 
     def _select_tab(self, tab_text):
         """Switch the notebook to the tab whose label matches ``tab_text``."""

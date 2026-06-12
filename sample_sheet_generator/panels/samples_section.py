@@ -506,6 +506,57 @@ class SamplesSection(ttk.LabelFrame):
             self.samples.clear()
             self._update_status()
 
+    def load_samples(self, samples):
+        """
+        Replace the current samples with the given list of sample dicts.
+
+        Used by the Sample Sheet Viewer's "Copy to Generator" action. Clears
+        the existing rows, autofills missing barcode sequences and (when the
+        column is present) application types, then inserts each row.
+
+        Args:
+            samples: list of dicts keyed by the generator's column names
+                (``Sample_ID``, ``Library_name``, ``Index_Barcode_Num``,
+                ``Index_Barcode_Sequence`` and any optional columns).
+        """
+        self.samples_tree.delete(*self.samples_tree.get_children())
+        self.samples.clear()
+
+        app = self._get_current_application()
+        opt_cols = self._get_optional_columns()
+        opt_names = [c['name'] for c in opt_cols]
+
+        for src in samples:
+            s = dict(src)
+
+            barcode_num = s.get(COL_BARCODE_NUM, '')
+            if barcode_num:
+                barcode_num = normalize_barcode_num(barcode_num)
+                s[COL_BARCODE_NUM] = barcode_num
+            barcode_seq = s.get(COL_BARCODE_SEQ, '')
+            if barcode_num and not barcode_seq:
+                barcode_seq = self.data_manager.barcodes.get(barcode_num, '')
+                if not barcode_seq:
+                    barcode_seq = self.data_manager.barcodes_internal.get(
+                        barcode_num, '')
+                s[COL_BARCODE_SEQ] = barcode_seq
+
+            if COL_APP_TYPE in opt_names and not s.get(COL_APP_TYPE):
+                if app in self.data_manager.application_types:
+                    s[COL_APP_TYPE] = self.data_manager.application_types[app]
+
+            tree_vals = [CHECK_OFF,
+                         s.get(COL_SAMPLE_ID, ''), s.get(COL_LIBRARY_NAME, ''),
+                         s.get(COL_BARCODE_NUM, ''), s.get(COL_BARCODE_SEQ, '')]
+            for col in opt_cols:
+                tree_vals.append(s.get(col['name'], ''))
+            self.samples_tree.insert('', tk.END, values=tuple(tree_vals))
+            self.samples.append(s)
+
+        self.check_duplicates()
+        self._update_status()
+
+
     # ==================================================================
     # Internal Barcode Detection and Conversion
     # ==================================================================
