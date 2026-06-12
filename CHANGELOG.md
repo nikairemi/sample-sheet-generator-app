@@ -5,6 +5,27 @@ All notable changes to the Ultima UG100 Sample Sheet Generator will be documente
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.0] - 2026-06-12
+
+### Added
+- **Sample Sheet Viewer**: New tab for browsing sample sheets (library pools) already registered in SampleDB
+  - The app is now organized into two tabs — **Sample Sheet Generator** (the existing UI) and **Sample Sheet Viewer** — switchable from the tab strip or the new **View** menu
+  - Inline connection bar that reuses the SMDB base URL and UMA email from settings; only a password is needed to connect (cached in memory for the session, never written to disk)
+  - Lists registered library pools (pool name + application) with server-side pagination
+  - Search by pool name and filter by **Sequenced** / **Analyzed** status
+  - Selecting a pool loads its full detail and shows the samples (`name`, `indexId`, `indexSequence`, `application_type`)
+  - All network calls run on background threads so the UI stays responsive
+- **New service `services/library_pool_service.py`**: read-only SampleDB access via `GET /api/v3/lib-pools`
+  - `fetch_library_pools(...)` — paginated, filterable list of registered pools
+  - `fetch_pool_detail(...)` — full detail (including samples) for a single pool via `full=true`
+  - `fetch_library_pools_with_login(...)` — convenience wrapper that authenticates then fetches the first page
+  - Reuses the existing UMA authentication flow from `samplesheet_registration_service`
+
+### Changed
+- **Tabbed layout**: `app.py` now hosts a `ttk.Notebook`; the generator's scrollable canvas lives in its own tab and mousewheel scrolling is scoped to the active tab
+- **Documentation updates**: README, SDD, and changelog updated to cover the Sample Sheet Viewer
+- **Version alignment**: Unified application/package version metadata to `1.7.0` across constants, package init, and setup metadata
+
 ## [1.6.1] - 2026-06-11
 
 ### Added

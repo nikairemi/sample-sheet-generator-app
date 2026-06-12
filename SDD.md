@@ -1,11 +1,13 @@
 # Software Design Document
-## Ultima UG100 Sample Sheet Generator — v1.6.0
+## Ultima UG100 Sample Sheet Generator — v1.7.0
 
 ---
 
 ## 1. Overview
 
 The **Ultima UG100 Sample Sheet Generator** (`ssgen`) is a desktop GUI application that produces structured CSV sample sheets for sequencing runs on the Ultima UG100 sequencing platform. It replaces manual spreadsheet assembly with a validated, form-driven workflow that enforces the UG100 CSV format and prevents common errors (bad IDs, duplicate barcodes, encoding issues).
+
+The UI is organized into two tabs: a **Sample Sheet Generator** (the primary form-driven workflow) and a read-only **Sample Sheet Viewer** for browsing sample sheets (library pools) already registered in SampleDB.
 
 The application is distributed as a Python package (`sample_sheet_generator`) and can be launched via an installed CLI entry point (`ssgen`), as a module (`python -m sample_sheet_generator`), or directly via `run.py`.
 
@@ -44,6 +46,8 @@ The application is distributed as a Python package (`sample_sheet_generator`) an
 
 **Output:** A `.csv` sample sheet in UG100 format with `[Header]`, `[Global]`, and `[Samples]` sections.
 
+**SampleDB integration (HTTPS, optional):** Beyond downloading application definitions, the app can register sample sheets to SampleDB (`POST /api/v3/lib-pools`) and read back registered library pools for the Viewer (`GET /api/v3/lib-pools`). UMA handles authentication on its own host (`uma.app.ultimagen.com`).
+
 ---
 
 ## 3. Architecture
@@ -60,6 +64,7 @@ app.py (SampleSheetGenerator)
 │   ├── global_section.py    — [Global] metadata widgets
 │   ├── samples_section.py   — [Samples] table + input row
 │   ├── column_management.py — optional columns control
+│   ├── viewer_section.py    — Sample Sheet Viewer tab (read-only SampleDB browser)
 │   └── inline_edit.py       — in-place cell editing
 │
 ├── services/
@@ -71,7 +76,8 @@ app.py (SampleSheetGenerator)
 │   ├── settings_service.py           — JSON settings load/save
 │   ├── undo_service.py               — UndoRedoStack
 │   ├── expand_twist_lowpass.py       — lowpass_twist_v2 expansion
-│   └── samplesheet_registration_service.py — SampleDB library-pool registration
+│   ├── samplesheet_registration_service.py — SampleDB library-pool registration
+│   └── library_pool_service.py       — read-only SampleDB library-pool browsing
 │
 └── widgets/
     ├── autocomplete_combobox.py — filterable dropdown
@@ -87,8 +93,9 @@ app.py (SampleSheetGenerator)
 
 ### 4.1 `app.py` — SampleSheetGenerator
 The root compositor. Responsibilities:
-- Creates the `DataManager` and all three panels.
-- Builds the menu bar (File, Edit, Help).
+- Creates the `DataManager` and all panels.
+- Builds the menu bar (File, Edit, View, Help).
+- Hosts a `ttk.Notebook` with two tabs: **Sample Sheet Generator** (Global/Columns/Samples panels in a scrollable canvas) and **Sample Sheet Viewer** (`viewer_section.py`). Mousewheel scrolling is bound/unbound on tab change so it only affects the generator canvas.
 - Wires cross-panel callbacks (e.g., application change triggers `update_application_type` in `SamplesSection`).
 - Orchestrates Export (`_export()`): collects `global_data`, `samples`, and `optional_columns`, then calls `io_service.export_sample_sheet()`.
 - Orchestrates Import: delegates to `SamplesSection.import_samples_csv()`, which pushes `[Global]` values back to `GlobalSection` via the `on_global_import` callback.
@@ -135,6 +142,16 @@ Validation on add: `Sample_ID` and `Library_name` must match `^[a-zA-Z0-9_.-]+$`
 ### 4.5 `panels/column_management.py` — ColumnManagementSection
 UI for adding/removing optional columns (`application_type`, `sample_by_barcode`, and user-defined names). Changes trigger `SamplesSection.rebuild()` to redraw the Treeview.
 
+### 4.5b `panels/viewer_section.py` — SampleSheetViewerSection
+The **Sample Sheet Viewer** tab — a read-only browser for library pools registered in SampleDB. Self-contained `ttk.Frame` with no business logic beyond view orchestration:
+- **Connection bar**: SMDB URL + UMA email (prefilled from the generator's shared settings via accessor callbacks) + password; a **Connect** button authenticates and loads the first page. Password is cached in app memory for the session only.
+- **Toolbar**: search by pool name; Sequenced / Analyzed filters (Any/Yes/No); Search and Refresh.
+- **Pool list** (left `Treeview`): pool name + application (name + version).
+- **Detail pane** (right `Treeview`): samples of the selected pool (`name`, `indexId`, `indexSequence`, `application_type`).
+- **Pagination**: Prev/Next with a page indicator driven by the API's `total` and a fixed page size.
+
+All network calls run on background daemon threads; results are marshalled back to the Tk main thread via `self.after(...)`. Delegates all HTTP work to `services/library_pool_service.py`.
+
 ### 4.6 `services/io_service.py`
 **Export** (`export_sample_sheet`):
 1. Writes `[Header]` section: author (from OS username), date, app version.
@@ -177,6 +194,14 @@ Registers the current sample sheet with SampleDB (closing the loop on the otherw
 **Register vs upload:** `app.py._register_to_smdb()` chooses the endpoint by whether a tube barcode is entered — present → register a library pool; blank → generate the CSV and upload it as a New sample sheet.
 
 **Boost:** Boost is a distinct application mapping ID (Boost vs non-Boost variant). The downloader stores both (`ID` and `Boost ID`); the **Boost** toggle in the Global section selects the Boost mapping when enabled (default off). Requires SMDB-mode applications so the `applicationMappingId` can be resolved. Invoked via `widgets/dialogs.SampleDBRegisterDialog`.
+
+### 4.13 `services/library_pool_service.py`
+Read-only access to library pools registered in SampleDB, used by the Sample Sheet Viewer. Pure service logic with no Tkinter imports; authentication is delegated to `samplesheet_registration_service.authenticate` to avoid duplicating the UMA sign-in flow. Functions:
+- `fetch_library_pools(base_url, token, *, page_number, page_size, library_pool, library_tube_barcode, is_seqed, is_analyzed)` — `GET /api/v3/lib-pools` with pagination and optional filters; returns `({'total', 'pools'}, error)`.
+- `fetch_pool_detail(base_url, token, library_pool_name)` — `GET /api/v3/lib-pools?full=true&libraryPool=` for a single pool including its samples; returns `(pool, error)`.
+- `fetch_library_pools_with_login(base_url, email, password, *, progress_callback, **kwargs)` — convenience wrapper that authenticates then fetches the first page; returns `(result, token, error)`. Used by the Viewer's Connect action.
+
+All requests use `verify=False` (self-signed SMDB certs), a 60s timeout, and the raw `Authorization: <token>` header (no `Bearer` prefix), mirroring the registration service.
 
 ---
 

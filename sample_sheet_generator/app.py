@@ -32,6 +32,7 @@ from .data_manager import DataManager
 from .panels.global_section import GlobalSection
 from .panels.column_management import ColumnManagementSection
 from .panels.samples_section import SamplesSection
+from .panels.viewer_section import SampleSheetViewerSection
 from .services.io_service import export_sample_sheet
 from .services.sample_service import find_duplicates, find_invalid_characters, clean_special_characters
 from .services.barcode_conversion_service import convert_z_to_ug, convert_ug_to_z
@@ -175,6 +176,18 @@ class SampleSheetGenerator:
         )
         
         menubar.add_cascade(label="Edit", menu=edit_menu)
+
+        # --- View menu ---
+        view_menu = tk.Menu(menubar, tearoff=0)
+        view_menu.add_command(
+            label="Sample Sheet Generator",
+            command=lambda: self._select_tab("Sample Sheet Generator"),
+        )
+        view_menu.add_command(
+            label="Sample Sheet Viewer",
+            command=lambda: self._select_tab("Sample Sheet Viewer"),
+        )
+        menubar.add_cascade(label="View", menu=view_menu)
 
         # --- Help menu ---
         help_menu = tk.Menu(menubar, tearoff=0)
@@ -428,14 +441,38 @@ Check Help → ReadMe File for detailed technical documentation.
     # ==================================================================
 
     def _build_ui(self):
-        """Create the main layout: Global → Columns → Samples → Buttons."""
-        # Container frame holds the canvas and vertical scrollbar with proper layout
-        container = ttk.Frame(self.root)
-        container.grid(row=0, column=0, sticky='nsew')
-        
-        # Configure grid weights for proper resizing behavior
+        """Create the main layout: a Generator tab and a Viewer tab."""
+        # Configure root grid so the notebook fills the window.
         self.root.columnconfigure(0, weight=1)
         self.root.rowconfigure(0, weight=1)
+
+        # Top-level tabbed interface.
+        self.notebook = ttk.Notebook(self.root)
+        self.notebook.grid(row=0, column=0, sticky='nsew')
+
+        # --- Generator tab ---
+        generator_tab = ttk.Frame(self.notebook)
+        self.notebook.add(generator_tab, text="Sample Sheet Generator")
+        self._build_generator_tab(generator_tab)
+
+        # --- Viewer tab ---
+        viewer_tab = ttk.Frame(self.notebook)
+        self.notebook.add(viewer_tab, text="Sample Sheet Viewer")
+        self._build_viewer_tab(viewer_tab)
+
+        # Scope mousewheel scrolling to the active tab (the generator canvas
+        # should not capture scrolling while the viewer tab is shown).
+        self.notebook.bind('<<NotebookTabChanged>>', self._on_tab_changed)
+
+    def _build_generator_tab(self, parent):
+        """Create the generator layout: Global → Columns → Samples → Buttons."""
+        # Container frame holds the canvas and vertical scrollbar with proper layout
+        container = ttk.Frame(parent)
+        container.grid(row=0, column=0, sticky='nsew')
+
+        # Configure grid weights for proper resizing behavior
+        parent.columnconfigure(0, weight=1)
+        parent.rowconfigure(0, weight=1)
         container.columnconfigure(0, weight=1)  # Canvas expands horizontally
         container.rowconfigure(0, weight=1)    # Canvas expands vertically
         
@@ -507,6 +544,55 @@ Check Help → ReadMe File for detailed technical documentation.
         # Enable mousewheel scrolling AFTER all widgets are created
         self._bind_mousewheel()
 
+    def _build_viewer_tab(self, parent):
+        """Create the Sample Sheet Viewer tab."""
+        parent.columnconfigure(0, weight=1)
+        parent.rowconfigure(0, weight=1)
+
+        self.viewer_section = SampleSheetViewerSection(
+            parent,
+            get_smdb_url=lambda: self.global_section.smdb_base_url,
+            get_smdb_email=lambda: self.global_section.smdb_email,
+            get_password=lambda: self._smdb_password,
+            set_password=self._set_smdb_password,
+            set_smdb_url=self._set_smdb_base_url,
+            set_smdb_email=self._set_smdb_email,
+        )
+        self.viewer_section.grid(row=0, column=0, sticky='nsew')
+
+    def _set_smdb_password(self, password):
+        """Cache the SampleDB password in memory for this session."""
+        self._smdb_password = password
+
+    def _set_smdb_base_url(self, url):
+        """Persist the SampleDB base URL (shared with the generator)."""
+        self.global_section.smdb_base_url = url
+
+    def _set_smdb_email(self, email):
+        """Persist the UMA email (shared with the generator)."""
+        self.global_section.smdb_email = email
+
+    def _select_tab(self, tab_text):
+        """Switch the notebook to the tab whose label matches ``tab_text``."""
+        for tab_id in self.notebook.tabs():
+            if self.notebook.tab(tab_id, "text") == tab_text:
+                self.notebook.select(tab_id)
+                return
+
+    def _on_tab_changed(self, _event=None):
+        """Activate generator scrolling only while its tab is selected."""
+        try:
+            current = self.notebook.select()
+            text = self.notebook.tab(current, "text")
+        except tk.TclError:
+            return
+        if text == "Sample Sheet Generator":
+            self._bind_mousewheel()
+        else:
+            self._unbind_mousewheel()
+            if text == "Sample Sheet Viewer":
+                self.viewer_section.prefill_credentials()
+
     def _bind_mousewheel(self):
         """Bind mousewheel/trackpad scrolling to canvas for all platforms."""
         _is_mac = platform.system() == 'Darwin'
@@ -534,6 +620,11 @@ Check Help → ReadMe File for detailed technical documentation.
         self.root.bind_all("<MouseWheel>", _on_mousewheel)
         self.root.bind_all("<Button-4>", _on_linux_scroll_up)
         self.root.bind_all("<Button-5>", _on_linux_scroll_down)
+
+    def _unbind_mousewheel(self):
+        """Remove global mousewheel bindings (used when leaving the generator tab)."""
+        for sequence in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
+            self.root.unbind_all(sequence)
 
     # ==================================================================
     # Inter-panel callbacks
