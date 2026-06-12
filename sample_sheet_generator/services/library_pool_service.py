@@ -15,6 +15,7 @@ sign-in flow.
 Author: Nika Iremadze
 """
 
+import json
 import logging
 from urllib.parse import quote
 
@@ -167,6 +168,57 @@ def fetch_pool_detail(base_url, token, library_pool_name):
         return data[0], None
 
     return None, "Unexpected library pool detail response format."
+
+
+def update_library_pool(base_url, token, pool):
+    """
+    Update an existing library pool (PUT /api/v3/lib-pools).
+
+    Follows the documented update workflow: take the full library pool object
+    previously fetched with ``full=true``, apply edits, and send it back. The
+    ``libraryPool`` name cannot be changed and ``id`` is required.
+
+    Args:
+        base_url: Base URL for the SMDB API.
+        token: JWT obtained from :func:`authenticate`.
+        pool: The full library pool dict to persist (including ``id`` and
+            ``libraryPool``).
+
+    Returns:
+        tuple: (success: bool, error: str|None). On success ``error`` is None.
+    """
+    base_url = (base_url or '').rstrip('/')
+
+    if not isinstance(pool, dict):
+        return False, "Invalid library pool payload."
+    if pool.get('id') is None:
+        return False, "Cannot update: the library pool is missing its 'id'."
+    if not (pool.get('libraryPool') or '').strip():
+        return False, "Cannot update: the library pool name is missing."
+
+    url = f"{base_url}/api/v3/lib-pools"
+
+    try:
+        resp = requests.put(
+            url,
+            headers={
+                'Authorization': token,
+                'Content-Type': 'application/json',
+            },
+            data=json.dumps(pool),
+            verify=False,
+            timeout=60,
+        )
+    except requests.exceptions.RequestException as e:
+        return False, f"Error updating library pool: {e}"
+
+    if resp.status_code in (200, 201):
+        return True, None
+
+    return False, (
+        f"Failed to update library pool (HTTP {resp.status_code}): {resp.text}"
+    )
+
 
 
 def fetch_library_pools_with_login(base_url, email, password, *,

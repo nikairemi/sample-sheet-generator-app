@@ -63,6 +63,7 @@ class SampleSheetViewerSection(ttk.Frame):
         self._total = 0
         self._loading = False
         self._pool_names = {}  # tree item id -> library pool name
+        self._current_pool = None  # full detail of the selected pool (for edits)
 
         self.columnconfigure(0, weight=1)
         self.rowconfigure(2, weight=1)
@@ -73,6 +74,7 @@ class SampleSheetViewerSection(ttk.Frame):
         self._build_status_bar()
 
         self._set_controls_enabled(False)
+        self._reset_attributes()
 
     # ==================================================================
     # Public API
@@ -156,13 +158,18 @@ class SampleSheetViewerSection(ttk.Frame):
         paned = ttk.PanedWindow(self, orient=tk.HORIZONTAL)
         paned.grid(row=2, column=0, sticky='nsew')
 
-        # --- Left: library pool list ---
-        left = ttk.LabelFrame(paned, text="Registered Sample Sheets", padding="6")
+        # --- Left: library pool list (top) + pool details (bottom) ---
+        left = ttk.Frame(paned)
         left.columnconfigure(0, weight=1)
         left.rowconfigure(0, weight=1)
 
+        pool_frame = ttk.LabelFrame(left, text="Registered Sample Sheets", padding="6")
+        pool_frame.grid(row=0, column=0, sticky='nsew')
+        pool_frame.columnconfigure(0, weight=1)
+        pool_frame.rowconfigure(0, weight=1)
+
         pool_cols = ("library_pool", "application")
-        self._pool_tree = ttk.Treeview(left, columns=pool_cols, show="headings",
+        self._pool_tree = ttk.Treeview(pool_frame, columns=pool_cols, show="headings",
                                        selectmode="browse")
         self._pool_tree.heading("library_pool", text="Library Pool")
         self._pool_tree.heading("application", text="Application")
@@ -170,52 +177,79 @@ class SampleSheetViewerSection(ttk.Frame):
         self._pool_tree.column("application", width=180, anchor=tk.W)
         self._pool_tree.grid(row=0, column=0, sticky='nsew')
 
-        pool_scroll = ttk.Scrollbar(left, orient=tk.VERTICAL,
+        pool_scroll = ttk.Scrollbar(pool_frame, orient=tk.VERTICAL,
                                     command=self._pool_tree.yview)
         pool_scroll.grid(row=0, column=1, sticky='ns')
         self._pool_tree.configure(yscrollcommand=pool_scroll.set)
         self._pool_tree.bind('<<TreeviewSelect>>', self._on_pool_selected)
 
+        # Pool attributes. Read-only fields are shown as labels; editable
+        # fields (destination + barcodes) are entries persisted via "Save
+        # Changes". The Library Pool ID and CR0-ID are read-only because the
+        # SampleDB library pool name cannot be changed after registration.
+        attrs = ttk.LabelFrame(left, text="Pool Details", padding="6")
+        attrs.grid(row=1, column=0, sticky='ew', pady=(6, 0))
+        attrs.columnconfigure(1, weight=1)
+
+        ttk.Label(attrs, text="Library Pool ID:").grid(row=0, column=0, sticky=tk.W, padx=(0, 4))
+        self._attr_library_pool_id = ttk.Label(attrs, text="\u2014")
+        self._attr_library_pool_id.grid(row=0, column=1, sticky=tk.W, pady=(0, 1))
+
+        ttk.Label(attrs, text="CR0-ID:").grid(row=1, column=0, sticky=tk.W, padx=(0, 4), pady=(2, 0))
+        self._attr_cr0id = ttk.Label(attrs, text="\u2014")
+        self._attr_cr0id.grid(row=1, column=1, sticky=tk.W, pady=(2, 0))
+
+        ttk.Label(attrs, text="Destination Tag:").grid(row=2, column=0, sticky=tk.W, padx=(0, 4), pady=(2, 0))
+        self._edit_destination = ttk.Entry(attrs)
+        self._edit_destination.grid(row=2, column=1, sticky='ew', pady=(2, 0))
+
+        ttk.Label(attrs, text="Modifiers:").grid(row=3, column=0, sticky=tk.W, padx=(0, 4), pady=(2, 0))
+        self._attr_modifiers = ttk.Label(attrs, text="\u2014")
+        self._attr_modifiers.grid(row=3, column=1, sticky=tk.W, pady=(2, 0))
+
+        ttk.Label(attrs, text="Workflow:").grid(row=4, column=0, sticky=tk.W, padx=(0, 4), pady=(2, 0))
+        self._attr_workflow = ttk.Label(attrs, text="\u2014")
+        self._attr_workflow.grid(row=4, column=1, sticky=tk.W, pady=(2, 0))
+
+        ttk.Label(attrs, text="Seq Recipe:").grid(row=5, column=0, sticky=tk.W, padx=(0, 4), pady=(2, 0))
+        self._attr_seq_recipe = ttk.Label(attrs, text="\u2014")
+        self._attr_seq_recipe.grid(row=5, column=1, sticky=tk.W, pady=(2, 0))
+
+        ttk.Label(attrs, text="Analysis Recipe:").grid(row=6, column=0, sticky=tk.W, padx=(0, 4), pady=(2, 0))
+        self._attr_analysis_recipe = ttk.Label(attrs, text="\u2014")
+        self._attr_analysis_recipe.grid(row=6, column=1, sticky=tk.W, pady=(2, 0))
+
+        ttk.Label(attrs, text="Library Tube Barcode:").grid(row=7, column=0, sticky=tk.W, padx=(0, 4), pady=(2, 0))
+        self._edit_library_tube = ttk.Entry(attrs)
+        self._edit_library_tube.grid(row=7, column=1, sticky='ew', pady=(2, 0))
+
+        ttk.Label(attrs, text="Sample Plate Barcode:").grid(row=8, column=0, sticky=tk.W, padx=(0, 4), pady=(2, 0))
+        self._edit_plate_barcode = ttk.Entry(attrs)
+        self._edit_plate_barcode.grid(row=8, column=1, sticky='ew', pady=(2, 0))
+
+        ttk.Label(attrs, text="Sample Tube Barcode(s):").grid(row=9, column=0, sticky=tk.W, padx=(0, 4), pady=(2, 0))
+        self._edit_sample_tubes = ttk.Entry(attrs)
+        self._edit_sample_tubes.grid(row=9, column=1, sticky='ew', pady=(2, 0))
+
+        ttk.Label(
+            attrs, text="Comma-separated for multiple sample tube barcodes.",
+            foreground="gray", font=('TkDefaultFont', 8, 'italic')
+        ).grid(row=10, column=1, sticky=tk.W)
+
+        self._save_btn = ttk.Button(attrs, text="Save Changes",
+                                    command=self._on_save_changes)
+        self._save_btn.grid(row=11, column=0, columnspan=2, sticky=tk.E, pady=(6, 0))
+
         paned.add(left, weight=1)
 
-        # --- Right: selected pool detail (samples) ---
+        # --- Right: selected pool's samples ---
         right = ttk.LabelFrame(paned, text="Samples", padding="6")
         right.columnconfigure(0, weight=1)
-        right.rowconfigure(2, weight=1)
+        right.rowconfigure(1, weight=1)
 
         self._detail_label = ttk.Label(right, text="Select a sample sheet to view its samples.",
                                        foreground="gray")
         self._detail_label.grid(row=0, column=0, columnspan=2, sticky=tk.W, pady=(0, 6))
-
-        # Pool attributes (CR0-ID, destinationTag, modifiers).
-        attrs = ttk.Frame(right)
-        attrs.grid(row=1, column=0, columnspan=2, sticky='ew', pady=(0, 6))
-        attrs.columnconfigure(1, weight=1)
-        attrs.columnconfigure(3, weight=1)
-
-        ttk.Label(attrs, text="CR0-ID:").grid(row=0, column=0, sticky=tk.W, padx=(0, 4))
-        self._attr_cr0id = ttk.Label(attrs, text="\u2014")
-        self._attr_cr0id.grid(row=0, column=1, sticky=tk.W, padx=(0, 12))
-
-        ttk.Label(attrs, text="Destination:").grid(row=0, column=2, sticky=tk.W, padx=(0, 4))
-        self._attr_destination = ttk.Label(attrs, text="\u2014")
-        self._attr_destination.grid(row=0, column=3, sticky=tk.W)
-
-        ttk.Label(attrs, text="Modifiers:").grid(row=1, column=0, sticky=tk.W, padx=(0, 4), pady=(2, 0))
-        self._attr_modifiers = ttk.Label(attrs, text="\u2014")
-        self._attr_modifiers.grid(row=1, column=1, columnspan=3, sticky=tk.W, pady=(2, 0))
-
-        ttk.Label(attrs, text="Workflow:").grid(row=2, column=0, sticky=tk.W, padx=(0, 4), pady=(2, 0))
-        self._attr_workflow = ttk.Label(attrs, text="\u2014")
-        self._attr_workflow.grid(row=2, column=1, sticky=tk.W, padx=(0, 12), pady=(2, 0))
-
-        ttk.Label(attrs, text="Seq Recipe:").grid(row=3, column=0, sticky=tk.W, padx=(0, 4), pady=(2, 0))
-        self._attr_seq_recipe = ttk.Label(attrs, text="\u2014")
-        self._attr_seq_recipe.grid(row=3, column=1, columnspan=3, sticky=tk.W, pady=(2, 0))
-
-        ttk.Label(attrs, text="Analysis Recipe:").grid(row=4, column=0, sticky=tk.W, padx=(0, 4), pady=(2, 0))
-        self._attr_analysis_recipe = ttk.Label(attrs, text="\u2014")
-        self._attr_analysis_recipe.grid(row=4, column=1, columnspan=3, sticky=tk.W, pady=(2, 0))
 
         sample_cols = ("name", "indexId", "indexSequence", "application_type")
         self._sample_tree = ttk.Treeview(right, columns=sample_cols, show="headings")
@@ -227,11 +261,11 @@ class SampleSheetViewerSection(ttk.Frame):
         self._sample_tree.column("indexId", width=90, anchor=tk.W)
         self._sample_tree.column("indexSequence", width=150, anchor=tk.W)
         self._sample_tree.column("application_type", width=90, anchor=tk.W)
-        self._sample_tree.grid(row=2, column=0, sticky='nsew')
+        self._sample_tree.grid(row=1, column=0, sticky='nsew')
 
         sample_scroll = ttk.Scrollbar(right, orient=tk.VERTICAL,
                                       command=self._sample_tree.yview)
-        sample_scroll.grid(row=2, column=1, sticky='ns')
+        sample_scroll.grid(row=1, column=1, sticky='ns')
         self._sample_tree.configure(yscrollcommand=sample_scroll.set)
 
         paned.add(right, weight=2)
@@ -468,13 +502,26 @@ class SampleSheetViewerSection(ttk.Frame):
         threading.Thread(target=_worker, daemon=True).start()
 
     def _reset_attributes(self):
-        """Clear the pool attribute labels."""
+        """Clear the pool detail fields and disable saving."""
+        self._current_pool = None
+        self._attr_library_pool_id.config(text="\u2014")
         self._attr_cr0id.config(text="\u2014")
-        self._attr_destination.config(text="\u2014")
         self._attr_modifiers.config(text="\u2014")
         self._attr_workflow.config(text="\u2014")
         self._attr_seq_recipe.config(text="\u2014")
         self._attr_analysis_recipe.config(text="\u2014")
+        self._set_entry(self._edit_destination, "")
+        self._set_entry(self._edit_library_tube, "")
+        self._set_entry(self._edit_plate_barcode, "")
+        self._set_entry(self._edit_sample_tubes, "")
+        self._save_btn.config(state=tk.DISABLED)
+
+    @staticmethod
+    def _set_entry(entry, value):
+        """Replace an entry's contents with ``value``."""
+        entry.delete(0, tk.END)
+        if value:
+            entry.insert(0, value)
 
     @staticmethod
     def _extract_cr0id(pool):
@@ -505,7 +552,7 @@ class SampleSheetViewerSection(ttk.Frame):
         self._attr_cr0id.config(text=cr0id or "\u2014")
 
         destination = (global_attrs.get('destinationTag') or '').strip()
-        self._attr_destination.config(text=destination or "\u2014")
+        self._set_entry(self._edit_destination, destination)
 
         modifiers = []
         if (pool or {}).get('max'):
@@ -516,6 +563,28 @@ class SampleSheetViewerSection(ttk.Frame):
         self._attr_modifiers.config(text=", ".join(modifiers) if modifiers else "None")
 
         self._populate_recipes_and_workflow(pool)
+        self._populate_identifiers(pool)
+
+    def _populate_identifiers(self, pool):
+        """Fill the Library Pool ID label and editable barcode fields."""
+        pool = pool or {}
+
+        # The library pool name is the sample sheet filename. It cannot be
+        # changed after registration, so it is shown read-only.
+        library_pool_id = (pool.get('libraryPool') or '').strip()
+        self._attr_library_pool_id.config(text=library_pool_id or "\u2014")
+
+        self._set_entry(self._edit_library_tube,
+                        (pool.get('libraryTubeBarcode') or '').strip())
+        self._set_entry(self._edit_plate_barcode,
+                        (pool.get('samplePlateBarcode') or '').strip())
+
+        sample_tubes = pool.get('sampleTubeBarcodes') or []
+        if isinstance(sample_tubes, (list, tuple)):
+            tube_text = ", ".join(str(t).strip() for t in sample_tubes if str(t).strip())
+        else:
+            tube_text = str(sample_tubes).strip()
+        self._set_entry(self._edit_sample_tubes, tube_text)
 
     def _populate_recipes_and_workflow(self, pool):
         """
@@ -564,6 +633,7 @@ class SampleSheetViewerSection(ttk.Frame):
             self._reset_attributes()
             return
 
+        self._current_pool = pool or {}
         self._populate_attributes(pool)
 
         samples = (pool or {}).get('samples') or []
@@ -579,3 +649,53 @@ class SampleSheetViewerSection(ttk.Frame):
         self._detail_label.config(
             text=f"'{pool_name}' \u2014 {len(samples)} sample(s).",
             foreground="black")
+        self._save_btn.config(state=tk.NORMAL)
+
+    def _on_save_changes(self):
+        """Persist edits to the selected pool's editable fields via PUT."""
+        if self._loading or not self._current_pool:
+            return
+
+        # Start from the full pool fetched with full=true and mutate only the
+        # editable fields, preserving all other required properties (id,
+        # libraryPool, applicationMappingId, etc.).
+        pool = dict(self._current_pool)
+        pool['libraryTubeBarcode'] = self._edit_library_tube.get().strip()
+        pool['samplePlateBarcode'] = self._edit_plate_barcode.get().strip()
+
+        tubes_raw = self._edit_sample_tubes.get().strip()
+        pool['sampleTubeBarcodes'] = [
+            t.strip() for t in tubes_raw.split(',') if t.strip()
+        ]
+
+        global_attrs = dict(pool.get('globalAttributes') or {})
+        destination = self._edit_destination.get().strip()
+        if destination:
+            global_attrs['destinationTag'] = destination
+        else:
+            global_attrs.pop('destinationTag', None)
+        pool['globalAttributes'] = global_attrs
+
+        pool_name = (pool.get('libraryPool') or '').strip()
+        base_url = self._base_url
+        token = self._token
+
+        self._save_btn.config(state=tk.DISABLED)
+        self._set_status(f"Saving changes to '{pool_name}'\u2026")
+
+        def _worker():
+            success, error = library_pool_service.update_library_pool(
+                base_url, token, pool)
+            self.after(0, lambda: self._on_save_done(pool, success, error))
+
+        threading.Thread(target=_worker, daemon=True).start()
+
+    def _on_save_done(self, pool, success, error):
+        """Handle the result of a save (main thread)."""
+        self._save_btn.config(state=tk.NORMAL)
+        pool_name = (pool.get('libraryPool') or '').strip()
+        if not success:
+            self._set_status(error or "Failed to save changes.", "red")
+            return
+        self._current_pool = pool
+        self._set_status(f"Saved changes to '{pool_name}'.", "green")

@@ -16,7 +16,7 @@ else:
 
 setup(
     name="sample-sheet-generator",
-    version="1.7.0",
+    version="1.7.1",
     author="Nika Iremadze",
     author_email="",
     description="A GUI application for generating Ultima UG100 sample sheets",

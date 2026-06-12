@@ -5,6 +5,20 @@ All notable changes to the Ultima UG100 Sample Sheet Generator will be documente
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.1] - 2026-06-12
+
+### Added
+- **Editable pool details in the Sample Sheet Viewer**: the detail pane now lets you edit and save selected fields of a registered library pool back to SampleDB
+  - Editable fields: **Destination Tag**, **Library Tube Barcode**, **Sample Plate Barcode**, and **Sample Tube Barcode(s)** (comma-separated for multiple)
+  - A **Save Changes** button persists edits via `PUT /api/v3/lib-pools`, sending back the full pool object with only the edited fields mutated
+  - **Library Pool ID** (formerly labeled "SQM ID") and **CR0-ID** are shown read-only — the SampleDB library pool name cannot be changed after registration, and the CR0-ID is derived from it
+- **New service function `library_pool_service.update_library_pool(base_url, token, pool)`**: updates an existing library pool via `PUT /api/v3/lib-pools`; returns `(success, error)`
+
+### Changed
+- **Viewer layout**: moved the **Pool Details** panel to the bottom-left, directly under the **Registered Sample Sheets** list; the right pane now shows only the Samples table
+- **Documentation updates**: README, SDD, and changelog updated to cover editable pool details and the update service
+- **Version alignment**: Unified application/package version metadata to `1.7.1` across constants, package init, and setup metadata
+
 ## [1.7.0] - 2026-06-12
 
 ### Added
