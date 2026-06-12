@@ -14,9 +14,9 @@ The app follows a thin-compositor architecture:
   - Wires UI panels and callbacks.
   - Orchestrates cross-panel flows (import/export, settings load/save, mode toggles).
 - `sample_sheet_generator/panels/*`
-  - Tkinter UI sections and UI-local state.
+  - Tkinter UI sections and UI-local state (including the Sample Sheet **Viewer** tab).
 - `sample_sheet_generator/services/*`
-  - Business logic and pure functions (CSV import/export, validation, barcode conversion, undo stack, settings IO).
+  - Business logic and pure functions (CSV import/export, validation, barcode conversion, undo stack, settings IO, and SampleDB REST access for the viewer/registration).
 - `sample_sheet_generator/data_manager.py`
   - Facade over config CSV data and lookup dictionaries.
 - `sample_sheet_generator/widgets/*`
@@ -87,6 +87,24 @@ Important methods:
 ### `sample_sheet_generator/panels/column_management.py`
 Owns optional sample column definitions and related UI.
 
+### `sample_sheet_generator/panels/viewer_section.py`
+Owns the **Sample Sheet Viewer** tab: connects to SampleDB, lists registered
+library pools (paginated/searchable), and shows a selected pool's samples and
+attributes. Supports editing/saving selected pool fields, looking up uploaded
+(“New”) sheets by library pool ID, registering a New sheet once a barcode is
+added, and copying a pool into the generator.
+
+Important methods:
+- `_on_connect()` -> authenticate + load first page
+- `_on_pool_selected()` / `_on_detail_loaded()` -> fetch + render pool detail
+- `_on_lookup_new()` -> fetch an uploaded sheet via the parse endpoint
+- `_on_register_new()` / `_build_register_payload()` -> register a New sheet
+- `_on_save_changes()` -> persist edits (`PUT`)
+- `_on_copy_clicked()` / `_build_copy_payload()` -> hand a pool to the generator
+
+All network calls run on background daemon threads; results are marshalled back
+to the Tk main thread via `self.after(...)`.
+
 ### `sample_sheet_generator/data_manager.py`
 Loads and provides lookups from config CSVs.
 
@@ -108,6 +126,22 @@ Pure conversion logic for `Z#### <-> UG-###` mappings.
 
 ### `sample_sheet_generator/services/settings_service.py`
 JSON settings persistence (`load_settings`, `save_settings`).
+
+### `sample_sheet_generator/services/library_pool_service.py`
+Read/write access to SampleDB library pools for the viewer (no Tkinter imports,
+unit-testable). Authentication is delegated to
+`samplesheet_registration_service.authenticate`.
+
+Important functions:
+- `fetch_library_pools(...)` -> paged list (`GET /api/v3/lib-pools`)
+- `fetch_pool_detail(...)` -> single pool incl. samples (`?full=true`)
+- `parse_sample_sheet(...)` -> uploaded (“New”) sheet by name (`GET /api/v2/sample-sheets/{name}/parse`)
+- `register_library_pool(...)` -> register a parsed sheet (`POST /api/v3/lib-pools`)
+- `update_library_pool(...)` -> save edits (`PUT /api/v3/lib-pools`)
+
+### `sample_sheet_generator/services/samplesheet_registration_service.py`
+UMA authentication and registration helpers shared by the generator and viewer
+(`authenticate`, `build_payload`, `register_library_pool`, `upload_sample_sheet`).
 
 ## Data Contracts
 
