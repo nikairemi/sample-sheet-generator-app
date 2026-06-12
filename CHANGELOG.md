@@ -5,6 +5,17 @@ All notable changes to the Ultima UG100 Sample Sheet Generator will be documente
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.6.1] - 2026-06-11
+
+### Added
+- **Workflow indicator**: The application description (next to the application dropdown in the [Global] section) now shows whether the selected application uses the **free** or **flex** preamp workflow
+  - Sourced from the `Param - Preamp - Workflow` column of the SMDB application data and resolved per baseline version when one is selected
+  - Only displayed when SMDB applications are loaded (the baseline CSV does not carry this field)
+
+### Changed
+- **Internal cleanup**: Removed the unused `get_active_barcodes` helper from `barcode_loader` and dropped the obsolete `services/smdb_downloader.py` copy (the package-level `smdb_downloader` module is the single source)
+- **Version alignment**: Unified application/package version metadata to `1.6.1` across constants, package init, and setup metadata
+
 ## [1.6.0] - 2026-06-11
 
 ### Added

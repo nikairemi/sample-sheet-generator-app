@@ -529,11 +529,24 @@ class GlobalSection(ttk.LabelFrame):
         if not desc:
             desc = self.data_manager.application_descriptions.get(app_name, "")
 
+        # Look up the preamp workflow ('free' or 'flex'), version-specific first
+        workflow = ""
+        if version:
+            workflow = self.data_manager.application_version_workflows.get(
+                (app_name, version), "")
+        if not workflow:
+            workflow = self.data_manager.application_workflows.get(app_name, "")
+
+        # Prepend the workflow as a labeled segment so it shows next to the dropdown
+        if workflow:
+            workflow_segment = f"Workflow: {workflow}"
+            desc = f"{workflow_segment}. {desc}" if desc else workflow_segment
+
         # Render into the Text widget with bold labels
         self._app_desc.config(state='normal')
         self._app_desc.delete('1.0', 'end')
         if desc:
-            bold_labels = ['Sequencing Recipe:', 'Analysis Recipe:', 'Barcode Schema:']
+            bold_labels = ['Workflow:', 'Sequencing Recipe:', 'Analysis Recipe:', 'Barcode Schema:']
             parts = desc.split('. ')
             for i, part in enumerate(parts):
                 if i > 0:

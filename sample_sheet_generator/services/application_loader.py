@@ -194,6 +194,12 @@ class ApplicationData:
         # Boost variant exists for that application version.
         self.version_boost_ids: Dict[Tuple[str, str], str] = {}
 
+        # Application name → preamp workflow ('free' or 'flex')
+        self.workflows: Dict[str, str] = {}
+
+        # (app_name, version) tuple → preamp workflow ('free' or 'flex')
+        self.version_workflows: Dict[Tuple[str, str], str] = {}
+
 
 # =============================================================================
 # MAIN LOADING FUNCTION
@@ -387,6 +393,12 @@ def _load_smdb_format(reader: csv.DictReader, type_set: Set[str]) -> Application
         if boost_id and version:
             data.version_boost_ids[(app_name, version)] = boost_id
 
+        # ===== Store version-specific preamp workflow ('free'/'flex') =====
+        workflow = _sanitize_text(
+            row.get('Param - Preamp - Workflow', '').strip())
+        if workflow and version:
+            data.version_workflows[(app_name, version)] = workflow
+
         # ===== Skip duplicate application names (but we stored version data) =====
         if app_name in seen_names:
             continue
@@ -400,6 +412,10 @@ def _load_smdb_format(reader: csv.DictReader, type_set: Set[str]) -> Application
         # Set default application_type (from first/newest version encountered)
         if app_type:
             data.types[app_name] = app_type
+
+        # Set default preamp workflow (from first/newest version encountered)
+        if workflow:
+            data.workflows[app_name] = workflow
 
     return data
 

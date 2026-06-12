@@ -54,6 +54,7 @@ The codebase follows a **thin-compositor** pattern: the central `app.py` wires t
 app.py (SampleSheetGenerator)
 │
 ├── data_manager.py (DataManager) ──── config/*.csv loaders
+├── smdb_downloader.py ──────────────── SMDB API client (application download)
 │
 ├── panels/
 │   ├── global_section.py    — [Global] metadata widgets
@@ -70,13 +71,12 @@ app.py (SampleSheetGenerator)
 │   ├── settings_service.py           — JSON settings load/save
 │   ├── undo_service.py               — UndoRedoStack
 │   ├── expand_twist_lowpass.py       — lowpass_twist_v2 expansion
-│   ├── samplesheet_registration_service.py — SampleDB library-pool registration
-│   └── smdb_downloader.py            — SMDB API client
+│   └── samplesheet_registration_service.py — SampleDB library-pool registration
 │
 └── widgets/
     ├── autocomplete_combobox.py — filterable dropdown
     ├── toggle_field.py          — label+entry with on/off toggle
-    └── dialogs.py               — SMDB download dialog
+    └── dialogs.py               — SMDB download + SampleDB register dialogs
 ```
 
 **Design rule:** Services contain no Tkinter imports. Panels contain no CSV or file I/O logic. `app.py` contains no business logic.

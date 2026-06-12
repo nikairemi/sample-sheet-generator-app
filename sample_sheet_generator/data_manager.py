@@ -68,6 +68,8 @@ class DataManager:
         self.application_version_types = {}
         self.application_version_ids = {}
         self.application_version_boost_ids = {}
+        self.application_workflows = {}
+        self.application_version_workflows = {}
         self.use_smdb_applications = False
         
         # Destination data
@@ -216,6 +218,8 @@ class DataManager:
         self.application_version_types = data.version_types
         self.application_version_ids = data.version_ids
         self.application_version_boost_ids = data.version_boost_ids
+        self.application_workflows = data.workflows
+        self.application_version_workflows = data.version_workflows
         
         # Save defaults if baseline file doesn't exist
         if not use_smdb and not os.path.exists(

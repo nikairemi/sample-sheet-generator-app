@@ -177,6 +177,7 @@ sample-sheet-generator-app/
     │   ├── undo_service.py               # UndoRedoStack class for undo/redo
     │   ├── io_service.py                 # CSV import/export & clipboard parsing
     │   ├── sample_service.py             # Sample building & duplicate detection
+    │   ├── samplesheet_registration_service.py  # SampleDB registration & upload
     │   └── settings_service.py           # Settings load/save (JSON)
     │
     └── config/                      # Configuration files

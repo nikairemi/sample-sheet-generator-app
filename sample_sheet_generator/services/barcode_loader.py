@@ -250,21 +250,3 @@ def load_all_barcodes(config_dir: str) -> BarcodeData:
 
     return data
 
-
-def get_active_barcodes(data: BarcodeData, internal_mode: bool) -> Dict[str, str]:
-    """
-    Return the appropriate barcode dictionary based on current mode.
-    
-    Used by dropdowns and validation to show the correct barcode set.
-
-    Args:
-        data: BarcodeData container with loaded barcodes.
-        internal_mode: True for internal (UG) barcodes, False for external (Z).
-
-    Returns:
-        Dict mapping barcode_num to sequence for the active mode.
-    """
-    # Only return internal barcodes if mode is enabled AND they're available
-    if internal_mode and data.internal_available:
-        return data.barcodes_internal
-    return data.barcodes
